@@ -1,0 +1,7 @@
+.pg-empty-state { display: grid; justify-items: center; gap: var(--pg-space-2); min-height: 190px; place-content: center; padding: var(--pg-space-6); border: 1px dashed var(--pg-line); border-radius: var(--pg-radius-card); background: var(--pg-surface); color: var(--pg-muted); text-align: center; }
+.pg-empty-state__icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--pg-radius-pill); background: var(--pg-soft); color: var(--pg-brand-primary); }
+.pg-empty-state h3 { margin: 0; color: var(--pg-ink); font-size: 15px; font-weight: 600; }
+.pg-empty-state p { max-width: 360px; margin: 0; font-size: 12px; }
+.pg-empty-state__action { margin-top: var(--pg-space-2); }
+.pg-empty-state--error { border-color: color-mix(in srgb, #a45157 35%, var(--pg-line)); }
+.pg-empty-state--error .pg-empty-state__icon { color: #a45157; }

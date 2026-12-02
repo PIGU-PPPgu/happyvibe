@@ -1,0 +1,11 @@
+.pg-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--pg-space-4); min-height: 44px; padding: 0 var(--pg-space-4); border: 1px solid transparent; border-radius: var(--pg-radius-control); background: var(--pg-accent); color: var(--pg-accent-ink); font: 600 13px/1 inherit; cursor: pointer; transition: transform var(--pg-motion-fast), box-shadow var(--pg-motion-fast), background var(--pg-motion-fast); }
+.pg-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--pg-shadow-2); }
+.pg-button:active:not(:disabled) { transform: scale(.98); box-shadow: var(--pg-shadow-1); }
+.pg-button:disabled { opacity: .5; cursor: not-allowed; }
+.pg-button--secondary { background: var(--pg-brand-primary); color: #fff; }
+.pg-button--outline { border-color: var(--pg-line); background: var(--pg-surface); color: var(--pg-text); }
+.pg-button--ghost { background: transparent; color: var(--pg-text); }
+.pg-button:focus-visible { outline: none; box-shadow: var(--pg-ring); }
+.pg-button-spinner { width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: pg-button-spin .7s linear infinite; }
+@keyframes pg-button-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pg-button, .pg-button-spinner { transition: none; animation-duration: 1.5s; } }

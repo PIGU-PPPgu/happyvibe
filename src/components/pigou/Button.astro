@@ -1,0 +1,31 @@
+---
+/**
+ * Pigou UI 按钮的 Astro 版。源码在 ./button/（上游原样），样式逐字节复用 button/button.css。
+ * 给 href 渲染成链接，不给渲染成按钮；variant：primary（默认）、secondary、outline、ghost。
+ * 上游的 loading 转圈没有移植：静态站里没有提交中的状态。
+ */
+import './button/button.css';
+
+interface Props {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  href?: string;
+  class?: string;
+  target?: string;
+  rel?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  'aria-label'?: string;
+}
+
+const { variant = 'primary', href, class: className, type, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class:list={['pg-button', `pg-button--${variant}`, className]}
+  href={href}
+  {...(href ? {} : { type: type ?? 'button' })}
+  {...rest}
+>
+  <span><slot /></span><span aria-hidden="true">↗</span>
+</Tag>

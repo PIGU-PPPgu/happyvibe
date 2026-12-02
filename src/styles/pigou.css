@@ -1,0 +1,144 @@
+/* ============================================================
+   Pigou UI · 本站接入层
+   上游设计变量在 src/components/pigou/tokens/themes.css，组件样式在各自的组件包里，
+   两样都原样不改。本站自己定的三件事集中写在这里：
+   1 深色主题的变量映射（上游只带浅色一组，深色取它的大屏色板）
+   2 阅读字号（上游按仪表盘定的是 10 到 13px，站规是大字号）
+   3 站内全局样式在组件里的抵消（金色链接、金色焦点框、正文 1.75 行高）
+   上游的组件样式在本文件之后打包，同优先级会盖掉这里，所以规则都带 :root 提高一级
+   ============================================================ */
+
+/* ---------- 1 深色主题 ---------- */
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --pg-paper: var(--pg-dashboard-bg);
+  --pg-bg: var(--pg-dashboard-bg);
+  --pg-surface: var(--pg-dashboard-panel);
+  --pg-soft: var(--pg-dashboard-raised);
+  --pg-ink: var(--pg-dashboard-text);
+  --pg-text: var(--pg-dashboard-text);
+  --pg-muted: var(--pg-dashboard-muted);
+  --pg-line: var(--pg-dashboard-line);
+  --pg-track: color-mix(in srgb, var(--pg-dashboard-line) 55%, transparent);
+  --pg-brand-primary: var(--pg-dashboard-lilac);
+  --pg-accent: var(--pg-dashboard-gold);
+  --pg-accent-ink: var(--pg-dashboard-bg);
+  --pg-on-accent: var(--pg-dashboard-bg);
+  --pg-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 20px -14px rgba(0, 0, 0, 0.9);
+  --pg-shadow-2: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 38px -18px rgba(0, 0, 0, 0.95);
+  --pg-shadow-3: 0 4px 10px rgba(0, 0, 0, 0.5), 0 28px 60px -24px rgba(0, 0, 0, 1);
+  --pg-ring: 0 0 0 3px color-mix(in srgb, var(--pg-accent) 48%, transparent);
+}
+
+/* 主色在深色下换成了浅紫（给文字和线用），secondary 按钮要配白字，底色另取深紫 */
+:root:not([data-theme='light']) .pg-button--secondary {
+  background: var(--pg-dashboard-purple);
+}
+
+/* ---------- 2 阅读字号与行高 ---------- */
+/* 上游的导航是给桌面用的，不换行；手机上四项放不进一行，这里允许整项换行，项里的文字不断开 */
+:root .pg-navigation-menu__list {
+  flex-wrap: wrap;
+}
+:root .pg-navigation-menu__trigger {
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+/* 最窄的屏幕排成两行两列，每一格等宽 */
+@media (max-width: 440px) {
+  :root .pg-navigation-menu__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root .pg-navigation-menu__item {
+    display: flex;
+  }
+  :root .pg-navigation-menu__trigger {
+    flex: 1;
+    justify-content: center;
+  }
+}
+/* 导航项里的计数：上游的导航菜单没有这个位置，是本站加的 */
+:root .pg-navigation-menu__count {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .pg-navigation-menu__trigger:hover .pg-navigation-menu__count,
+:root .pg-navigation-menu__trigger.is-active .pg-navigation-menu__count {
+  color: var(--pg-brand-primary);
+}
+
+:root .pg-badge {
+  padding: 3px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+:root .pg-card__heading p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+:root .pg-card__footer {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+:root .pg-description-list dt,
+:root .pg-description-list__description {
+  font-size: 13px;
+}
+:root .pg-description-list__value {
+  font-size: 15px;
+}
+
+:root .pg-empty-state h3 {
+  font-size: 17px;
+}
+:root .pg-empty-state p {
+  max-width: 38em;
+  font-size: 15px;
+  line-height: 1.75;
+  text-wrap: balance;
+}
+
+:root .pg-button {
+  font-size: 14px;
+}
+
+/* ---------- 3 抵消站内全局样式 ---------- */
+/* 站内链接默认是金色、悬停加下划线；组件里的链接跟随组件自己的文字颜色 */
+:root .pg-card a:not(.pg-button),
+:root .pg-empty-state a:not(.pg-button) {
+  color: inherit;
+  text-decoration: none;
+}
+:root .pg-card a:not(.pg-button):hover,
+:root .pg-empty-state a:not(.pg-button):hover {
+  color: var(--pg-brand-primary);
+}
+/* 焦点框用 Pigou 的焦点环，不用站内的金色描边 */
+:root .pg-card a:not(.pg-button):focus-visible,
+:root .pg-empty-state a:not(.pg-button):focus-visible {
+  outline: none;
+  box-shadow: var(--pg-ring);
+  border-radius: var(--pg-radius-control);
+}
+
+/* 站内的 a:hover（金色、下划线）优先级压过上游按钮的单类选择器，这里按变体把颜色写回去 */
+:root .pg-button:hover,
+:root .pg-navigation-menu__trigger:hover {
+  text-decoration: none;
+}
+:root .pg-button--primary:hover {
+  color: var(--pg-accent-ink);
+}
+:root .pg-button--secondary:hover {
+  color: #fff;
+}
+:root .pg-button--outline:hover,
+:root .pg-button--ghost:hover {
+  color: var(--pg-text);
+}

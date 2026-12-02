@@ -1,0 +1,120 @@
+.pg-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--pg-radius-card);
+  background: var(--pg-surface);
+  color: var(--pg-text);
+  box-shadow: var(--pg-shadow-1);
+}
+
+.pg-card--soft {
+  border-color: transparent;
+  background: var(--pg-soft);
+  box-shadow: none;
+}
+
+.pg-card--outlined {
+  background: transparent;
+  box-shadow: none;
+}
+
+.pg-card--accent {
+  border-color: color-mix(in srgb, var(--pg-accent) 52%, var(--pg-line));
+  background: color-mix(in srgb, var(--pg-accent) 10%, var(--pg-surface));
+}
+
+.pg-card[data-interactive='true'] {
+  cursor: pointer;
+  transition:
+    border-color var(--pg-motion-fast) var(--pg-motion-ease),
+    box-shadow var(--pg-motion-fast) var(--pg-motion-ease),
+    transform var(--pg-motion-fast) var(--pg-motion-ease);
+}
+
+.pg-card[data-interactive='true']:hover {
+  border-color: var(--pg-brand-primary);
+  box-shadow: var(--pg-shadow-2);
+  transform: translateY(-1px);
+}
+
+.pg-card[data-interactive='true']:active {
+  transform: translateY(0);
+}
+
+.pg-card:focus-visible {
+  outline: none;
+  box-shadow: var(--pg-ring), var(--pg-shadow-1);
+}
+
+.pg-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-5) var(--pg-space-5) 0;
+}
+
+.pg-card__heading {
+  min-width: 0;
+}
+
+.pg-card__eyebrow {
+  display: block;
+  margin-bottom: var(--pg-space-2);
+  color: var(--pg-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.pg-card h3 {
+  margin: 0;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.pg-card__heading p {
+  margin: var(--pg-space-2) 0 0;
+  color: var(--pg-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pg-card__action {
+  flex: 0 0 auto;
+}
+
+.pg-card__body {
+  min-width: 0;
+  padding: var(--pg-space-5);
+}
+
+.pg-card__header + .pg-card__body {
+  padding-top: var(--pg-space-4);
+}
+
+.pg-card__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-3);
+  min-width: 0;
+  padding: var(--pg-space-3) var(--pg-space-5);
+  border-top: 1px solid var(--pg-line);
+  color: var(--pg-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-card[data-interactive='true'] {
+    transition: none;
+  }
+}

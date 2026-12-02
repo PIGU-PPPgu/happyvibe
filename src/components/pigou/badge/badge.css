@@ -1,0 +1,5 @@
+.pg-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px var(--pg-space-2); border: 1px solid color-mix(in srgb, var(--pg-brand-gold) 35%, transparent); border-radius: var(--pg-radius-control); background: color-mix(in srgb, var(--pg-brand-gold) 10%, var(--pg-surface)); color: var(--pg-text); font-size: 10px; font-weight: 500; }
+.pg-badge i { width: 5px; height: 5px; border-radius: 50%; background: var(--pg-brand-gold); }
+.pg-badge--purple { border-color: color-mix(in srgb, var(--pg-brand-primary) 20%, transparent); background: color-mix(in srgb, var(--pg-brand-primary) 7%, var(--pg-surface)); color: var(--pg-brand-primary); }.pg-badge--purple i { background: var(--pg-brand-primary); }
+.pg-badge--neutral { border-color: var(--pg-line); background: var(--pg-surface); color: var(--pg-muted); }.pg-badge--neutral i { background: var(--pg-brand-silver); }
+.pg-badge--success { border-color: #aac4a5; background: #f0f7eb; color: #426737; }.pg-badge--success i { background: #608e50; }

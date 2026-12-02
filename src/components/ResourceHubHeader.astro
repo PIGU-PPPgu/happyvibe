@@ -1,9 +1,10 @@
 ---
 /**
- * 资源中心页头：推荐、课件、Skill 工坊、工具箱四个板块的入口页共用。
+ * 资源中心页头：推荐、教学课件、Skill 工坊、工具箱四个板块的入口页共用。
  * 四个板块各保留自己的地址（/picks/、/resources/、/skills/、/toolbox/），这里只放统一标题与板块切换。
+ * 样式用 Pigou UI：标题下面一行导航菜单；note 插槽放这一页用得上的说明，没有就不传。
  */
-import TerminalWindow from './TerminalWindow.astro';
+import NavigationMenu from './pigou/NavigationMenu.astro';
 import { withBase } from '../lib/urls';
 import type { HubCounts } from '../lib/hubCounts';
 
@@ -22,46 +23,26 @@ const TABS = [
 ] as const;
 ---
 
-<TerminalWindow title="happyvibe resource hub">
-  <p class="kicker mono">
-    // RESOURCE HUB · <span class="k">课件 {counts.courseware}</span> · <span class="k">Skill {counts.skills}</span> · <span class="k">工具 {counts.tools}</span> · <span class="k">推荐 {counts.picks}</span>
-  </p>
+<header class="hub-head">
   <h1 class="hub-title">资源中心</h1>
-  <p class="hub-sub text-muted">课件上课投屏，Skill 交给 AI 干活，工具打开就能用。</p>
-  <nav class="hub-tabs" aria-label="资源中心板块">
-    {TABS.map((t) => (
-      <a
-        href={withBase(t.href)}
-        class:list={['hub-tab', { on: t.key === active }]}
-        aria-current={t.key === active ? 'page' : undefined}
-      >
-        {t.label}<span class="hub-n mono">{t.count}</span>
-      </a>
-    ))}
-  </nav>
-  {Astro.slots.has('note') && <p class="hub-note text-muted"><slot name="note" /></p>}
-</TerminalWindow>
+  <NavigationMenu
+    ariaLabel="资源中心板块"
+    value={active}
+    items={TABS.map((t) => ({ value: t.key, label: t.label, href: withBase(t.href), count: t.count }))}
+  />
+  {Astro.slots.has('note') && <p class="hub-note"><slot name="note" /></p>}
+</header>
 
 <style>
-  .kicker { font-size: 13px; color: var(--gold); margin: 0 0 10px; }
-  .k { white-space: nowrap; }
-  .hub-title { margin: 0 0 6px; font-size: clamp(26px, 4vw, 36px); line-height: 1.3; }
-  .hub-sub { margin: 0; font-size: 15px; }
-  .hub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .hub-tab {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 16px; border-radius: 999px;
-    border: 1px solid var(--line); color: var(--text-muted); font-size: 14.5px;
-    text-decoration: none;
-    transition: border-color .15s, color .15s, background .15s;
+  .hub-head { display: flex; flex-direction: column; gap: var(--pg-space-4); }
+  .hub-title {
+    margin: 0;
+    color: var(--pg-ink);
+    font-size: clamp(26px, 3.4vw, 32px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
   }
-  .hub-tab:hover { border-color: var(--gold); color: var(--text); text-decoration: none; }
-  .hub-tab.on {
-    border-color: var(--gold); color: var(--gold);
-    background: rgba(232, 176, 75, .12); font-weight: 600;
-  }
-  .hub-n { font-size: 12px; color: var(--text-faint); }
-  .hub-tab.on .hub-n { color: var(--gold-soft); }
-  .hub-note { margin: 16px 0 0; font-size: 14.5px; max-width: 760px; line-height: 1.7; }
-  .hub-note :global(strong) { color: var(--text); }
+  .hub-note { margin: 0; max-width: 760px; color: var(--pg-muted); font-size: 15px; line-height: 1.75; }
+  .hub-note :global(strong) { color: var(--pg-ink); font-weight: 600; }
 </style>

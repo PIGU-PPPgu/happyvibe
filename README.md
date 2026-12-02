@@ -49,6 +49,14 @@ Skill 不用手工挑：实测档位到「可用」及以上的自动进 `/picks
 
 `npm run check:tools` 会把缺字段、没配图、地址或课程不存在、正文还是模板文字的条目报出来。
 
+## 界面组件（Pigou UI）
+
+界面统一用 Pigou UI 的组件、配色与交互。接法、怎么再接一个组件、怎么升级见 `src/components/pigou/README.md`。要点：
+
+- `src/components/pigou/<组件>/` 是用 Skill 的 CLI 拉下来的组件包，上游原样；`<组件名>.astro` 是同一组件的 Astro 版，样式逐字节引用组件包里的 css
+- 颜色、间距、圆角、阴影、动效只用 `--pg-*` 变量；本站和上游的差别（深色主题映射、阅读字号、全局样式抵消）只写在 `src/styles/pigou.css`
+- 目前接了推荐页和资源中心页头，其余页面还是原来的样式
+
 ## 部署
 
 - **GitHub Pages（默认）**：推送到 GitHub 仓库 main 分支，Actions 自动构建发布（见 `.github/workflows/deploy.yml`）。仓库设置 → Pages → Source 选 **GitHub Actions**。项目站会自动以仓库名作为 base 路径构建。
@@ -63,6 +71,8 @@ src/content/resources/ 教学资源条目（K12 资源库）
 src/interactives/      教学交互资源源码（构建产物为单文件 HTML）
 src/data/modules.ts    模块定义
 src/data/path.ts       学习路线图七站
+src/components/pigou/  Pigou UI 组件包与 Astro 版（见该目录的 README）
+src/styles/pigou.css  Pigou UI 本站接入层
 public/images/lessons/ 课程截图（webp）
 public/interactives/   交互资源构建产物（单文件 HTML，gitignore）
 docs/                  设计文档、计划、隐私清单、待补充清单

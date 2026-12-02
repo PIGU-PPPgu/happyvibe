@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "componentId": "navigation-menu",
+  "framework": "react",
+  "pigouUiVersion": "0.1.0",
+  "pigouTokensVersion": "0.2.0",
+  "sourceDigest": "sha256:daf16ba392fc8770901d55e053eb2fb74944829cff5be9eb7b641a26e1740307",
+  "adapter": "astro",
+  "localOverrides": [
+    "--pg-paper",
+    "--pg-bg",
+    "--pg-surface",
+    "--pg-soft",
+    "--pg-ink",
+    "--pg-text",
+    "--pg-muted",
+    "--pg-line",
+    "--pg-track",
+    "--pg-brand-primary",
+    "--pg-accent",
+    "--pg-accent-ink",
+    "--pg-on-accent",
+    "--pg-shadow-1",
+    "--pg-shadow-2",
+    "--pg-shadow-3",
+    "--pg-ring"
+  ],
+  "files": [
+    {
+      "path": "navigation-menu.tsx",
+      "sha256": "5131399a50a58fee1f05dca0e76d5e3a7f49f965b333e7ec9c013acac5000827"
+    },
+    {
+      "path": "navigation-menu.css",
+      "sha256": "c76d3b12ee57a8946f5522c23a91abb6c3280132201491a99344838fc117a0c7"
+    },
+    {
+      "path": "tokens/themes.css",
+      "sha256": "2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4"
+    },
+    {
+      "path": "Example.tsx",
+      "sha256": "f57c7c9b35a36df9e5362e1b8f4310b56ea238b213ac76cbee13d49da281c5ae"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e9308516a1150983ff1f4b552d6c667c836938211c6694486a6a4a357b3a8e8c"
+    }
+  ]
+}

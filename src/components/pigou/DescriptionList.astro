@@ -1,0 +1,36 @@
+---
+/**
+ * Pigou UI 描述列表的 Astro 版。源码在 ./description-list/（上游原样），样式逐字节复用同目录的 css。
+ * orientation：horizontal（默认，两列，标签在左）、stacked（单列，标签在上）。
+ * 不传 items 时用默认插槽自己写条目。
+ */
+import './description-list/description-list.css';
+
+interface Item {
+  label: string;
+  value: string;
+  description?: string;
+}
+
+interface Props {
+  items?: Item[];
+  orientation?: 'horizontal' | 'stacked';
+  class?: string;
+}
+
+const { items = [], orientation = 'horizontal', class: className } = Astro.props;
+---
+
+<dl class:list={['pg-description-list', `pg-description-list--${orientation}`, className]}>
+  <slot>
+    {items.map((item) => (
+      <div class="pg-description-list__item">
+        <dt>{item.label}</dt>
+        <dd>
+          <span class="pg-description-list__value">{item.value}</span>
+          {item.description != null && <span class="pg-description-list__description">{item.description}</span>}
+        </dd>
+      </div>
+    ))}
+  </slot>
+</dl>

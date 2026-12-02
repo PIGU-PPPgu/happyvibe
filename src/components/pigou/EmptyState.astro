@@ -1,0 +1,28 @@
+---
+/**
+ * Pigou UI 空状态的 Astro 版。源码在 ./empty-state/（上游原样），样式逐字节复用同目录的 css。
+ * 标题、说明由页面明确给出，恢复动作放在默认插槽；tone：neutral（默认）、error。
+ * 上游的图标是 lucide 的 Inbox（ISC 许可），这里直接内联同一份路径，站里不装图标库。
+ */
+import './empty-state/empty-state.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  tone?: 'neutral' | 'error';
+}
+
+const { title = '暂无内容', description = '调整筛选条件或稍后再试。', tone = 'neutral' } = Astro.props;
+---
+
+<section class:list={['pg-empty-state', `pg-empty-state--${tone}`]} data-active="true" role="status">
+  <div class="pg-empty-state__icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+    </svg>
+  </div>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  {Astro.slots.has('default') && <div class="pg-empty-state__action"><slot /></div>}
+</section>

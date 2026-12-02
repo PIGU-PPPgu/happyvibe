@@ -1,0 +1,15 @@
+---
+/**
+ * Pigou UI 状态标签的 Astro 版。源码在 ./badge/（上游原样），样式逐字节复用 badge/badge.css。
+ * tone：gold（默认）、purple、neutral、success。
+ */
+import './badge/badge.css';
+
+interface Props extends astroHTML.JSX.HTMLAttributes<HTMLSpanElement> {
+  tone?: 'gold' | 'purple' | 'neutral' | 'success';
+}
+
+const { tone = 'gold', class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['pg-badge', `pg-badge--${tone}`, className]} {...rest}><i aria-hidden="true" /><slot /></span>

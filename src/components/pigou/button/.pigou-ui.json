@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "componentId": "button",
+  "framework": "react",
+  "pigouUiVersion": "0.1.0",
+  "pigouTokensVersion": "0.2.0",
+  "sourceDigest": "sha256:28bdd60108ea34dff4da4f71d51116a27bad42ba31cb6f7f733ffcaa6f29751d",
+  "adapter": "astro",
+  "localOverrides": [
+    "--pg-paper",
+    "--pg-bg",
+    "--pg-surface",
+    "--pg-soft",
+    "--pg-ink",
+    "--pg-text",
+    "--pg-muted",
+    "--pg-line",
+    "--pg-track",
+    "--pg-brand-primary",
+    "--pg-accent",
+    "--pg-accent-ink",
+    "--pg-on-accent",
+    "--pg-shadow-1",
+    "--pg-shadow-2",
+    "--pg-shadow-3",
+    "--pg-ring"
+  ],
+  "files": [
+    {
+      "path": "button.tsx",
+      "sha256": "de578ba1e01afddad2168a7bda4b780313e3fc2c235eb488b0ddf3270394ba1f"
+    },
+    {
+      "path": "button.css",
+      "sha256": "b8d3cd182b1427e155c692e54ac91aff7e604b5ddb6c9065ad940f960358ef1e"
+    },
+    {
+      "path": "tokens/themes.css",
+      "sha256": "2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4"
+    },
+    {
+      "path": "Example.tsx",
+      "sha256": "087d508e59c4619ebd14cf69297e41461d5730eb4767f5ed87609729b1be7563"
+    },
+    {
+      "path": "README.md",
+      "sha256": "2151aabcef288e8b0498587a6de8bb71a1c11a087dba8c7cf0b46fd6ad638e27"
+    }
+  ]
+}

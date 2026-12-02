@@ -1,5 +1,8 @@
 ---
 import '../styles/tokens.css';
+// Pigou UI：上游设计变量在前，本站接入层（深色映射、阅读字号）在后
+import '../components/pigou/tokens/themes.css';
+import '../styles/pigou.css';
 import { getCollection } from 'astro:content';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';

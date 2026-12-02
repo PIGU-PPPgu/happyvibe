@@ -1,0 +1,34 @@
+---
+/**
+ * Pigou UI 卡片的 Astro 版。源码在 ./card/（上游原样），样式逐字节复用 card/card.css。
+ * 具名插槽：media（顶部的截图等，本站加的）、title、action、footer；默认插槽是正文。
+ * 上游还有 eyebrow 与 interactive 两个属性，没有移植：契约不写眉题，卡片里又有链接，整卡不能再当按钮。
+ */
+import './card/card.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  variant?: 'default' | 'soft' | 'outlined' | 'accent';
+  class?: string;
+}
+
+const { title, description, variant = 'default', class: className } = Astro.props;
+const hasHeader =
+  title != null || description != null || Astro.slots.has('title') || Astro.slots.has('action');
+---
+
+<article class:list={['pg-card', `pg-card--${variant}`, className]} data-interactive="false">
+  <slot name="media" />
+  {hasHeader && (
+    <header class="pg-card__header">
+      <div class="pg-card__heading">
+        {(title != null || Astro.slots.has('title')) && <h3><slot name="title">{title}</slot></h3>}
+        {description != null && <p>{description}</p>}
+      </div>
+      {Astro.slots.has('action') && <div class="pg-card__action"><slot name="action" /></div>}
+    </header>
+  )}
+  <div class="pg-card__body"><slot /></div>
+  {Astro.slots.has('footer') && <footer class="pg-card__footer"><slot name="footer" /></footer>}
+</article>
