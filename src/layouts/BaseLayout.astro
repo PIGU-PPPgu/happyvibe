@@ -16,8 +16,9 @@ const pageTitle = title ? `${title} · HappyVibe 数智学园` : 'HappyVibe 数�
 const lessons = (await getCollection('lessons')).sort(
   (a, b) => a.data.module.localeCompare(b.data.module) || a.data.order - b.data.order
 );
+// 键与课程卡片、完成按钮的编号一致：<模块>/<文件名>。glob loader 的条目没有 slug，只有 id
 const lessonIndex = Object.fromEntries(
-  lessons.map((l) => [`${l.data.module}/${l.slug}`, { t: l.data.title, m: l.data.module, d: l.data.description }])
+  lessons.map((l) => [`${l.data.module}/${l.id.split('/').pop()}`, { t: l.data.title, m: l.data.module, d: l.data.description }])
 );
 
 const favicon =
