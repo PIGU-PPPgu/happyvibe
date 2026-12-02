@@ -11,6 +11,7 @@
    - 用户点名要哪种就用哪种，不重复造图
 2.5 **做教学 3D/2D 交互资源（资源库）** → 先读 `skills/teaching-interactives/SKILL.md`，按其目录约定与验收命令执行；产物是单文件 HTML，验收 = 六项闸门（`npm run check:interactives`）+ 自测 harness（`node scripts/test_interactives.mjs`，可加 slug 跑单个）全过才算完成
 2.6 **做 Skill 评测 / 往 Skill 工坊加技能 / 改评价标准** → 先读 `skills/skill-evaluation/SKILL.md`。没实测不出分；分数由脚本从记录的证据算出，并标明实测层级；`npm run check:skills` 不过不得提交。实测走后台对照，用 `scripts/skilllab.mjs`。SkillHub 上的技能只评不转，明确开源许可的才镜像
+2.7 **设计或修改界面** → 统一用 Pigou UI 的组件、配色与交互。先读 `src/components/pigou/README.md`，按它的步骤搜组件、拉组件、写 Astro 版；颜色、间距、圆角、阴影、动效只用 `--pg-*` 变量，本站和上游的差别只写在 `src/styles/pigou.css`。做完实际运行页面，检查布局、交互和移动端效果
 3. 课程内容在 `src/content/lessons/<模块>/<课>.md`，规范见 README「怎么加一节新课」；教学资源条目在 `src/content/resources/<学科>/<名>.md`，规范见 README「怎么加一条教学资源」；Skill 工坊条目在 `src/content/skills/<slug>.md`，镜像的技能源码在 `src/skills/<slug>/`（上游原样，不改一字）
 4. 所有视觉产出遵循：傻瓜式步骤（精确到按钮）、图文并茂、无 emoji、大字号、隐私安全（真实学生信息不上线）
 5. **文风红线（AI-isms 清单）**——以下模式一律禁止，出现即重写：
@@ -43,6 +44,6 @@
 - 正式地址：https://happyvibe.intelliedu.cc（Cloudflare Pages，项目名 happyvibe，主分支 main 自动为生产）
 - 本地开发：`npm run dev`；构建：`npm run build`（含 Pagefind 索引）
 - 搜索/进度/主题切换均为零依赖原生实现，改动前读 `src/lib/progress.ts` 与 `src/styles/tokens.css`（浅色主题变量在 `:root[data-theme='light']`）
-- 资源中心三个板块各有固定地址，不得改：课件 `/resources/`、Skill 工坊 `/skills/`、工具箱 `/toolbox/`；三个入口页共用 `src/components/ResourceHubHeader.astro`，导航只保留「资源中心」一项
+- 资源中心四个板块各有固定地址，不得改：推荐 `/picks/`、课件 `/resources/`、Skill 工坊 `/skills/`、工具箱 `/toolbox/`；入口页共用 `src/components/ResourceHubHeader.astro`，顶栏导航只保留「资源中心」一项
 - Skill 测评报告页 `/skills/eval-report/` 读 `src/data/skill-eval-report.json`，由 `node scripts/skilllab.mjs report <批次>` 生成；没有批次时只显示一句说明
 - archify 产物的查看器支持 `?embed=1&theme=light|dark`（嵌入模式、跟随站点主题）；嵌入时画布越窄字越大，画布宽度不能小于校验器给的下限
