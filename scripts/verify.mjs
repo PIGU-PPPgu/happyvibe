@@ -15,6 +15,11 @@ const stages = [
     cmd: ['node', 'scripts/check_skills.mjs'],
   },
   {
+    name: '工具箱校验',
+    desc: '条目 schema / 进推荐的条目配齐截图、地址、依据、相关课程 / 名称不带括号 / 无 emoji 与填充词',
+    cmd: ['node', 'scripts/check_tools.mjs'],
+  },
+  {
     name: 'Skill 实测台自测',
     desc: '提示拼装 / 运行计划 / 脚本可判定事实 / 评审解析 / 证据合成 / 命令行全流程',
     cmd: ['node', 'scripts/test_skilllab.mjs'],

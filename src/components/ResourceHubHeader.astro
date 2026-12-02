@@ -1,20 +1,21 @@
 ---
 /**
- * 资源中心页头：课件、Skill 工坊、工具箱三个板块的入口页共用。
- * 三个板块各保留自己的地址（/resources/、/skills/、/toolbox/），这里只放统一标题与板块切换。
+ * 资源中心页头：推荐、课件、Skill 工坊、工具箱四个板块的入口页共用。
+ * 四个板块各保留自己的地址（/picks/、/resources/、/skills/、/toolbox/），这里只放统一标题与板块切换。
  */
 import TerminalWindow from './TerminalWindow.astro';
 import { withBase } from '../lib/urls';
 import type { HubCounts } from '../lib/hubCounts';
 
 interface Props {
-  active: 'courseware' | 'skills' | 'toolbox';
+  active: 'picks' | 'courseware' | 'skills' | 'toolbox';
   counts: HubCounts;
 }
 
 const { active, counts } = Astro.props;
 
 const TABS = [
+  { key: 'picks', href: '/picks/', label: '推荐', count: counts.picks },
   { key: 'courseware', href: '/resources/', label: '教学课件', count: counts.courseware },
   { key: 'skills', href: '/skills/', label: 'Skill 工坊', count: counts.skills },
   { key: 'toolbox', href: '/toolbox/', label: '工具箱', count: counts.tools },
@@ -23,7 +24,7 @@ const TABS = [
 
 <TerminalWindow title="happyvibe resource hub">
   <p class="kicker mono">
-    // RESOURCE HUB · <span class="k">课件 {counts.courseware}</span> · <span class="k">Skill {counts.skills}</span> · <span class="k">工具 {counts.tools}</span>
+    // RESOURCE HUB · <span class="k">课件 {counts.courseware}</span> · <span class="k">Skill {counts.skills}</span> · <span class="k">工具 {counts.tools}</span> · <span class="k">推荐 {counts.picks}</span>
   </p>
   <h1 class="hub-title">资源中心</h1>
   <p class="hub-sub text-muted">课件上课投屏，Skill 交给 AI 干活，工具打开就能用。</p>

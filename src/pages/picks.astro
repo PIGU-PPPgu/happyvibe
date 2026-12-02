@@ -1,0 +1,175 @@
+---
+/**
+ * 推荐页：资源中心里「先看哪些」。
+ * Skill 只列实测档位到「可用」及以上的，按分数排；好物是站里挑的，每条写明理由、给谁用、收不收费。
+ * 入选规则在 src/lib/picks.ts，条目字段的校验在 scripts/check_tools.mjs。
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResourceHubHeader from '../components/ResourceHubHeader.astro';
+import SkillCard from '../components/SkillCard.astro';
+import report from '../data/skill-eval-report.json';
+import { hubCounts } from '../lib/hubCounts';
+import { CAUTION_TIER, loadPicks, type PickedTool } from '../lib/picks';
+import { withBase } from '../lib/urls';
+
+const picks = await loadPicks();
+const counts = await hubCounts();
+// 必装、好用在前，「可用」带着短板排在后面
+const strong = picks.skills.length - picks.caution;
+const inBatch = new Set<string>(report.candidateSlugs ?? []);
+// 这一批已实测的里面，还有多少个没出分
+const waiting = Math.max(0, inBatch.size - picks.scored.filter((s) => inBatch.has(s.slug)).length);
+
+const lessons = await getCollection('lessons');
+const lessonTitle = (id: string | undefined) => lessons.find((l) => l.id === id)?.data.title ?? '';
+
+// 站内地址补 base 前缀，外链在新标签页打开
+const linkOf = (t: PickedTool) => {
+  const href = t.data.pick.href ?? t.data.url;
+  if (!href) return null;
+  return href.startsWith('/')
+    ? { href: withBase(href), external: false }
+    : { href, external: true };
+};
+---
+
+<BaseLayout title="资源中心 · 推荐" description="先装哪些 Skill、先用哪些工具：Skill 按实测档位选，好物逐条写明理由、给谁用、收不收费">
+  <div class="container pk-page">
+    <ResourceHubHeader active="picks" counts={counts}>
+      <span slot="note">
+        Skill 只列实测档位到「{CAUTION_TIER}」及以上的，按分数排。好物是站里挑的，每条写明为什么推它、给谁用、收不收费。
+      </span>
+    </ResourceHubHeader>
+
+    <div class="pk-main" data-pagefind-body>
+      <section class="pk-sec" aria-labelledby="pk-skills">
+        <h2 class="pk-h2" id="pk-skills">Skill 推荐<span class="pk-n mono">{strong}</span></h2>
+
+        {strong > 0 && (
+          <div class="pk-grid">
+            {picks.skills.slice(0, strong).map((s) => <SkillCard skill={s} />)}
+          </div>
+        )}
+
+        {picks.caution > 0 && (
+          <>
+            <h3 class="pk-h3">档位是{CAUTION_TIER}的，看短板再定</h3>
+            <div class="pk-grid">
+              {picks.skills.slice(strong).map((s) => <SkillCard skill={s} />)}
+            </div>
+          </>
+        )}
+
+        {strong === 0 && picks.caution === 0 && (
+          <div class="pk-empty">
+            <p class="pk-empty-t">还没有 Skill 过推荐线</p>
+            {picks.scored.length > 0 && <p>已出分的 {picks.scored.length} 个，档位都不到「{CAUTION_TIER}」。</p>}
+            {waiting > 0 && <p>另有 {waiting} 个已实测，还在出分。档位到「{CAUTION_TIER}」及以上的会出现在这里。</p>}
+            <p class="pk-links">
+              <a href={withBase('/skills/standard/')}>评价标准 →</a>
+              <a href={withBase('/skills/eval-report/')}>这次怎么测的 →</a>
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section class="pk-sec" aria-labelledby="pk-tools">
+        <h2 class="pk-h2" id="pk-tools">好物推荐<span class="pk-n mono">{picks.tools.length}</span></h2>
+        <div class="pk-cards">
+          {picks.tools.map((t) => {
+            const link = linkOf(t);
+            const lesson = t.data.pick.lesson ? withBase(`/modules/${t.data.pick.lesson}/`) : '';
+            return (
+              <article class="pk-card">
+                {link && (
+                  <a class="pk-shot" href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} aria-label={`打开 ${t.data.name}`}>
+                    <img src={withBase(t.data.image)} alt="" loading="lazy" />
+                  </a>
+                )}
+                <div class="pk-body">
+                  <h3 class="pk-title">
+                    <span class="pk-name">
+                      {link
+                        ? <a href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined}>{t.data.name}</a>
+                        : t.data.name}
+                    </span>
+                    <span class="pk-aud">{t.data.pick.audience}</span>
+                  </h3>
+                  <p class="pk-why">{t.data.pick.why}</p>
+                  <dl class="pk-facts">
+                    <div><dt>费用</dt><dd>{t.data.pick.cost}</dd></div>
+                    <div><dt>第一步</dt><dd>{t.data.pick.start}</dd></div>
+                    <div><dt>依据</dt><dd>{t.data.pick.checked}</dd></div>
+                  </dl>
+                  <p class="pk-foot">
+                    {lesson && lessonTitle(t.data.pick.lesson) && <a class="lesson" href={lesson}>相关课程：{lessonTitle(t.data.pick.lesson)}</a>}
+                    {link && <a class="go" href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined}>打开 →</a>}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <p class="pk-all"><a href={withBase('/toolbox/')}>工具箱里还有 {counts.tools} 个 →</a></p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .pk-page { padding-block: 48px 40px; display: flex; flex-direction: column; gap: 24px; }
+  .pk-main { display: flex; flex-direction: column; gap: 34px; }
+  .pk-sec { display: flex; flex-direction: column; gap: 14px; }
+  .pk-h2 { margin: 0; font-size: 22px; display: flex; align-items: baseline; gap: 10px; }
+  .pk-h3 { margin: 10px 0 0; font-size: 17px; color: var(--text-muted); font-weight: 600; }
+  .pk-n { font-size: 13px; color: var(--text-faint); font-weight: 400; }
+
+  .pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 16px; }
+
+  .pk-empty {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 22px 24px; border: 1px dashed var(--line-strong); border-radius: var(--radius);
+    background: var(--bg-panel); max-width: 46em; font-size: 15px; line-height: 1.8;
+  }
+  .pk-empty p { margin: 0; }
+  .pk-empty-t { font-size: 18px; font-weight: 600; }
+  .pk-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; }
+  .pk-links a { color: var(--gold-soft); font-weight: 600; }
+
+  .pk-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .pk-card {
+    display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-panel);
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .pk-card:hover { border-color: var(--line-strong); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .pk-shot { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg-inset); }
+  .pk-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .pk-body { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 16px; flex: 1; }
+  /* 名称后面跟身份：谁用得上。不压在截图上，免得挡住工具自己的标题 */
+  .pk-title { margin: 0; font-size: 19px; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .pk-name a { color: var(--text); text-decoration: none; }
+  .pk-name a:hover { color: var(--gold-soft); text-decoration: none; }
+  .pk-aud {
+    font-size: 12.5px; font-weight: 400; white-space: nowrap; padding: 1px 9px; border-radius: 999px;
+    border: 1px solid var(--line-gold); color: var(--gold-soft);
+  }
+  .pk-why { margin: 0; font-size: 15px; line-height: 1.75; }
+  .pk-facts { margin: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.7; }
+  .pk-facts div { display: grid; grid-template-columns: 3.5em 1fr; gap: 10px; }
+  .pk-facts dt { color: var(--text-faint); }
+  .pk-facts dd { margin: 0; }
+  .pk-foot {
+    margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; font-size: 14px;
+  }
+  .pk-foot .lesson { color: var(--text-muted); }
+  .pk-foot .go { font-weight: 600; color: var(--gold-soft); text-decoration: none; white-space: nowrap; }
+  .pk-all { margin: 4px 0 0; font-size: 15px; }
+  .pk-all a { color: var(--gold-soft); font-weight: 600; }
+
+  @media (max-width: 820px) {
+    .pk-cards { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

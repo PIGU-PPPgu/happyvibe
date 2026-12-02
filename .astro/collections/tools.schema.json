@@ -36,6 +36,54 @@
           "type": "number",
           "default": 99
         },
+        "pick": {
+          "type": "object",
+          "properties": {
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12
+            },
+            "why": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "cost": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "checked": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "href": {
+              "type": "string"
+            },
+            "lesson": {
+              "type": "string"
+            },
+            "order": {
+              "type": "number",
+              "default": 99
+            }
+          },
+          "required": [
+            "audience",
+            "why",
+            "cost",
+            "start",
+            "checked"
+          ],
+          "additionalProperties": false
+        },
         "$schema": {
           "type": "string"
         }

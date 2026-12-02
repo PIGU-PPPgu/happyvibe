@@ -2,6 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { SUBJECT_SLUGS } from './data/subjects';
 import { skillSchema } from './data/skill-schema';
+import { toolSchema } from './data/tool-schema';
 
 export const MODULE_SLUGS = [
   'basics',
@@ -31,15 +32,7 @@ const lessons = defineCollection({
 
 const tools = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/tools' }),
-  schema: z.object({
-    name: z.string(),
-    category: z.enum(['class', 'teaching', 'creation', 'agent', 'local', 'design', 'learn', 'skill']),
-    description: z.string(),
-    url: z.string().optional(),
-    install: z.string().optional(),
-    image: z.string().optional(),
-    order: z.number().default(99),
-  }),
+  schema: toolSchema,
 });
 
 const RESOURCE_KINDS = ['interactive-3d', 'interactive-2d', 'diagram', 'external'] as const;

@@ -41,6 +41,14 @@ status: ready           # ready = 已校对；draft = 内容校对中（页面�
 
 规范细节（形态选择、视觉红线、事实校验）见 `skills/teaching-interactives/SKILL.md`。
 
+## 怎么把一个工具放进推荐（资源中心 · 推荐）
+
+Skill 不用手工挑：实测档位到「可用」及以上的自动进 `/picks/`，规则在 `src/lib/picks.ts`。
+
+好物是在 `src/content/tools/` 的条目里加 `pick`（字段见 `src/data/tool-schema.ts`）：写明 `audience` 给谁用、`why` 为什么推它、`cost` 收不收费、`start` 上手第一步、`checked` 依据（哪天打开核对，或依据站内哪份材料），并配 `image` 截图；站内自带的网页工具用 `href` 填打开的地址，`lesson` 填相关课程编号。
+
+`npm run check:tools` 会把缺字段、没配图、地址或课程不存在、正文还是模板文字的条目报出来。
+
 ## 部署
 
 - **GitHub Pages（默认）**：推送到 GitHub 仓库 main 分支，Actions 自动构建发布（见 `.github/workflows/deploy.yml`）。仓库设置 → Pages → Source 选 **GitHub Actions**。项目站会自动以仓库名作为 base 路径构建。
