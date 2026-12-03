@@ -46,6 +46,7 @@
 - 正式地址：https://happyvibe.intelliedu.cc（Cloudflare Pages，项目名 happyvibe，主分支 main 自动为生产）
 - 本地开发：`npm run dev`；构建：`npm run build`（含 Pagefind 索引）
 - 搜索/进度/主题切换均为零依赖原生实现，改动前读 `src/lib/progress.ts` 与 `src/styles/tokens.css`（浅色主题变量在 `:root[data-theme='light']`）
+- 版心不设上限：`.container` 在宽屏下占满，只留两边的 `--gutter`（32 到 64px）。通篇要读的页面（关于、痛点、比赛专区、脚本工坊、Skill 详情、评估报告、课页）各自写 `max-width`，靠 `.container` 的自动外边距居中；新页面不要再给 `.container` 加上限。课页在 1600px 以上左边多一栏「本模块的课」
 - 资源中心四个板块各有固定地址，不得改：推荐 `/picks/`、课件 `/resources/`、Skill 工坊 `/skills/`、工具箱 `/toolbox/`；入口页共用 `src/components/ResourceHubHeader.astro`，顶栏导航只保留「资源中心」一项
 - Skill 测评报告页 `/skills/eval-report/` 读 `src/data/skill-eval-report.json`，由 `node scripts/skilllab.mjs report <批次>` 生成；没有批次时只显示一句说明
 - archify 产物的查看器支持 `?embed=1&theme=light|dark`（嵌入模式、跟随站点主题）；嵌入时画布越窄字越大，画布宽度不能小于校验器给的下限

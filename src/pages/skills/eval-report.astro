@@ -172,7 +172,8 @@ const MODEL_LINES = [
 </BaseLayout>
 
 <style>
-  .rp-page { padding-block: 28px 40px; display: flex; flex-direction: column; gap: 18px; }
+  /* 报告是通篇读的：整页按正文的 60em 居中，标题和正文左缘对齐 */
+  .rp-page { padding-block: 28px 40px; display: flex; flex-direction: column; gap: 18px; max-width: calc(60em + 2 * var(--gutter)); }
   .crumbs { font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; color: var(--text-faint); }
   .crumbs a { color: var(--text-muted); }
   .crumbs a:hover { color: var(--gold-soft); }

@@ -38,7 +38,8 @@
   /* 布局 */
   --radius: 12px;
   --radius-sm: 6px;
-  --maxw: 1180px;
+  --maxw: 1180px; /* 阅读页、详情页的版心：这类页面自己写 max-width: var(--maxw) 居中 */
+  --gutter: clamp(32px, 2.5vw, 64px); /* 宽屏下内容离屏幕两边的距离 */
   --header-h: 60px;
 
   /* 效果 */
@@ -155,15 +156,16 @@ a:hover {
 }
 
 /* ---------- 通用布局 ---------- */
+/* 版心不设上限：宽屏下内容占满，只留两边的边距。正文一类的页面在自己的样式里写 max-width，
+   靠这里的 margin-inline: auto 居中。 */
 .container {
-  max-width: var(--maxw);
   margin-inline: auto;
   padding-inline: 20px;
 }
 
 @media (min-width: 768px) {
   .container {
-    padding-inline: 32px;
+    padding-inline: var(--gutter);
   }
 }
 

@@ -309,7 +309,8 @@ const statusLine = d.status === 'tested' ? `${LAYER_LABEL[s!.tested.layer]} · $
 </script>
 
 <style>
-  .sk-page { padding-block: 28px 40px; display: flex; flex-direction: column; gap: 18px; }
+  /* 详情页正文短、右边带来源面板，放开会隔得很远：保持版心居中 */
+  .sk-page { padding-block: 28px 40px; display: flex; flex-direction: column; gap: 18px; max-width: var(--maxw); }
   .crumbs { font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; color: var(--text-faint); }
   .crumbs a { color: var(--text-muted); }
   .crumbs a:hover { color: var(--gold-soft); }
