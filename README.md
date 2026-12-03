@@ -41,6 +41,47 @@ status: ready           # ready = 已校对；draft = 内容校对中（页面�
 
 规范细节（形态选择、视觉红线、事实校验）见 `skills/teaching-interactives/SKILL.md`。
 
+## 怎么加一节教材同步课（数学）
+
+跟着教材一节一节走的课页在 `/math/<册>/<节>/`，一页五步：从例子进入、讲清楚、动手、练一练、过关检测，最后一段「教学设计」折叠着给老师看。一节一节做，先写教学设计，再写正文和动手件，不批量套模板。
+
+1. **目录先行**：`src/data/courses.ts` 里是整册的章、节和一句话简介。课文文件名 `<章>-<节>.md`、frontmatter 的 `chapter`、`lesson`、`title` 都要和目录对得上，构建时会拦
+2. **新课文**放 `src/content/courses/<册>/`，frontmatter 见 `src/content.config.ts` 的 courses schema：`aims` 三到五条、`prior` 学之前要知道什么、`unlocks` 学会了能看懂什么。`status: draft` 时不出页面，校对完改 `ready`
+3. **正文写法**。构建时由 `src/lib/courseRender.ts` 转成组件，答题、进度、目录跟随在 `src/lib/courseClient.ts`：
+   - 前五个二级标题就是那五步，顺序固定；第六个二级标题「教学设计」可省
+   - 概念、注意、易错、小结、例题写成引用块：`> [!概念] 标题`，下面每行以 `>` 开头
+   - 选择题用代码块：
+
+     ````text
+     ```quiz q1
+     q: 题干
+     A: 选项
+     B: 选项
+     answer: B
+     why: 答对的理由
+     missA: 选了这个说明哪里没懂
+     ```
+     ````
+
+     填空题加 `type: input` 和 `accepts: 答案, 另一种写法`；解答题写 `type: solution` 和 `solution:`，由学生自己判对错。题号全篇不能重复
+   - 动手件写 ` ```island <名> <图题> `，见下一节
+4. `npm run build` 后在课页里从上到下点一遍、答一遍题，深浅色和手机宽都看一遍，再发布
+
+一节的完成标准：讲清楚有例题和「想一想」；练一练的每个错项都写清错在哪；过关检测三到五题；标了「改编自某年某地中考」的题必须查过原题。
+
+## 课页里的小件
+
+「动手」那一步嵌的是小件：一个只做一件事的单文件 HTML。它和资源库里整节课的课件是两种东西，没有环节、题库和进度，主题和高度都跟着课页走。
+
+源码在 `src/islands/<学科>-<册>-<节>-<名>/`，四个文件：`meta.json`（`title`、`hint`、`anchor` 教材锚点）、`body.html`、`style.css`（可以 `@import` 站内的 Pigou 样式）、`main.js`（可以 import three 和 `../_shared/kit.js`）。`npm run build:islands` 打包到 `public/islands/<名>.html`，样式、脚本、three.js 全部内联，断网也能打开。
+
+约定：
+
+- 主题跟着课页：`readTheme()` 取初值，`watchTheme()` 收课页发来的消息；深浅两套颜色写成 `--isl-*` 变量
+- 高度跟着内容：`createStage` 和页面高度变化时会把自己的高度报给课页
+- 自测：`selfTest(() => ({ checks }))` 在 `?selftest=1` 时把结果写成 `__HV__{…}__HV__` 放进页面
+- 验收：`npm run check:islands`（闸门）+ `npm run test:islands`（深色、浅色、手机宽各跑一遍自测），再截图亲眼看；全屏入口在课页的图题上，小件自己不带
+
 ## 怎么把一个工具放进推荐（资源中心 · 推荐）
 
 Skill 不用手工挑：实测档位到「可用」及以上的自动进 `/picks/`，规则在 `src/lib/picks.ts`。
@@ -68,8 +109,11 @@ Skill 不用手工挑：实测档位到「可用」及以上的自动进 `/picks
 src/content/lessons/   课程（Markdown）
 src/content/tools/     工具箱条目
 src/content/resources/ 教学资源条目（K12 资源库）
+src/content/courses/   教材同步课课文（一册一个目录）
 src/interactives/      教学交互资源源码（构建产物为单文件 HTML）
+src/islands/           课页里的小件源码（构建产物为单文件 HTML，gitignore）
 src/data/modules.ts    模块定义
+src/data/courses.ts    教材同步课的册、章、节目录
 src/data/path.ts       学习路线图七站
 src/components/pigou/  Pigou UI 组件包与 Astro 版（见该目录的 README）
 src/styles/pigou.css  Pigou UI 本站接入层

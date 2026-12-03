@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "componentId": "input",
+  "framework": "react",
+  "pigouUiVersion": "0.1.0",
+  "pigouTokensVersion": "0.2.0",
+  "sourceDigest": "sha256:ba63ed050de7cad67cf2294421c315de3a28c5c1d0ea7da2f36e4a594a372c46",
+  "adapter": "astro",
+  "localOverrides": [],
+  "files": [
+    {
+      "path": "input.tsx",
+      "sha256": "673bb44384c107a8c597e9e2b502ceee892d008668e69665692216d76ee573da"
+    },
+    {
+      "path": "input.css",
+      "sha256": "a049a25a4e7638b4f8c6843ada95d11afc558fb650d4823206fcd2ef6ecc9674"
+    },
+    {
+      "path": "tokens/themes.css",
+      "sha256": "2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4"
+    },
+    {
+      "path": "Example.tsx",
+      "sha256": "064c163a6147ad4798163279316c068c791d1497686b40332149da05c00470b9"
+    },
+    {
+      "path": "README.md",
+      "sha256": "82a6b9089f5559ab82f625f7e3b12bf65dd16afd99487366bb67da4f83d0454b"
+    }
+  ]
+}

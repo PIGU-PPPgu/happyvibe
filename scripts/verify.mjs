@@ -1,4 +1,4 @@
-// 统一验收入口：一条命令跑完整套 harness（构建 → 预览图 → 十项闸门 → 无头自测）
+// 统一验收入口：一条命令跑完整套 harness（构建 → 闸门 → 预览图 → 无头自测），课页小件的三段排在最前
 // 用法：npm run verify（全部）；--fast 跳过预览图重生成（只查现有图的新鲜度）
 import { spawnSync } from 'node:child_process';
 
@@ -8,6 +8,16 @@ const stages = [
     name: '单文件构建',
     desc: 'esbuild 树摇打包 + 模板注入（港中深紫 UI / 检测引擎 / 键盘翻环节）',
     cmd: ['node', 'scripts/build_interactives.mjs'],
+  },
+  {
+    name: '课页小件构建',
+    desc: 'src/islands/<名>/ 打包成 public/islands/<名>.html（three.js 与 Pigou 样式全部内联，零外链）',
+    cmd: ['node', 'scripts/build_islands.mjs'],
+  },
+  {
+    name: '课页小件闸门',
+    desc: '体积 / 零外链 / 无 emoji / title / 双主题 / 高度与主题消息 / 教材锚点真伪 / 产物新鲜度 / 课页引用',
+    cmd: ['node', 'scripts/check_islands.mjs'],
   },
   {
     name: 'Skill 工坊校验',
@@ -40,6 +50,11 @@ const stages = [
     name: '视觉闸门',
     desc: '截图取证（双主题×首末帧）+ 像素规则（非空白/双主题生效）+ 目检册新鲜度（过期即挡，provisional 显式列出）',
     cmd: ['node', 'scripts/visual_gate.mjs'],
+  },
+  {
+    name: '课页小件自测',
+    desc: '软件 WebGL 加载 ?selftest=1，深色、浅色、手机宽各一遍：报错 / 场景数量 / 点选 / 面板数字与场景同源',
+    cmd: ['node', 'scripts/test_islands.mjs'],
   },
   {
     name: '无头自测 harness',

@@ -12,7 +12,8 @@
 2.5 **做教学 3D/2D 交互资源（资源库）** → 先读 `skills/teaching-interactives/SKILL.md`，按其目录约定与验收命令执行；产物是单文件 HTML，验收 = 六项闸门（`npm run check:interactives`）+ 自测 harness（`node scripts/test_interactives.mjs`，可加 slug 跑单个）全过才算完成
 2.6 **做 Skill 评测 / 往 Skill 工坊加技能 / 改评价标准** → 先读 `skills/skill-evaluation/SKILL.md`。没实测不出分；分数由脚本从记录的证据算出，并标明实测层级；`npm run check:skills` 不过不得提交。实测走后台对照，用 `scripts/skilllab.mjs`。SkillHub 上的技能只评不转，明确开源许可的才镜像
 2.7 **设计或修改界面** → 统一用 Pigou UI 的组件、配色与交互。先读 `src/components/pigou/README.md`，按它的步骤搜组件、拉组件、写 Astro 版；颜色、间距、圆角、阴影、动效只用 `--pg-*` 变量，本站和上游的差别只写在 `src/styles/pigou.css`。做完实际运行页面，检查布局、交互和移动端效果
-3. 课程内容在 `src/content/lessons/<模块>/<课>.md`，规范见 README「怎么加一节新课」；教学资源条目在 `src/content/resources/<学科>/<名>.md`，规范见 README「怎么加一条教学资源」；Skill 工坊条目在 `src/content/skills/<slug>.md`，镜像的技能源码在 `src/skills/<slug>/`（上游原样，不改一字）
+2.8 **做教材同步课（数学课页）** → 先在 `src/data/courses.ts` 对目录，写法见 README「怎么加一节教材同步课」和「课页里的小件」。一节一节做：先写教学设计，再写正文和动手件，不批量套模板。验收 = `npm run build` + 课页从上到下点一遍 + `npm run check:islands && npm run test:islands` + 深浅色与手机宽截图亲眼看
+3. 课程内容在 `src/content/lessons/<模块>/<课>.md`，规范见 README「怎么加一节新课」；教材同步课课文在 `src/content/courses/<册>/<章>-<节>.md`，动手小件在 `src/islands/`；教学资源条目在 `src/content/resources/<学科>/<名>.md`，规范见 README「怎么加一条教学资源」；Skill 工坊条目在 `src/content/skills/<slug>.md`，镜像的技能源码在 `src/skills/<slug>/`（上游原样，不改一字）
 4. 所有视觉产出遵循：傻瓜式步骤（精确到按钮）、图文并茂、无 emoji、大字号、隐私安全（真实学生信息不上线）
 5. **文风红线（AI-isms 清单）**——以下模式一律禁止，出现即重写：
    - 按钮/导航/标题后加解释性括号（如「比赛专区（报名截止）」→ 只写「比赛专区」）
@@ -27,6 +28,7 @@
 | 脚本 | 用途 |
 |---|---|
 | `scripts/build_interactives.mjs` / `check_interactives.mjs` | 教学交互资源单文件构建与六项质量闸门（体积/零外链/无 emoji/双主题/title/全屏） |
+| `scripts/build_islands.mjs` / `check_islands.mjs` / `test_islands.mjs` | 课页小件：单文件构建、闸门（体积/零外链/双主题/高度与主题消息/教材锚点/课页引用）、软件 WebGL 自测 |
 | `scripts/build_resource_previews.mjs` | 资源卡片预览图生成（无头截图到 public/previews/）；交互资源内容改动后必须重跑，否则资源库卡片是旧界面 |
 | `scripts/verify.mjs` | 统一验收入口（`npm run verify`）：构建 → 预览图 → 十二项闸门 → 双主题无头自测，一条命令全链路，任一环失败即中止 |
 | `scripts/audit_skill.mjs` / `check_skills.mjs` / `score_skill.mjs` / `build_skill_packages.mjs` | Skill 工坊：技能静态审查 / 条目校验 / 按证据算分 / 打技能包（规则见 `skills/skill-evaluation/SKILL.md`） |

@@ -1,0 +1,20 @@
+<main class="sol">
+  <div class="sol-canvas" id="wrap">
+    <canvas id="stage" aria-label="可以拖动旋转的几何体"></canvas>
+    <div class="sol-ovl" id="ovl" aria-hidden="true"></div>
+    <div class="sol-hud" id="hud"></div>
+  </div>
+  <aside class="sol-side">
+    <div>
+      <h2 class="sol-title" id="title"></h2>
+      <p class="sol-desc" id="desc"></p>
+    </div>
+    <div class="pg-segmented-control sol-modes" role="group" aria-label="换一种看法" data-active="true" id="modes">
+      <button type="button" data-mode="look" aria-pressed="true">认一认</button>
+      <button type="button" data-mode="count" aria-pressed="false">数一数</button>
+      <button type="button" data-mode="parts" aria-pressed="false">找零件</button>
+    </div>
+    <div class="sol-panel" id="panel" aria-live="polite"></div>
+  </aside>
+  <div class="sol-picker" role="group" aria-label="换一个几何体" id="picker"></div>
+</main>

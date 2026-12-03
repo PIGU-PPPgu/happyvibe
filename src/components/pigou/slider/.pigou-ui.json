@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "componentId": "slider",
+  "framework": "react",
+  "pigouUiVersion": "0.1.0",
+  "pigouTokensVersion": "0.2.0",
+  "sourceDigest": "sha256:86acb0e412cb78b0d16828ba8aa3dd13026263d58f13868daead9a68a196f91e",
+  "adapter": "astro",
+  "localOverrides": [],
+  "files": [
+    {
+      "path": "slider.tsx",
+      "sha256": "13d1b24c2092e25c1dbb5ec2548adf8112618ef3c8cefcb0d50adad86100dc6b"
+    },
+    {
+      "path": "slider.css",
+      "sha256": "21f998b1b117f6dd701ace9c30a49e50cc11faa5672da4f9b6bf5ad337b4ed59"
+    },
+    {
+      "path": "tokens/themes.css",
+      "sha256": "2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4"
+    },
+    {
+      "path": "Example.tsx",
+      "sha256": "0443348c3567bc53cab3b0612b2155b889002ef2bdf9bf6758a43922b227b536"
+    },
+    {
+      "path": "README.md",
+      "sha256": "2e32f44b2e04d27817e44ff9d775801cd053fcc0b2287b884ae57031a468f8b5"
+    }
+  ]
+}

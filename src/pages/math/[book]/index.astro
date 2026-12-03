@@ -1,0 +1,108 @@
+---
+/**
+ * 一册的目录页：每章一卡，列出各节；已经上线的可以点进去。
+ * 「接着学」按目录顺序找第一节没学完的课，由浏览器里的脚本填上（lib/courseClient.ts）。
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Card from '../../../components/pigou/Card.astro';
+import Button from '../../../components/pigou/Button.astro';
+import '../../../styles/course.css';
+import { COURSE_BOOKS, type CourseBook } from '../../../data/courses';
+import { lessonKey } from '../../../lib/courseRender';
+import { withBase } from '../../../lib/urls';
+
+export function getStaticPaths() {
+  return COURSE_BOOKS.filter((b) => b.subject === 'math').map((b) => ({ params: { book: b.slug }, props: { book: b } }));
+}
+
+interface Props {
+  book: CourseBook;
+}
+
+const { book } = Astro.props;
+const ready = new Set(
+  (await getCollection('courses'))
+    .filter((e) => e.data.status === 'ready' && e.data.book === book.slug)
+    .map((e) => `${e.data.chapter}-${e.data.lesson}`)
+);
+const all = book.chapters.flatMap((c) => c.lessons);
+const lessonCount = all.length;
+const num = (id: string) => id.replace('-', '.');
+---
+
+<BaseLayout title={`${book.edition}${book.volume} · 数学`} description={`${book.edition}${book.volume}，${book.chapters.length} 章 ${lessonCount} 节，每节五步：从例子进入、讲清楚、动手、练一练、过关检测。`}>
+  <div class="co-book" data-coursebook>
+    <nav class="co-crumbs" aria-label="位置">
+      <a href={withBase('/math/')}>数学</a>
+    </nav>
+    <header class="co-book-head">
+      <div>
+        <h1>{book.edition}{book.volume}</h1>
+        <p class="co-book-meta">
+          {book.chapters.length} 章 {lessonCount} 节，已上线 {ready.size} 节。每节五步：{['从例子进入', '讲清楚', '动手', '练一练', '过关检测'].join('、')}。
+        </p>
+      </div>
+      <div class="co-continue" data-continue hidden>
+        <Button variant="primary" href="#">
+          <span>接着学</span>
+        </Button>
+      </div>
+    </header>
+
+    <div class="co-chapters">
+      {
+        book.chapters.map((ch) => (
+          <Card>
+            <span slot="title">
+              第 {ch.no} 章 {ch.title}
+            </span>
+            <ul class="co-book-lessons">
+              {ch.lessons.map((l) =>
+                ready.has(l.id) ? (
+                  <li data-lesson={lessonKey(book.slug, l.id)} data-href={withBase(`/math/${book.slug}/${l.id}/`)} data-label={`${num(l.id)} ${l.title}`}>
+                    <a href={withBase(`/math/${book.slug}/${l.id}/`)}>
+                      <span class="co-lesson-no">{num(l.id)}</span>
+                      <span>
+                        {l.title}
+                        <span class="co-lesson-sum">{l.summary}</span>
+                      </span>
+                    </a>
+                    <span class="co-prog" data-progress={lessonKey(book.slug, l.id)} />
+                  </li>
+                ) : (
+                  <li>
+                    <span class="co-toc-soon">
+                      <span class="co-lesson-no">{num(l.id)}</span>
+                      <span>
+                        {l.title}
+                        <span class="co-lesson-sum">{l.summary}</span>
+                      </span>
+                    </span>
+                    <span class="co-prog">未上线</span>
+                  </li>
+                )
+              )}
+            </ul>
+          </Card>
+        ))
+      }
+    </div>
+
+    {
+      book.projects.length > 0 && (
+        <section class="co-book-projects" aria-label="综合与实践">
+          <h2>综合与实践</h2>
+          <ul>
+            {book.projects.map((p) => (
+              <li>{p}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+  <script>
+    import '../../../lib/courseClient';
+  </script>
+</BaseLayout>

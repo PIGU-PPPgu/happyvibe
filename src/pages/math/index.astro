@@ -1,0 +1,29 @@
+---
+/** 数学同步课的册列表。现在只有北师大版七年级上册一册。 */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Card from '../../components/pigou/Card.astro';
+import '../../styles/course.css';
+import { COURSE_BOOKS } from '../../data/courses';
+import { withBase } from '../../lib/urls';
+
+const books = COURSE_BOOKS.filter((b) => b.subject === 'math');
+---
+
+<BaseLayout title="数学同步课" description="跟着教材一节一节学：从例子进入、讲清楚、动手、练一练、过关检测。">
+  <div class="co-book">
+    <h1>数学同步课</h1>
+    <p class="co-book-meta">跟着教材一节一节学。每节五步：从例子进入、讲清楚、动手、练一练、过关检测。</p>
+    <div class="co-chapters">
+      {
+        books.map((b) => (
+          <Card title={`${b.edition}${b.volume}`}>
+            <p>
+              {b.chapters.length} 章，{b.chapters.reduce((n, c) => n + c.lessons.length, 0)} 节。
+              <a href={withBase(`/math/${b.slug}/`)}>进入目录</a>
+            </p>
+          </Card>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

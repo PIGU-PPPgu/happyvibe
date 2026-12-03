@@ -1,0 +1,9 @@
+.pg-accordion { width: min(100%, 640px); border: 1px solid var(--pg-line); border-radius: var(--pg-radius-card); background: var(--pg-surface); color: var(--pg-ink); overflow: hidden; }
+.pg-accordion__item + .pg-accordion__item { border-top: 1px solid var(--pg-line); }
+.pg-accordion__item h3 { margin: 0; }
+.pg-accordion__item button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 var(--pg-space-4); border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.pg-accordion__item button:hover { background: var(--pg-soft); }
+.pg-accordion__item button:focus-visible { outline: none; box-shadow: var(--pg-ring); }
+.pg-accordion__item button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pg-accordion__item button:disabled { cursor: default; opacity: .45; }
+.pg-accordion__panel { padding: 0 var(--pg-space-4) var(--pg-space-4); color: var(--pg-muted); font-size: 12px; line-height: 1.7; }

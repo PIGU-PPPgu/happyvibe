@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "componentId": "accordion",
+  "framework": "react",
+  "pigouUiVersion": "0.1.0",
+  "pigouTokensVersion": "0.2.0",
+  "sourceDigest": "sha256:baec2c1dee1d151d4bafa110b12214e3569dd93e5c52ccc7cc302e579df088b2",
+  "adapter": "astro",
+  "localOverrides": [],
+  "files": [
+    {
+      "path": "accordion.tsx",
+      "sha256": "407219b2e4017e45fbc96a8200da86d9f565bbd35ce044800afacf2d22004ff6"
+    },
+    {
+      "path": "accordion.css",
+      "sha256": "9f058283a17c82eec3e3477150c6385be77f7075ad336eb0917aeed6d25e79a8"
+    },
+    {
+      "path": "tokens/themes.css",
+      "sha256": "2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4"
+    },
+    {
+      "path": "Example.tsx",
+      "sha256": "1baba6f3bd417cd5b21fd509db30a659e6643942a4ea1e54d0ddbf6b0c664d52"
+    },
+    {
+      "path": "README.md",
+      "sha256": "fc52b3e2a40259646c5cdd6b0eab2952ec38d5acbae60f68f55a09f85617f552"
+    }
+  ]
+}

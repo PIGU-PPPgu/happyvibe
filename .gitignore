@@ -21,3 +21,5 @@ public/skills/
 .skilllab/
 src/content/skills/zz-preview-*.md
 /loop.log
+public/islands/*
+scripts/.islands-report.json

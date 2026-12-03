@@ -1,0 +1,33 @@
+---
+/**
+ * Pigou UI 步骤条的 Astro 版。源码在 ./stepper/（上游原样），样式逐字节复用 stepper/stepper.css。
+ * items 是步骤，current 是当前一步的序号。点击以后做什么由课页脚本接管：脚本直接改每一项的
+ * is-current 与 is-complete，和上游的状态类是同一套。上游的纵向排列与步骤说明没有移植。
+ */
+import './stepper/stepper.css';
+
+interface Props {
+  items: { id: string; label: string }[];
+  current?: number;
+  label?: string;
+}
+
+const { items, current = 0, label = '步骤' } = Astro.props;
+---
+
+<ol class="pg-stepper pg-stepper--horizontal" data-active="true" aria-label={label}>
+  {
+    items.map((item, index) => {
+      const state = index < current ? 'complete' : index === current ? 'current' : 'upcoming';
+      return (
+        <li class:list={['pg-stepper__item', `is-${state}`]}>
+          <button type="button" aria-current={state === 'current' ? 'step' : undefined}>
+            <span class="pg-stepper__marker">{index < current ? '✓' : index + 1}</span>
+            <span><strong>{item.label}</strong></span>
+          </button>
+          {index < items.length - 1 && <i class="pg-stepper__line" aria-hidden="true" />}
+        </li>
+      );
+    })
+  }
+</ol>

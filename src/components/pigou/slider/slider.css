@@ -1,0 +1,19 @@
+.pg-slider { width: min(100%, 320px); color: var(--pg-text); }
+.pg-slider__header { display: flex; align-items: center; justify-content: space-between; gap: var(--pg-space-3); margin-bottom: var(--pg-space-3); font-size: 12px; }
+.pg-slider__header label { font-weight: 600; }
+.pg-slider__header output { color: var(--pg-muted); font-variant-numeric: tabular-nums; }
+.pg-slider__track { position: relative; height: 22px; }
+.pg-slider__track::before, .pg-slider__fill { position: absolute; top: 50%; right: 0; left: 0; height: 5px; border-radius: var(--pg-radius-pill); transform: translateY(-50%); }
+.pg-slider__track::before { content: ''; background: var(--pg-track); }
+.pg-slider__fill { left: var(--pg-slider-start); width: calc(var(--pg-slider-end) - var(--pg-slider-start)); background: var(--pg-brand-primary); }
+.pg-slider:not(.pg-slider--range) .pg-slider__fill { left: 0; width: var(--pg-slider-end); }
+.pg-slider input[type="range"] { position: absolute; z-index: 2; top: 0; left: 0; width: 100%; height: 22px; margin: 0; appearance: none; background: transparent; pointer-events: none; }
+.pg-slider input[type="range"]::-webkit-slider-runnable-track { height: 5px; background: transparent; }
+.pg-slider input[type="range"]::-moz-range-track { height: 5px; background: transparent; }
+.pg-slider input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; appearance: none; border: 2px solid var(--pg-brand-primary); border-radius: 50%; background: var(--pg-surface); box-shadow: var(--pg-shadow-1); cursor: grab; pointer-events: auto; }
+.pg-slider input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid var(--pg-brand-primary); border-radius: 50%; background: var(--pg-surface); box-shadow: var(--pg-shadow-1); cursor: grab; pointer-events: auto; }
+.pg-slider input[type="range"]:focus-visible { outline: none; }
+.pg-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: var(--pg-ring), var(--pg-shadow-1); }
+.pg-slider input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: var(--pg-ring), var(--pg-shadow-1); }
+.pg-slider input[type="range"]:disabled { opacity: .45; }
+.pg-slider input[type="range"]:disabled::-webkit-slider-thumb, .pg-slider input[type="range"]:disabled::-moz-range-thumb { cursor: not-allowed; }

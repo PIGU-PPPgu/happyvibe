@@ -1,0 +1,20 @@
+---
+/**
+ * 课的正文的壳。Markdown 渲染出来的 HTML 字符串在这里按五步切开（见 lib/courseRender.ts），
+ * 再原样放回页面；题目、动手小件的外壳、提示块都已经在字符串里了。
+ */
+import { designHtml, renderCourse } from '../../lib/courseRender';
+
+const course = renderCourse(await Astro.slots.render('default'));
+---
+
+{course.intro.trim() && <div class="co-prose co-intro" set:html={course.intro} />}
+{
+  course.steps.map((s) => (
+    <section class="co-step" id={`step-${s.id}`} data-step={s.id} aria-labelledby={`step-${s.id}-title`}>
+      <h2 class="co-step-title" id={`step-${s.id}-title`}>{s.title}</h2>
+      <div class="co-prose" set:html={s.html} />
+    </section>
+  ))
+}
+{course.design.trim() && <Fragment set:html={designHtml(course.design)} />}

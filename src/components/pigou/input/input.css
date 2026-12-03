@@ -1,0 +1,7 @@
+.pg-input { display: flex; flex-direction: column; gap: var(--pg-space-2); width: min(100%, 280px); color: var(--pg-text); }
+.pg-input label { font-size: 12px; font-weight: 600; }
+.pg-input input { width: 100%; min-height: 40px; padding: 0 var(--pg-space-3); border: 1px solid var(--pg-line); border-radius: var(--pg-radius-control); background: var(--pg-surface); color: var(--pg-text); font: 13px/1 inherit; transition: border-color var(--pg-motion-fast) var(--pg-motion-ease), box-shadow var(--pg-motion-fast) var(--pg-motion-ease); }
+.pg-input input::placeholder { color: var(--pg-muted); }
+.pg-input input:focus { outline: none; border-color: var(--pg-brand-primary); box-shadow: var(--pg-ring); }
+.pg-input > span { color: var(--pg-muted); font-size: 10px; line-height: 1.5; }
+.pg-input--error input { border-color: #b64d5b; }.pg-input--error > span { color: #b64d5b; }

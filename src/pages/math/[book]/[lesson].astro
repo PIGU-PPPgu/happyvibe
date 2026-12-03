@@ -1,0 +1,143 @@
+---
+/**
+ * 同步课的一节课：左目录、吸顶的五步步骤条、正文、上一节与下一节。
+ * 正文来自 src/content/courses/，写法见 src/lib/courseRender.ts。
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Card from '../../../components/pigou/Card.astro';
+import Stepper from '../../../components/pigou/Stepper.astro';
+import CourseBody from '../../../components/course/CourseBody.astro';
+// 正文里的提示块、题目、折叠面板是写成 HTML 字符串的，样式文件在这里引入
+import '../../../components/pigou/badge/badge.css';
+import '../../../components/pigou/button/button.css';
+import '../../../components/pigou/segmented-control/segmented-control.css';
+import '../../../components/pigou/accordion/accordion.css';
+import '../../../components/pigou/input/input.css';
+import '../../../styles/course.css';
+import { COURSE_STEPS, findLesson } from '../../../data/courses';
+import { lessonKey } from '../../../lib/courseRender';
+import { withBase } from '../../../lib/urls';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('courses');
+  return entries
+    .filter((e) => e.data.status === 'ready')
+    .map((e) => {
+      const id = e.id.split('/').pop()!.replace(/\.md$/, '');
+      return { params: { book: e.data.book, lesson: id }, props: { entry: e } };
+    });
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const lessonId = Astro.params.lesson as string;
+const found = findLesson(d.book, lessonId);
+if (!found) throw new Error(`courses 里有一篇「${lessonId}」，但目录 src/data/courses.ts 里没有这一节`);
+const { book, chapter, prev, next } = found;
+const no = `${d.chapter}.${d.lesson}`;
+if (`${d.chapter}-${d.lesson}` !== lessonId) throw new Error(`${entry.id}：frontmatter 的章、节号和文件名对不上`);
+if (d.title !== found.lesson.title) throw new Error(`${entry.id}：frontmatter 的标题「${d.title}」和目录里的「${found.lesson.title}」不一致`);
+if (chapter.no !== d.chapter) throw new Error(`${entry.id}：这一节不在第 ${d.chapter} 章`);
+
+const { Content } = await render(entry);
+const ready = new Set((await getCollection('courses')).filter((e) => e.data.status === 'ready').map((e) => `${e.data.chapter}-${e.data.lesson}`));
+const href = (id: string) => withBase(`/math/${book.slug}/${id}/`);
+const bookHref = withBase(`/math/${book.slug}/`);
+const key = lessonKey(book.slug, lessonId);
+const title = `${no} ${d.title}`;
+---
+
+<BaseLayout title={`${title} · ${book.edition}${book.volume}`} description={d.aims.join('；')}>
+  <div class="co-page" data-course={key}>
+    <details class="co-toc" open>
+      <summary class="co-toc-sum">本册目录</summary>
+      <a class="co-toc-back" href={bookHref}>{book.edition}{book.volume}</a>
+      {
+        book.chapters.map((ch) => (
+          <div class="co-toc-ch">
+            <h2>
+              第 {ch.no} 章 {ch.title}
+            </h2>
+            <ul>
+              {ch.lessons.map((l) =>
+                ready.has(l.id) ? (
+                  <li>
+                    <a href={href(l.id)} class:list={{ 'is-current': l.id === lessonId }} aria-current={l.id === lessonId ? 'page' : undefined}>
+                      {ch.no}.{Number(l.id.split('-')[1])} {l.title}
+                    </a>
+                    <span class="co-prog" data-progress={lessonKey(book.slug, l.id)} />
+                  </li>
+                ) : (
+                  <li>
+                    <span class="co-toc-soon">
+                      {ch.no}.{Number(l.id.split('-')[1])} {l.title}
+                    </span>
+                    <span class="co-prog">未上线</span>
+                  </li>
+                )
+              )}
+            </ul>
+          </div>
+        ))
+      }
+    </details>
+
+    <article class="co-lesson">
+      <nav class="co-crumbs" aria-label="位置">
+        <a href={withBase('/math/')}>数学</a>
+        <span aria-hidden="true">/</span>
+        <a href={bookHref}>{book.edition}{book.volume}</a>
+        <span aria-hidden="true">/</span>
+        <span>第 {chapter.no} 章 {chapter.title}</span>
+      </nav>
+      <h1 class="co-title"><span class="co-no">{no}</span> {d.title}</h1>
+
+      <Card class="co-aims" variant="soft">
+        <span slot="title">学完这一节，你能</span>
+        <ol>
+          {d.aims.map((a) => <li>{a}</li>)}
+        </ol>
+        <span slot="footer" class="co-aims-note">
+          开始前要知道：<strong>{d.prior}</strong>。学了这一节，才能看懂：<strong>{d.unlocks}</strong>。
+        </span>
+      </Card>
+
+      <div class="co-stepbar" data-stepbar>
+        <Stepper items={COURSE_STEPS.map((s) => ({ id: s.id, label: s.title }))} label="本节的五步" />
+        <span class="co-stepcount" data-stepcount aria-hidden="true"></span>
+      </div>
+
+      <CourseBody>
+        <Content />
+      </CourseBody>
+
+      <nav class="co-nav" aria-label="前后两节">
+        {
+          prev && ready.has(prev.id) ? (
+            <a class="co-nav-prev" href={href(prev.id)}>
+              <small>上一节</small>
+              {prev.title}
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && ready.has(next.id) ? (
+            <a class="co-nav-next" href={href(next.id)}>
+              <small>下一节</small>
+              {next.title}
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+    </article>
+  </div>
+  <script>
+    // 作答、五步进度、小件的主题与高度（在浏览器里跑）
+    import '../../../lib/courseClient';
+  </script>
+</BaseLayout>

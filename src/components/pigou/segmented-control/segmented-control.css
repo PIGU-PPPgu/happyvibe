@@ -1,0 +1,6 @@
+.pg-segmented-control { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--pg-line); border-radius: var(--pg-radius-control); background: var(--pg-soft); }
+.pg-segmented-control button { min-height: 32px; padding-inline: var(--pg-space-3); border: 0; border-radius: calc(var(--pg-radius-control) - 2px); background: transparent; color: var(--pg-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.pg-segmented-control button:hover:not(:disabled) { color: var(--pg-ink); }
+.pg-segmented-control button[aria-pressed="true"] { background: var(--pg-surface); color: var(--pg-ink); box-shadow: var(--pg-shadow-1); font-weight: 600; }
+.pg-segmented-control button:focus-visible { outline: none; box-shadow: var(--pg-ring); }
+.pg-segmented-control button:disabled { cursor: default; opacity: .45; }

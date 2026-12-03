@@ -18,6 +18,20 @@ function remarkBaseAssets() {
   };
 }
 
+/** 课文里的 ```quiz q1 和 ```island <名> <图题>：默认渲染只留语言名，附加的那一段会丢。
+ *  这里把语言和附加信息写进属性，渲染成 HTML 以后 lib/courseRender.ts 才认得出来。 */
+function remarkCourseFences() {
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return (tree) => {
+    visit(tree, 'code', (node) => {
+      if (node.lang !== 'quiz' && node.lang !== 'island') return;
+      const meta = esc(String(node.meta || '').replace(/"/g, '&quot;'));
+      node.type = 'html';
+      node.value = `<pre class="co-fence" data-lang="${node.lang}" data-meta="${meta}"><code>${esc(node.value)}</code></pre>`;
+    });
+  };
+}
+
 export default defineConfig({
   site: process.env.PUBLIC_SITE || 'https://pigupppgu.github.io',
   base,
@@ -25,7 +39,7 @@ export default defineConfig({
   markdown: {
     // 关闭 Shiki 内联深色代码块（浅色模式下会变成黑框）；样式由 tokens.css 的 .prose pre 接管
     syntaxHighlight: false,
-    remarkPlugins: [remarkBaseAssets],
+    remarkPlugins: [remarkBaseAssets, remarkCourseFences],
   },
   build: {
     inlineStylesheets: 'auto',

@@ -107,6 +107,32 @@
 :root .pg-button {
   font-size: 14px;
 }
+/* 步骤条、分段控件、折叠面板、输入框：用在同步课的课页上，按阅读字号再提一档 */
+:root .pg-stepper__item strong {
+  font-size: 14px;
+}
+:root .pg-stepper__marker {
+  font-size: 12px;
+}
+:root .pg-segmented-control button {
+  min-height: 36px;
+  font-size: 14px;
+}
+:root .pg-accordion__item button {
+  min-height: 46px;
+  font-size: 15px;
+}
+:root .pg-accordion__panel {
+  font-size: 15px;
+  line-height: 1.75;
+}
+:root .pg-input label {
+  font-size: 14px;
+}
+:root .pg-input input {
+  min-height: 44px;
+  font-size: 16px;
+}
 
 /* ---------- 3 抵消站内全局样式 ---------- */
 /* 站内链接默认是金色、悬停加下划线；组件里的链接跟随组件自己的文字颜色 */

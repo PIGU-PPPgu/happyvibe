@@ -9,7 +9,9 @@
 - `tokens/themes.css`：上游设计变量（`--pg-*`），原样。`themes.css` 的校验值是 `2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4`。
 - `../../styles/pigou.css`：本站接入层。上游只有浅色一组变量，深色主题的映射、阅读字号、站内全局样式的抵消都在这里；本站和上游的差别只写在这个文件。
 
-当前接入：`card`、`badge`、`description-list`、`empty-state`、`navigation-menu`、`button`（Pigou UI 0.1.0，tokens 0.2.0），用在推荐页和资源中心页头。
+当前接入：`card`、`badge`、`description-list`、`empty-state`、`navigation-menu`、`button`、`stepper`、`segmented-control`、`accordion`、`input`、`slider`（Pigou UI 0.1.0，tokens 0.2.0），用在推荐页、资源中心页头和数学同步课页。
+
+两种用法：页面上直接写组件的地方用 `<组件名>.astro`；课文是构建时转出来的 HTML 字符串，提示卡、选择题、解答折叠这些在 `src/lib/courseRender.ts` 里照组件包的标记拼字符串，样式同样是逐字节引用组件包的 css。课页小件（`src/islands/`）在自己的 `style.css` 里 `@import` 组件包的 css，也照同一份标记写。
 
 ## 再接一个组件
 

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "componentId": "segmented-control",
+  "framework": "react",
+  "pigouUiVersion": "0.1.0",
+  "pigouTokensVersion": "0.2.0",
+  "sourceDigest": "sha256:c8bbfe76be206be0cae1bbfd3e0b5bd3fbecce8d2853ebb56c49f9e1fe78c4ff",
+  "adapter": "astro",
+  "localOverrides": [],
+  "files": [
+    {
+      "path": "segmented-control.tsx",
+      "sha256": "8c2fa97fc90db9867dbb6cb33ef3b83d22bfcd7235e6c78f60c8d931dfaf2ab4"
+    },
+    {
+      "path": "segmented-control.css",
+      "sha256": "40bb231cb0302b3bb02092a6ddd6713a9938c6c2292b42a8249e03948b404fef"
+    },
+    {
+      "path": "tokens/themes.css",
+      "sha256": "2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4"
+    },
+    {
+      "path": "Example.tsx",
+      "sha256": "f6e8450bbd058089f48040637910741c7c668ac051fc5b53bea406fb1f6239f1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ed5ad37c225920f3b1500de76c4ba0fd7c65f1d40b0de27b0fc430aa226642ef"
+    }
+  ]
+}

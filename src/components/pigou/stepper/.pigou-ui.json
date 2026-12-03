@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "componentId": "stepper",
+  "framework": "react",
+  "pigouUiVersion": "0.1.0",
+  "pigouTokensVersion": "0.2.0",
+  "sourceDigest": "sha256:ab4ac1c19951209ba567ad4eeae1bba5896d42083fff9b5aecf24b10b1d324f8",
+  "adapter": "astro",
+  "localOverrides": [],
+  "files": [
+    {
+      "path": "stepper.tsx",
+      "sha256": "c64ee107b354966567a395edee420dc75db3e16f512b8d5a0ae8aeb8ba0636b9"
+    },
+    {
+      "path": "stepper.css",
+      "sha256": "92a77b358abf5291b0653c72724e655718197c5d213f295d91dd4c6352ed8946"
+    },
+    {
+      "path": "tokens/themes.css",
+      "sha256": "2a97223e2023f9e6c946e1d4f76dd1daf94b73c5f55effba25fb9705018da6f4"
+    },
+    {
+      "path": "Example.tsx",
+      "sha256": "90da786c16e1b4536c5488c8653ac79be07adcb333bed86930ab7cfcc7a0a8e1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ca2a08af19c11017083259bd7f75c66b8e79c76ce0ad18e8608cb1fbf3caf089"
+    }
+  ]
+}

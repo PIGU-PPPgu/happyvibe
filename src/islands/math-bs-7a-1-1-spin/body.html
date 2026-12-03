@@ -1,0 +1,29 @@
+<main class="sp">
+  <div class="sp-canvas" id="wrap">
+    <canvas id="stage" aria-label="绕轴旋转的平面图形"></canvas>
+    <div class="sp-hud" id="hud"></div>
+  </div>
+  <aside class="sp-side">
+    <div>
+      <h2 class="sp-title">转一转</h2>
+      <p class="sp-desc">一个平面图形，绕一条线旋转，面动成体。</p>
+    </div>
+    <div class="sp-shapes" role="group" aria-label="选一个平面图形" id="shapes"></div>
+    <div class="pg-segmented-control sp-axes" role="group" aria-label="绕哪条线转" id="axes" hidden></div>
+    <div class="pg-slider sp-angle" id="slider" style="--pg-slider-start: 0%; --pg-slider-end: 0%">
+      <div class="pg-slider__header">
+        <label for="angle">转过的角度</label>
+        <output id="out" for="angle">0°</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="angle" type="range" min="0" max="360" step="1" value="0" aria-label="转过的角度" />
+      </div>
+    </div>
+    <p class="sp-line" id="line" aria-live="polite"></p>
+    <div class="sp-actions">
+      <button type="button" class="pg-button pg-button--primary sp-run"><span>转一周</span></button>
+      <button type="button" class="pg-button pg-button--ghost sp-reset"><span>重来</span></button>
+    </div>
+  </aside>
+</main>

@@ -77,4 +77,23 @@ const skills = defineCollection({
   schema: skillSchema,
 });
 
-export const collections = { lessons, tools, resources, skills };
+/** 学科同步课的一节课。正文写法见 src/lib/courseRender.ts；目录与五步的固定名见 src/data/courses.ts */
+const courses = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/courses' }),
+  schema: z.object({
+    /** 册的地址段，如 bs-7a；文件放在 src/content/courses/math-<册>/<章>-<节>.md */
+    book: z.string(),
+    chapter: z.number().int().min(1),
+    lesson: z.number().int().min(1),
+    title: z.string(),
+    /** 学完这一节能做到的事，三到五条，用行为动词 */
+    aims: z.array(z.string()).min(3).max(5),
+    /** 开始这一节之前要知道的 */
+    prior: z.string(),
+    /** 学了这一节之后才看得懂的 */
+    unlocks: z.string(),
+    status: z.enum(['draft', 'ready']).default('draft'),
+  }),
+});
+
+export const collections = { lessons, tools, resources, skills, courses };
