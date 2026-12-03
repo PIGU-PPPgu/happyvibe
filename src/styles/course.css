@@ -559,9 +559,18 @@
 .co-quiz-fb.is-wrong .co-verdict {
   color: var(--co-no);
 }
+/* 答错时先说选错的这项错在哪：左边一道红竖线，和后面的解析分开 */
 .co-miss {
+  margin: 0 0 var(--pg-space-2);
+  padding-left: var(--pg-space-3);
+  border-left: 3px solid var(--co-no);
   color: var(--pg-ink);
+}
+.co-miss p {
   font-weight: 600;
+}
+.co-miss > :last-child {
+  margin-bottom: 0;
 }
 .co-quiz-why {
   font-size: 16.5px;

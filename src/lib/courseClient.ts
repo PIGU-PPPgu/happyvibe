@@ -184,7 +184,8 @@ export function initCoursePage() {
     fb.classList.toggle('is-wrong', !right);
     fb.querySelector('.co-verdict')!.textContent = right ? '答对了' : '答错了';
     const miss = d.miss[String(chosen)];
-    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<p class="co-miss">${miss || `正确答案是 ${LETTERS[d.answer]}。`}</p>${d.why}`;
+    // 解析是成段的 HTML，诊断不能再包进 <p>（段落里套段落会被浏览器拆开），用 div
+    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<div class="co-miss">${miss || `<p>正确答案是 ${LETTERS[d.answer]}。</p>`}</div>${d.why}`;
     return right;
   };
 
@@ -197,7 +198,7 @@ export function initCoursePage() {
     quiz.classList.toggle('is-wrong', !right);
     fb.hidden = false;
     fb.querySelector('.co-verdict')!.textContent = right ? '答对了' : '答错了';
-    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<p class="co-miss">一种正确的写法是 ${d.accepts[0]}。</p>${d.why}`;
+    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<div class="co-miss"><p>一种正确的写法是 ${d.accepts[0]}。</p></div>${d.why}`;
     return right;
   };
 
