@@ -57,6 +57,11 @@ const stages = [
     cmd: ['node', 'scripts/test_islands.mjs'],
   },
   {
+    name: '开场视频闸门',
+    desc: '配音齐不齐 / 讲解词没改过没重配 / 成片在、不超 24MB、能边下边播、时长对得上 / 课文引用',
+    cmd: ['node', 'scripts/check_videos.mjs'],
+  },
+  {
     name: '无头自测 harness',
     desc: '真浏览器加载 ?selftest=1 深浅双主题：JS 零报错 / 场景断言 / 画布主体占比 / 教研契约 v2 / 检测作答流程',
     cmd: ['node', 'scripts/test_interactives.mjs'],

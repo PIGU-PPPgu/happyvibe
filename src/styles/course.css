@@ -720,6 +720,55 @@
   text-underline-offset: 4px;
 }
 
+/* ---------- 8b 开场视频 ---------- */
+.co-video {
+  margin: var(--pg-space-5) 0;
+  border: 1px solid var(--pg-line);
+  border-radius: var(--pg-radius-card);
+  background: var(--pg-surface);
+  box-shadow: var(--pg-shadow-1);
+  overflow: hidden;
+}
+.co-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #170f22;
+}
+.co-video figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-3) var(--pg-space-4) 0;
+  color: var(--pg-muted);
+  font-size: 14px;
+}
+.co-video figcaption a {
+  flex: none;
+  color: var(--pg-brand-primary);
+  text-decoration: none;
+}
+.co-video figcaption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.co-video-script {
+  padding: var(--pg-space-2) var(--pg-space-4) var(--pg-space-3);
+}
+.co-video-script summary {
+  color: var(--pg-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+.co-video-script ol {
+  margin: var(--pg-space-3) 0 0;
+  padding-left: 1.5em;
+  color: var(--pg-text);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
 /* ---------- 9 课尾 ---------- */
 .co-design {
   width: 100%;

@@ -8,9 +8,10 @@
  *    > 上下两个底面形状、大小相同。
  *  3 选择题、填空题、解答题写在语言标成 quiz 的代码块里；动手小件写成语言标成 island 的代码块。
  *    块的内容是「键: 值」一行一项，续行缩进。字段见 parseQuiz。
+ *  4 开场视频写成语言标成 video 的代码块，第一项是 src/videos/ 下的目录名（渲染方法见 scripts/lesson_video.py）。
  * 加工后得到的是纯 HTML：题目、小件的外壳都在构建期生成，浏览器里的脚本只负责作答和进度。
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { COURSE_STEPS, type CourseStepId } from '../data/courses';
 import { withBase } from './urls';
 
@@ -158,6 +159,32 @@ export function islandHtml(file: string, title: string): string {
   return `<figure class="co-island" data-island="${esc(file)}"><iframe title="${esc(title)}" src="${url}" loading="lazy" allow="fullscreen"></iframe><figcaption><span>${esc(title)}</span><a href="${url}" target="_blank" rel="noopener">全屏打开</a></figcaption></figure>`;
 }
 
+/** 秒数写成「3 分 14 秒」 */
+function clock(sec: number): string {
+  const s = Math.round(sec);
+  return s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分 ${s % 60} 秒`;
+}
+
+/**
+ * 开场视频的外壳，和小件同一副样子。视频不进仓库，放在 public/videos/（渲染见 scripts/lesson_video.py）；
+ * 讲解词从分镜里抄一份放在视频下面（默认收起），搜得到，听不了的人也能读。
+ * 视频文件不在时构建报错；镜像站那样只拿源码去构建的地方设 COURSE_VIDEO_MISSING=skip，这一块就不出。
+ */
+export function videoHtml(file: string, title: string): string {
+  const mp4 = `public/videos/${file}.mp4`;
+  const poster = `public/videos/${file}.jpg`;
+  if (!existsSync(mp4) || !existsSync(poster)) {
+    const how = `python3 scripts/lesson_video.py render ${file}`;
+    if (process.env.COURSE_VIDEO_MISSING === 'skip') return `<!-- 缺 public/videos/${file}.mp4，出片：${how} -->`;
+    throw new Error(`开场视频 public/videos/${file}.mp4（或封面 .jpg）不存在，先跑 ${how}`);
+  }
+  const script = JSON.parse(readFileSync(`src/videos/${file}/video.json`, 'utf8')) as { scenes: { lines: { text: string }[] }[] };
+  const timing = JSON.parse(readFileSync(`src/videos/${file}/timing.json`, 'utf8')) as { total: number };
+  const src = withBase(`/videos/${file}.mp4`);
+  const lines = script.scenes.flatMap((s) => s.lines.map((l) => l.text));
+  return `<figure class="co-video"><video controls playsinline preload="metadata" poster="${withBase(`/videos/${file}.jpg`)}" aria-label="${esc(title)}"><source src="${src}" type="video/mp4" />你的浏览器放不了这个视频，可以<a href="${src}" download>下载</a>以后看。</video><figcaption><span>${esc(title)} · ${clock(timing.total)}</span><a href="${src}" download>下载视频</a></figcaption><details class="co-video-script"><summary>讲解词</summary><ol>${lines.map((t) => `<li>${inline(t)}</li>`).join('')}</ol></details></figure>`;
+}
+
 /** 与 Pigou UI 卡片（src/components/pigou/Card.astro）同一套标记，这里是字符串版。 */
 function card(variant: 'default' | 'soft' | 'outlined' | 'accent', head: string, body: string) {
   return `<article class="pg-card pg-card--${variant} co-block" data-interactive="false"><header class="pg-card__header"><div class="pg-card__heading"><h3>${head}</h3></div></header><div class="pg-card__body">${body}</div></article>`;
@@ -192,14 +219,18 @@ export function convertBlocks(html: string): string {
 }
 
 // astro.config.mjs 的 remarkCourseFences 把语言和附加信息写进了属性，这里只认这一种
-const FENCE = /<pre class="co-fence" data-lang="(quiz|island)" data-meta="([^"]*)"><code>([\s\S]*?)<\/code><\/pre>/g;
+const FENCE = /<pre class="co-fence" data-lang="(quiz|island|video)" data-meta="([^"]*)"><code>([\s\S]*?)<\/code><\/pre>/g;
 
-/** 把 quiz 与 island 代码块换成题目的 HTML 和小件的外壳。返回加工后的 HTML 和这一节课的题目清单。 */
+/** 把 quiz、island、video 代码块换成题目的 HTML、小件的外壳和开场视频。返回加工后的 HTML 和这一节课的题目清单。 */
 export function convertFences(html: string): { html: string; quizzes: Quiz[] } {
   const quizzes: Quiz[] = [];
   const seen = new Set<string>();
   const out = html.replace(FENCE, (all, lang: string, meta: string, raw: string) => {
     const [id, ...rest] = decode(meta).trim().split(/\s+/);
+    if (lang === 'video') {
+      if (!id) throw new Error('video 代码块的第一项要写视频的名字（src/videos/ 下的目录名）');
+      return videoHtml(id, rest.join(' ') || id);
+    }
     if (lang === 'island') {
       if (!id) throw new Error('island 代码块的第一项要写小件的文件名');
       if (!existsSync(`public/islands/${id}.html`)) throw new Error(`小件 public/islands/${id}.html 不存在，先跑 npm run build:islands`);

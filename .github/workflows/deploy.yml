@@ -33,7 +33,10 @@ jobs:
       - run: npm run build:previews
         env:
           CHROME: /usr/bin/google-chrome
+      # 课页的开场视频不进仓库（体积大），镜像站只拿源码构建，缺的那一块留空
       - run: npm run build
+        env:
+          COURSE_VIDEO_MISSING: skip
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

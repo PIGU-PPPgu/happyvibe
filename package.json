@@ -15,6 +15,8 @@
     "check:interactives": "node scripts/check_interactives.mjs",
     "check:islands": "node scripts/check_islands.mjs",
     "test:islands": "node scripts/test_islands.mjs",
+    "video": "python3 scripts/lesson_video.py",
+    "check:videos": "node scripts/check_videos.mjs",
     "check:links": "node scripts/check_links.mjs",
     "test:score": "node scripts/test_skill_score.mjs && node scripts/test_check_skills.mjs",
     "test:skilllab": "node scripts/test_skilllab.mjs",
