@@ -240,10 +240,11 @@ function advance(now) {
 let raf = 0;
 let appear = 0;
 const vis = visibility();
-function frame(t) {
+// 时间一律取 performance.now()：嵌在课页的 iframe 里时，回调传进来的时间戳和它起点不同，转一周会先跳到一个错的角度
+function frame() {
   raf = requestAnimationFrame(frame);
   const moved = tilt.update(0.18);
-  advance(t);
+  advance(performance.now());
   rig.rotation.x = tilt.pitch;
   model.rotation.y = tilt.yaw;
   model.scale.setScalar(1 - 0.12 * appear * appear);

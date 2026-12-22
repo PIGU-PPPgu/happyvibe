@@ -407,8 +407,10 @@ function positionOverlay() {
 let raf = 0;
 const vis = visibility();
 
-function frame(t) {
+// 时间一律取 performance.now()：嵌在课页的 iframe 里时，回调传进来的时间戳和它起点不同，提示就不会按时熄
+function frame() {
   raf = requestAnimationFrame(frame);
+  const t = performance.now();
   const moved = tilt.update(0.18);
   rig.rotation.x = tilt.pitch;
   current.model.rotation.y = tilt.yaw;
