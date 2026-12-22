@@ -1,6 +1,6 @@
 // 小件自测：无头 Chrome（软件 WebGL）逐个加载 ?selftest=1，深色、浅色、手机宽各跑一遍，
 // 读页面里 __HV__{…}__HV__ 报告，报错和没过的断言都列出来，全过才 PASS。
-// 小件没有自己的进度和题库，要测的是：场景搭得对不对、点得到不到、面板上的数和场景是否同源。
+// 要测的是：场景搭得对不对、点得到不到、面板上的数和场景是否同源；闯关小件还要能把一局从头走到成绩单。
 // 用法：node scripts/test_islands.mjs [<名>...]（不带参数跑全部）
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';

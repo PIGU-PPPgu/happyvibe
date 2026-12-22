@@ -71,7 +71,7 @@ status: ready           # ready = 已校对；draft = 内容校对中（页面�
 
 ## 课页里的小件
 
-「动手」那一步嵌的是小件：一个只做一件事的单文件 HTML。它和资源库里整节课的课件是两种东西，没有环节、题库和进度，主题和高度都跟着课页走。
+「动手」那一步嵌的是小件：一个只做一件事的单文件 HTML。它和资源库里整节课的课件是两种东西，没有环节和进度，主题和高度都跟着课页走。
 
 源码在 `src/islands/<学科>-<册>-<节>-<名>/`，四个文件：`meta.json`（`title`、`hint`、`anchor` 教材锚点）、`body.html`、`style.css`（可以 `@import` 站内的 Pigou 样式）、`main.js`（可以 import three 和 `../_shared/kit.js`）。`npm run build:islands` 打包到 `public/islands/<名>.html`，样式、脚本、three.js 全部内联，断网也能打开。
 
@@ -81,6 +81,7 @@ status: ready           # ready = 已校对；draft = 内容校对中（页面�
 - 高度跟着内容：`createStage` 和页面高度变化时会把自己的高度报给课页
 - 自测：`selfTest(() => ({ checks }))` 在 `?selftest=1` 时把结果写成 `__HV__{…}__HV__` 放进页面
 - 验收：`npm run check:islands`（闸门）+ `npm run test:islands`（深色、浅色、手机宽各跑一遍自测），再截图亲眼看；全屏入口在课页的图题上，小件自己不带
+- 闯关小件（如 `math-bs-7a-1-1-quest`）：自带几道题和本局的分数，分数不存盘。给学生在大屏上玩的，根字号跟着屏宽放大、界面全用 rem、按钮比手指大、只靠手指也能玩；自测要把一局从头走到成绩单
 
 ## 课页的开场视频
 
