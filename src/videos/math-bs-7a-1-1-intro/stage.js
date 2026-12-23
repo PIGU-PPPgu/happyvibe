@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { makeLine, contactShadow } from '../../islands/_shared/kit.js';
 import { box, prism, ring, outward } from '../../islands/_shared/solids.js';
-import { start, actor, solid, el, put, anim, pop, text, seg, easeOut, easeInOut, backOut, mix, idx, onScreen, pickAnchor, Leader, COL } from '../_shared/lib.js';
+import { start, actor, solid, el, put, anim, pop, text, seg, easeOut, easeInOut, backOut, mix, idx, onScreen, faceDot, pickAnchor, Leader, COL } from '../_shared/lib.js';
 import script from './video.json';
 import timing from './timing.json';
 
@@ -489,6 +489,28 @@ function leaderChip(root, svg, str) {
   };
 }
 
+/**
+ * 引线的落点定住：标签进场一会儿（t 秒）之后，按几何体那时候的姿态（yaw、pitch）排一份锚点顺序。
+ * 每帧重挑「最朝着镜头的」不行：几何体在慢慢转，最朝着镜头的面会换人，落点就从一个面跳到另一个面。
+ * 这里只算方向，不动舞台上的矩阵（画面只由时间决定）。
+ */
+function lockedOrder(anchors, t, pitch) {
+  const yaw = 0.62 + t * 0.1;
+  const facing = (k) => k.n.clone().applyAxisAngle(V(0, 1, 0), yaw).applyAxisAngle(V(1, 0, 0), pitch).z;
+  return anchors.map((_, j) => j).sort((a, b) => facing(anchors[b]) - facing(anchors[a]));
+}
+
+/** 按定好的顺序找落点：排前面还朝着镜头、又在画框里的那个；都不行才退回到现在最朝着镜头的 */
+function anchorFor(hero, r, anchors, order) {
+  for (const j of order) {
+    const k = anchors[j];
+    if (faceDot(hero, k.n) <= 0.12) continue;
+    const s = onScreen(hero, r, k.p);
+    if (s.y >= r.y + 34 && s.y <= r.y + r.h - 34) return s;
+  }
+  return pickAnchor(hero, anchors, r, 34);
+}
+
 /** 数数用的序号，第 i 个上面写 i + 1 */
 function badges(root, n) {
   return Array.from({ length: n }, (_, i) => label(root, 'num mono', String(i + 1), 0, 0, 0.5, 0.5));
@@ -567,6 +589,7 @@ const parts = {
           placeBadge(b, on(tS, tE) && t >= tSix - 0.2 && k < counted, s.x, s.y, seg(t, tSix - 0.2 + k * 0.3, tSix + 0.05 + k * 0.3));
         });
         // 引线标签：每个零件挑一个最朝着镜头的地方
+        const order = [dBase, dSide, dEdge, dVert].map((d, i) => lockedOrder(d.anchors, T[i] + 1.2, i === 0 ? -0.5 : 0.42));
         const states = [
           [on(tB, tS), dBase, 'right'],
           [on(tS, tE), dSide, 'right'],
@@ -575,9 +598,11 @@ const parts = {
         ];
         chips.forEach((chip, i) => {
           const [show, d, side] = states[i];
-          const s = show ? pickAnchor(hero, d.anchors, r, 34) : null;
+          const s = show ? anchorFor(hero, r, d.anchors, order[i]) : null;
           const x = side === 'right' ? r.x + r.w - 8 : r.x + 150;
-          chip(!!s, side, x, s ? s.y : 0, s ? s.x : 0, s ? s.y : 0, seg(t, T[i] - 0.1, T[i] + 0.35));
+          // 底面：镜头绕下去再绕上来的时候，两个底面轮流侧对镜头。标签跟着镜头淡出再淡进，别闪一下再跳到另一头
+          const dip = i === 0 ? Math.max(0, 1 - 4 * under * (1 - under)) : 1;
+          chip(!!s, side, x, s ? s.y : 0, s ? s.x : 0, s ? s.y : 0, seg(t, T[i] - 0.1, T[i] + 0.35) * dip);
         });
         // 直棱柱、斜棱柱：说到直棱柱时拿来对比，说顶点时退场
         const ps = seg(t, tR, tR + 0.5);
@@ -728,7 +753,8 @@ const cylinder = {
         hero.draw(r);
         const s0 = onScreen(hero, r, V(0, 0.8, 0.5));
         chipBase(basesOn, 'right', r.x + r.w - 8, s0.y, s0.x, s0.y, seg(t, tBase, tBase + 0.4));
-        const s1 = onScreen(hero, r, V(0, -0.8, 0.6));
+        // 曲线标签指在下底面那条交线上（右前方，看得见的一段），不指在侧面中间
+        const s1 = onScreen(hero, r, V(0.95 * Math.cos(0.5), -0.8, 0.95 * Math.sin(0.5)).applyAxisAngle(V(0, 1, 0), -hero.yaw));
         chipCurve(t >= tTwo, 'right', r.x + r.w - 8, s1.y, s1.x, s1.y, seg(t, tTwo, tTwo + 0.4));
         facts.forEach((n, i) => pop(n, seg(t, [tBase, tZhu, tCurve, tNone, tTwo][i], [tBase, tZhu, tCurve, tNone, tTwo][i] + 0.45), { dy: 12 }));
         return '再看圆柱';

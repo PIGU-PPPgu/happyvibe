@@ -335,7 +335,8 @@ export function start({ script, timing, scenes }) {
         gl,
         fx,
         root,
-        svg: el(root, 'svg', 'leads'),
+        // 引线要真的 svg 元素：createElement('svg') 建出来的是 HTML 命名空间里的同名元素，里面的线一条也不显示
+        svg: svgEl(root, 'svg', 'leads'),
         kicker,
         /** 这一场里，某句话说到某个词的时刻（秒，从这一场开始算）。nth 是第几次出现。
          *  按字幕里的字找：say 只换念法、字数和 text 一样（闸门把关），位置相同 */
