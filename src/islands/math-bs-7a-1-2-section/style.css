@@ -1,0 +1,164 @@
+/* 截一截。控件样式来自 Pigou UI；场景配色是 --isl-*，深浅各一组 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --isl-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-body: #f1e7d4;
+  --isl-edge: #6c2068;
+  --isl-hi: #dda917;
+  --isl-floor: 0.68;
+  --isl-shadow: 0.3;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-body: #46326a;
+  --isl-edge: #c79be0;
+  --isl-hi: #e9b321;
+  --isl-floor: 0.5;
+  --isl-shadow: 0.6;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+}
+.sc-canvas {
+  position: relative;
+  min-height: 420px;
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sc-canvas.is-grabbing {
+  cursor: grabbing;
+}
+.sc-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sc-hud {
+  position: absolute;
+  left: var(--pg-space-4);
+  bottom: var(--pg-space-2);
+  color: var(--isl-muted);
+  font-family: var(--isl-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.sc-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.sc-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sc-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sc-shapes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pg-space-2);
+}
+.sc-pick {
+  min-height: 36px;
+  padding: 0 var(--pg-space-2);
+  border: 1px solid var(--pg-line);
+  border-radius: var(--pg-radius-control);
+  background: transparent;
+  color: var(--pg-text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sc-pick:hover {
+  color: var(--pg-ink);
+}
+.sc-pick[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  background: var(--pg-soft);
+  color: var(--pg-ink);
+  font-weight: 600;
+}
+.sc-pick:focus-visible {
+  outline: none;
+  box-shadow: var(--pg-ring);
+}
+.sc-slider .pg-slider__header {
+  font-size: 14px;
+}
+.sc-out {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.sc-out:empty {
+  display: none;
+}
+.sc-line {
+  margin: 0;
+  min-height: 1.6em;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+}
+.sc-actions .pg-button {
+  min-height: 36px;
+}
+@media (max-width: 640px) {
+  .sc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sc-side {
+    border-left: 0;
+    border-top: 1px solid var(--isl-line);
+  }
+  .sc-canvas {
+    min-height: 300px;
+  }
+}

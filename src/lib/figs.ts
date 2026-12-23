@@ -22,6 +22,10 @@
  */
 import * as THREE from 'three';
 import { SOLIDS, box, ring } from '../islands/_shared/solids.js';
+import { sectionLoop, tidyLoop } from '../islands/_shared/section.js';
+import { cubeNetClasses, cubeNets } from '../islands/_shared/nets.js';
+// 展开图的算法和「展开与折叠」小件共用一份；这里转出去，自测（scripts/test_figs.mjs）要用
+export { cubeNetClasses, cubeNets, netFaces, netFolds } from '../islands/_shared/nets.js';
 
 type Pt = { x: number; y: number };
 type Vec = THREE.Vector3;
@@ -213,71 +217,6 @@ const onBoundary = (poly: Pt[], p: Pt) =>
 
 // ---------- 几何体 ----------
 
-/** 平面 n·p = d 截几何体得到的截面：每个面裁一下，收齐交线，连成一圈 */
-function sectionLoop(rec: SolidRec, n: Vec, d: number): Vec[] {
-  const segs: [Vec, Vec][] = [];
-  const tri = (t: Vec[]) => {
-    const ds = t.map((q) => n.dot(q) - d);
-    const hit: Vec[] = [];
-    for (let i = 0; i < 3; i++) {
-      const j = (i + 1) % 3;
-      if (ds[i] > 0 !== ds[j] > 0) hit.push(t[i].clone().lerp(t[j], ds[i] / (ds[i] - ds[j])));
-    }
-    if (hit.length === 2 && hit[0].distanceToSquared(hit[1]) > 1e-12) segs.push([hit[0], hit[1]]);
-  };
-  for (const face of rec.faces) {
-    if (face.pts) {
-      for (let i = 1; i < face.pts.length - 1; i++) tri([face.pts[0], face.pts[i], face.pts[i + 1]]);
-    } else {
-      const g = face.mesh.geometry;
-      const geo = g.index ? g.toNonIndexed() : g;
-      const pos = geo.getAttribute('position');
-      for (let i = 0; i < pos.count; i += 3) tri([0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, i + k)));
-    }
-  }
-  // 连成一圈。同一个交点在相邻的两个三角形里各算一次，末位会有出入，所以按「离得最近的点」认，
-  // 不能把坐标四舍五入以后当键：交点正好落在进位边界上时两个键对不上，回路会从那里断开
-  const nodes: Vec[] = [];
-  const nodeOf = (v: Vec) => {
-    let best = -1;
-    let bestD = 1e-10;
-    nodes.forEach((n, i) => {
-      const d = n.distanceToSquared(v);
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
-    });
-    if (best < 0) {
-      nodes.push(v);
-      best = nodes.length - 1;
-    }
-    return best;
-  };
-  const links: [number, number][] = segs.map(([a, b]) => [nodeOf(a), nodeOf(b)]);
-  const ends = new Map<number, number[]>();
-  links.forEach(([a, b], i) => {
-    ends.set(a, [...(ends.get(a) ?? []), i]);
-    ends.set(b, [...(ends.get(b) ?? []), i]);
-  });
-  const used = links.map(() => false);
-  const loops: Vec[][] = [];
-  for (let i = 0; i < links.length; i++) {
-    if (used[i]) continue;
-    used[i] = true;
-    const loop = [nodes[links[i][0]]];
-    let cur = links[i][1];
-    for (let guard = 0; guard <= links.length; guard++) {
-      loop.push(nodes[cur]);
-      const next = (ends.get(cur) ?? []).find((j) => !used[j]);
-      if (next == null) break;
-      used[next] = true;
-      cur = links[next][0] === cur ? links[next][1] : links[next][0];
-    }
-    loops.push(loop);
-  }
-  return loops.sort((a, b) => b.length - a.length)[0] ?? [];
-}
 
 /**
  * 截面的预设：[法线的 x, y, z, 常数]，平面是 n·p = d。预设让开了顶点和棱，免得截面正好压在边上算不稳。
@@ -311,21 +250,8 @@ function solidRec(id: string): SolidRec {
 export function sectionVertices(id: string, cut: string): Vec[] {
   const plane = CUTS[id]?.[cut];
   if (!plane) throw new Error(`${id}没有叫 ${cut} 的截面预设`);
-  const loop = sectionLoop(solidRec(id), new THREE.Vector3(plane[0], plane[1], plane[2]), plane[3]);
-  // 预设让开顶点只让开了一点点，贴着顶点还会切出几个挤在一起的点，先并成一个
-  const pts: Vec[] = [];
-  for (const p of loop) if (!pts.length || p.distanceTo(pts[pts.length - 1]) > 0.01) pts.push(p);
-  while (pts.length > 2 && pts[0].distanceTo(pts[pts.length - 1]) < 0.01) pts.pop();
-  // 面是三角化以后裁的，面的对角线上也会切出一个点；它和两边的真顶点共线，去掉
-  return pts.filter((b, i) => {
-    const a = pts[(i + pts.length - 1) % pts.length];
-    const c = pts[(i + 1) % pts.length];
-    const u = b.clone().sub(a);
-    const v = c.clone().sub(b);
-    const lu = u.length();
-    const lv = v.length();
-    return lu > 1e-9 && lv > 1e-9 && u.cross(v).length() > 1e-4 * lu * lv;
-  });
+  // 曲面上的截线是一圈密密的点，保持原样；都是直边的才整理成顶点
+  return tidyLoop(sectionLoop(solidRec(id), new THREE.Vector3(plane[0], plane[1], plane[2]), plane[3]));
 }
 
 function drawSolid(pen: Pen, id: string, view: string, cut?: string) {
@@ -368,151 +294,7 @@ function drawSolid(pen: Pen, id: string, view: string, cut?: string) {
 
 // ---------- 正方体的展开图 ----------
 
-const cross3 = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot3 = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/** 把立方体往 dir 滚一格。up 是此刻朝上的那个面在立方体自己身上的朝向，east 是朝东的那个面的朝向。 */
-function roll(up: number[], east: number[], dir: Cell) {
-  const north = cross3(up, east);
-  const D = dir[0] === 1 ? east : dir[0] === -1 ? east.map((v) => -v) : dir[1] === 1 ? north : north.map((v) => -v);
-  const axis = cross3(up, D);
-  const k = dot3(axis, east);
-  // east 绕转轴转回 90 度：垂直的分量取反弯，平行的分量留着
-  const turned = cross3(axis, east);
-  return { up: D.map((v) => -v), east: turned.map((v, i) => -v + axis[i] * k) };
-}
-
-const DIRS: Cell[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-const cellKey = (c: Cell) => c.join(',');
-const normCells = (cells: Cell[]): Cell[] => {
-  const mx = Math.min(...cells.map((c) => c[0]));
-  const my = Math.min(...cells.map((c) => c[1]));
-  return cells.map(([x, y]) => [x - mx, y - my] as Cell).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-};
-const cellsKey = (cells: Cell[]) => cells.map(cellKey).join(';');
-
-/** 一张方格图能不能折成正方体：从一块出发往外滚，滚到同一块时朝上的面要一样，六块朝上的面各不相同 */
-function folds(cells: Cell[]): boolean {
-  const state = new Map<string, { up: number[]; east: number[] }>();
-  const queue: Cell[] = [cells[0]];
-  state.set(cellKey(cells[0]), { up: [0, 0, 1], east: [1, 0, 0] });
-  while (queue.length) {
-    const [x, y] = queue.shift()!;
-    const s = state.get(cellKey([x, y]))!;
-    for (const dir of DIRS) {
-      const nb = cells.find(([a, b]) => a === x + dir[0] && b === y + dir[1]);
-      if (!nb) continue;
-      const r = roll(s.up, s.east, dir);
-      const old = state.get(cellKey(nb));
-      if (old) {
-        if (dot3(old.up, r.up) < 0.5) return false;
-        continue;
-      }
-      state.set(cellKey(nb), r);
-      queue.push(nb);
-    }
-  }
-  return state.size === cells.length && new Set([...state.values()].map((s) => s.up.join(','))).size === 6;
-}
-
-const cellsOf = (rows: string): Cell[] => {
-  const cells: Cell[] = [];
-  rows.split(',').forEach((row, y) => [...row].forEach((c, x) => {
-    if (c === '1') cells.push([x, y]);
-  }));
-  return cells;
-};
-
-/** 一张方格图（写成 net rows=… 的样子）能不能折成正方体。写题目时用它核对 */
-export function netFolds(rows: string): boolean {
-  const cells = cellsOf(rows);
-  return cells.length === 6 && folds(cells);
-}
-
-/**
- * 折成正方体以后，每一块朝外的方向，顺序和 rows 里 1 的顺序一样（从上到下、从左到右）。
- * 朝外方向正好相反的两块，折起来以后相对。写「找相对的面」的题目时用它核对
- */
-export function netFaces(rows: string): Vec[] {
-  if (!netFolds(rows)) throw new Error(`「${rows}」折不成正方体`);
-  const cells = cellsOf(rows);
-  // 从第一块出发往外滚，记下滚到每一块时朝上的面
-  const up = new Map<string, number[]>([[cellKey(cells[0]), [0, 0, 1]]]);
-  const east = new Map<string, number[]>([[cellKey(cells[0]), [1, 0, 0]]]);
-  const queue: Cell[] = [cells[0]];
-  while (queue.length) {
-    const [x, y] = queue.shift()!;
-    for (const dir of DIRS) {
-      const nb = cells.find(([a, b]) => a === x + dir[0] && b === y + dir[1]);
-      if (!nb || up.has(cellKey(nb))) continue;
-      const r = roll(up.get(cellKey([x, y]))!, east.get(cellKey([x, y]))!, dir);
-      up.set(cellKey(nb), r.up);
-      east.set(cellKey(nb), r.east);
-      queue.push(nb);
-    }
-  }
-  // 立方体滚到一块上时朝上的面，和这一块正好相反
-  return cells.map((c) => new THREE.Vector3(...(up.get(cellKey(c))!.map((v) => -v) as [number, number, number])));
-}
-
-/** 六连方：从一格长起，长到六格 */
-function hexominoes(): Cell[][] {
-  let shapes: Cell[][] = [[[0, 0]]];
-  for (let size = 1; size < 6; size++) {
-    const next = new Map<string, Cell[]>();
-    for (const cells of shapes) {
-      for (const [x, y] of cells) {
-        for (const [dx, dy] of DIRS) {
-          if (cells.some(([a, b]) => a === x + dx && b === y + dy)) continue;
-          const n = normCells([...cells, [x + dx, y + dy]]);
-          next.set(cellsKey(n), n);
-        }
-      }
-    }
-    shapes = [...next.values()];
-  }
-  return shapes;
-}
-
-const FLIPS = [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
-const turns = (cells: Cell[]): Cell[][] =>
-  FLIPS.map(([a, b], i) => normCells(cells.map(([x, y]) => (i < 4 ? ([x * a, y * b] as Cell) : ([y * a, x * b] as Cell)))));
-
-const rowsOf = (cells: Cell[]) => {
-  const R = Math.max(...cells.map((c) => c[1])) + 1;
-  const C = Math.max(...cells.map((c) => c[0])) + 1;
-  return Array.from({ length: R }, (_, y) => Array.from({ length: C }, (_, x) => (cells.some(([a, b]) => a === x && b === y) ? '1' : '0')).join(''));
-};
-const CLASS_OF: Record<string, string> = { '1,1,4': '141', '1,2,3': '231', '2,2,2': '222', '3,3': '33' };
-
-let NETS: string[] | null = null;
-let NET_CLASSES: string[] = [];
-/** 正方体的 11 种展开图，每行一串 0/1，行与行用逗号隔开。按形状分：1-4-1 六种，2-3-1 三种，2-2-2 和 3-3 各一种。 */
-export function cubeNets(): string[] {
-  if (NETS) return NETS;
-  const seen = new Set<string>();
-  const found: { rows: string; cls: string }[] = [];
-  for (const cells of hexominoes()) {
-    if (!folds(cells)) continue;
-    const all = turns(cells);
-    const k = all.map(cellsKey).sort()[0];
-    if (seen.has(k)) continue;
-    seen.add(k);
-    // 摆法：最长的一行横着放，行数越少越好
-    const widest = (rows: string[]) => Math.max(...rows.map((r) => r.split('1').length));
-    const rows = [...all].map(rowsOf).sort((a, b) => widest(b) - widest(a) || a.length - b.length || a.join(',').localeCompare(b.join(',')))[0];
-    const sig = [...rows].map((r) => r.split('1').length - 1).sort((a, b) => a - b).join(',');
-    found.push({ rows: rows.join(','), cls: CLASS_OF[sig] ?? sig });
-  }
-  const order = ['141', '231', '222', '33'];
-  found.sort((a, b) => order.indexOf(a.cls) - order.indexOf(b.cls) || a.rows.localeCompare(b.rows));
-  NET_CLASSES = found.map((n) => n.cls);
-  NETS = found.map((n) => n.rows);
-  return NETS;
-}
-
-/** 和 cubeNets() 一一对应的形状类别：141、231、222、33 */
-export const cubeNetClasses = () => (NETS ? NET_CLASSES : (cubeNets(), NET_CLASSES));
 
 // ---------- 展开图 ----------
 

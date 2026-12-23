@@ -1,0 +1,49 @@
+<main class="sc">
+  <div class="sc-canvas" id="wrap">
+    <canvas id="stage" aria-label="用平面截几何体"></canvas>
+    <div class="sc-hud" id="hud"></div>
+  </div>
+  <aside class="sc-side">
+    <div>
+      <h2 class="sc-title">截一截</h2>
+      <p class="sc-desc">金色的一片是刀面。刀面和几何体相交，切出来的面是截面。</p>
+    </div>
+    <div class="sc-shapes" role="group" aria-label="换一个几何体" id="shapes"></div>
+    <div class="pg-slider sc-slider" id="s-tilt" style="--pg-slider-start: 100%; --pg-slider-end: 100%">
+      <div class="pg-slider__header">
+        <label for="tilt">倾斜</label>
+        <output id="o-tilt" for="tilt">0°</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="tilt" type="range" min="0" max="90" step="1" value="0" aria-label="刀面的倾斜，0 度是平的，90 度是立的" />
+      </div>
+    </div>
+    <div class="pg-slider sc-slider" id="s-up" style="--pg-slider-start: 50%; --pg-slider-end: 50%">
+      <div class="pg-slider__header">
+        <label for="up">上下</label>
+        <output id="o-up" for="up">0</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="up" type="range" min="-1.2" max="1.2" step="0.05" value="0" aria-label="刀面上下移动" />
+      </div>
+    </div>
+    <div class="pg-slider sc-slider" id="s-depth" style="--pg-slider-start: 50%; --pg-slider-end: 50%">
+      <div class="pg-slider__header">
+        <label for="depth">前后</label>
+        <output id="o-depth" for="depth">0</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="depth" type="range" min="-1.2" max="1.2" step="0.05" value="0" aria-label="刀面前后移动" />
+      </div>
+    </div>
+    <p class="sc-out" id="out" aria-live="polite"></p>
+    <p class="sc-line" id="line"></p>
+    <div class="sc-actions">
+      <button type="button" class="pg-button pg-button--primary sc-sweep"><span>切一刀</span></button>
+      <button type="button" class="pg-button pg-button--ghost sc-reset"><span>复原</span></button>
+    </div>
+  </aside>
+</main>

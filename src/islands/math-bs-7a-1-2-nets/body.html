@@ -1,0 +1,31 @@
+<main class="nt">
+  <div class="nt-canvas" id="wrap">
+    <canvas id="stage" aria-label="展开与折叠的几何体"></canvas>
+    <div class="nt-hud" id="hud"></div>
+  </div>
+  <aside class="nt-side">
+    <div>
+      <h2 class="nt-title">展开与折叠</h2>
+      <p class="nt-desc">拖动滑杆，看几何体摊平成展开图，再折回去。</p>
+    </div>
+    <div class="nt-shapes" role="group" aria-label="选一个几何体" id="shapes"></div>
+    <div class="nt-nets" id="nets" role="group" aria-label="正方体的展开图，共 11 种" hidden></div>
+    <div class="pg-slider nt-slider" id="s-fold" style="--pg-slider-start: 0%; --pg-slider-end: 0%">
+      <div class="pg-slider__header">
+        <label for="fold">展开</label>
+        <output id="o-fold" for="fold">0%</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="fold" type="range" min="0" max="100" step="1" value="0" aria-label="展开的程度，0 是折好的，100 是摊平的" />
+      </div>
+    </div>
+    <p class="nt-out" id="out" aria-live="polite"></p>
+    <p class="nt-line" id="line"></p>
+    <div class="nt-actions">
+      <button type="button" class="pg-button pg-button--primary nt-run" data-to="100"><span>展开</span></button>
+      <button type="button" class="pg-button pg-button--ghost nt-run" data-to="0"><span>折回去</span></button>
+      <button type="button" class="pg-button pg-button--outline nt-pair" aria-pressed="false"><span>相对的面</span></button>
+    </div>
+  </aside>
+</main>
