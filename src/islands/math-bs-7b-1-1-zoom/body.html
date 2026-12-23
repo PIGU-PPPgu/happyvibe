@@ -1,0 +1,51 @@
+<main class="zm">
+  <section class="zm-stage">
+    <div class="zm-ruler" id="wrap">
+      <svg id="ruler" aria-hidden="true"></svg>
+    </div>
+    <div class="zm-trail" id="trail" aria-hidden="true"></div>
+    <div class="zm-read">
+      <p class="zm-read-label">这一段长</p>
+      <div class="zm-read-row">
+        <div class="zm-num" id="num" aria-hidden="true"></div>
+        <p class="zm-sci" id="sci"></p>
+      </div>
+      <p class="zm-zeros" id="zeros"></p>
+    </div>
+    <div class="zm-quiz" id="quiz" hidden>
+      <p class="zm-quiz-q" id="qtext"></p>
+      <form class="zm-quiz-form" id="qform" novalidate>
+        <div class="pg-input zm-in">
+          <label for="qa">a</label>
+          <input id="qa" inputmode="decimal" autocomplete="off" />
+        </div>
+        <span class="zm-times">× 10<sup>−</sup></span>
+        <div class="pg-input zm-in">
+          <label for="qn">n</label>
+          <input id="qn" inputmode="numeric" autocomplete="off" />
+        </div>
+        <button type="submit" class="pg-button pg-button--primary" id="qgo"><span>对一对</span></button>
+      </form>
+      <p class="zm-quiz-fb" id="qfb" aria-live="polite"></p>
+      <p class="zm-quiz-prog" id="qprog"></p>
+    </div>
+  </section>
+  <aside class="zm-side">
+    <div>
+      <h2 class="zm-title">小数点搬家</h2>
+      <p class="zm-desc">一把一米长的尺。每按一次「十等分」，只看最左边的那一段。</p>
+    </div>
+    <div class="zm-actions">
+      <button type="button" class="pg-button pg-button--primary zm-big" id="zin"><span>十等分</span></button>
+    </div>
+    <div class="zm-actions">
+      <button type="button" class="pg-button pg-button--ghost" id="zout">退一格</button>
+      <button type="button" class="pg-button pg-button--ghost" id="zreset">回到一米</button>
+    </div>
+    <p class="zm-line" id="line" aria-live="polite"></p>
+    <div class="zm-actions">
+      <button type="button" class="pg-button pg-button--outline" id="qstart">考考我</button>
+      <button type="button" class="pg-button pg-button--ghost" id="qquit" hidden>不考了</button>
+    </div>
+  </aside>
+</main>
