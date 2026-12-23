@@ -415,6 +415,46 @@ function folds(cells: Cell[]): boolean {
   return state.size === cells.length && new Set([...state.values()].map((s) => s.up.join(','))).size === 6;
 }
 
+const cellsOf = (rows: string): Cell[] => {
+  const cells: Cell[] = [];
+  rows.split(',').forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === '1') cells.push([x, y]);
+  }));
+  return cells;
+};
+
+/** 一张方格图（写成 net rows=… 的样子）能不能折成正方体。写题目时用它核对 */
+export function netFolds(rows: string): boolean {
+  const cells = cellsOf(rows);
+  return cells.length === 6 && folds(cells);
+}
+
+/**
+ * 折成正方体以后，每一块朝外的方向，顺序和 rows 里 1 的顺序一样（从上到下、从左到右）。
+ * 朝外方向正好相反的两块，折起来以后相对。写「找相对的面」的题目时用它核对
+ */
+export function netFaces(rows: string): Vec[] {
+  if (!netFolds(rows)) throw new Error(`「${rows}」折不成正方体`);
+  const cells = cellsOf(rows);
+  // 从第一块出发往外滚，记下滚到每一块时朝上的面
+  const up = new Map<string, number[]>([[cellKey(cells[0]), [0, 0, 1]]]);
+  const east = new Map<string, number[]>([[cellKey(cells[0]), [1, 0, 0]]]);
+  const queue: Cell[] = [cells[0]];
+  while (queue.length) {
+    const [x, y] = queue.shift()!;
+    for (const dir of DIRS) {
+      const nb = cells.find(([a, b]) => a === x + dir[0] && b === y + dir[1]);
+      if (!nb || up.has(cellKey(nb))) continue;
+      const r = roll(up.get(cellKey([x, y]))!, east.get(cellKey([x, y]))!, dir);
+      up.set(cellKey(nb), r.up);
+      east.set(cellKey(nb), r.east);
+      queue.push(nb);
+    }
+  }
+  // 立方体滚到一块上时朝上的面，和这一块正好相反
+  return cells.map((c) => new THREE.Vector3(...(up.get(cellKey(c))!.map((v) => -v) as [number, number, number])));
+}
+
 /** 六连方：从一格长起，长到六格 */
 function hexominoes(): Cell[][] {
   let shapes: Cell[][] = [[[0, 0]]];

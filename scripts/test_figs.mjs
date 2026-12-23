@@ -28,6 +28,23 @@ check('1-4-1 型六种、2-3-1 型三种、2-2-2 和 3-3 各一种', ofClass('14
 for (const bad of ['111111', '111,111', '11111,1']) check(`一行太长或者 2×3 的方块折不成（${bad}）`, !nets.includes(bad));
 for (const rows of nets) check(`每种展开图都是六个正方形（${rows}）`, rows.split(',').join('').split('1').length === 7);
 
+// 写题目时靠这两个函数核对：一张方格图折不折得成、哪两块相对
+const opposites = (rows) => {
+  const f = fig.netFaces(rows);
+  const out = [];
+  f.forEach((a, i) => f.forEach((b, j) => {
+    if (j > i && a.dot(b) < -0.99) out.push(`${i}${j}`);
+  }));
+  return out.sort().join(' ');
+};
+check('11 种展开图都折得成', nets.every((rows) => fig.netFolds(rows)));
+for (const bad of ['111,111', '11111,1', '110,110,011', '101,111,010', '11,11,10,10']) check(`折不成的说折不成（${bad}）`, !fig.netFolds(bad));
+check('1-4-1 型：上下两片相对，一行里隔一个的相对', opposites('0001,1111,0001') === '05 13 24');
+check('每一种里每一块都恰好有一块相对', nets.every((rows) => /^[0-5]{2}( [0-5]{2}){2}$/.test(opposites(rows)) && new Set(opposites(rows).match(/\d/g)).size === 6));
+// 有田字形（四个正方形拼成一个大正方形）的一定折不成，所以 11 种里一个都没有
+const hasBlock = (rows) => rows.split(',').some((row, y, g) => [...row].some((c, x) => c === '1' && row[x + 1] === '1' && g[y + 1]?.[x] === '1' && g[y + 1]?.[x + 1] === '1'));
+check('11 种展开图里没有田字形', nets.every((rows) => !hasBlock(rows)));
+
 // ---------- 截面是几边形 ----------
 const names = { cube: '正方体', box: '长方体', prism3: '三棱柱', prism6: '六棱柱', cylinder: '圆柱', cone: '圆锥', sphere: '球' };
 const corners = { cube: { tri: 3, square: 4, rect: 4, penta: 5, hexa: 6 }, box: { rect: 4 }, prism3: { tri: 3, rect: 4 }, prism6: { hexa: 6, rect: 4 }, cylinder: { rect: 4 }, cone: { tri: 3 } };
