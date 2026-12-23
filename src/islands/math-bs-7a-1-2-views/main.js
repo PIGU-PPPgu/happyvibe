@@ -266,10 +266,11 @@ function cellAt(e) {
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(cubeGroup.children, false)[0];
   if (hit) return hit.object.userData.cell;
-  const up = V(0, 1, 0).applyQuaternion(rig.quaternion);
-  const p = ray.ray.intersectPlane(new THREE.Plane(up, 0), new THREE.Vector3());
-  if (!p) return null;
-  const local = model.worldToLocal(p);
+  // 把射线换到模型自己的坐标里，再和桌面（y = 0）相交。模型整体往下挪过，桌面不在过世界原点的那个平面上，
+  // 照那个平面去算，点后排会落到前排，最前排点不着
+  model.updateWorldMatrix(true, false);
+  const local = ray.ray.clone().applyMatrix4(model.matrixWorld.clone().invert()).intersectPlane(new THREE.Plane(V(0, 1, 0), 0), new THREE.Vector3());
+  if (!local) return null;
   const x = Math.floor(local.x + HALF);
   const z = Math.floor(local.z + HALF);
   return x >= 0 && x < N && z >= 0 && z < N ? [x, z] : null;
@@ -406,6 +407,25 @@ selfTest(() => {
   stopChallenge();
   stacks = pad([]);
   render();
+  // 真实的指针路径：格子的中心投到画面上，再从那个点反查，要查回同一格。转着看的角度各试一遍
+  const misHit = (yaw, pitch) => {
+    tilt.yaw = tilt.targetYaw = yaw;
+    tilt.pitch = tilt.targetPitch = pitch;
+    rig.rotation.x = pitch;
+    model.rotation.y = yaw;
+    rig.updateMatrixWorld(true);
+    const r = wrap.getBoundingClientRect(), bad = [];
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+      const s = V(x - HALF + 0.5, 0, z - HALF + 0.5).applyMatrix4(model.matrixWorld).project(camera);
+      const px = r.left + ((s.x + 1) / 2) * r.width, py = r.top + ((1 - s.y) / 2) * r.height;
+      if (px < r.left || px > r.right || py < r.top || py > r.bottom) continue;
+      const got = cellAt({ clientX: px, clientY: py });
+      if (!got || got[0] !== x || got[1] !== z) bad.push(`${x},${z}→${got ? got.join(',') : '无'}`);
+    }
+    return bad;
+  };
+  const mis = [[tilt.yaw, tilt.pitch], [tilt.yaw + 2.1, 0.9], [tilt.yaw - 1.3, 1.3]].flatMap(([a, b]) => misHit(a, b));
+  check('指哪格是哪格：空盘上每个格子的中心都反查回自己，转着看也一样', mis.length === 0, mis.join(' '));
   tap(1, 0);
   tap(1, 0);
   tap(2, 1);

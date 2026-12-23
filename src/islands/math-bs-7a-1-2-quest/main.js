@@ -287,10 +287,18 @@ function netBoard(rows) {
   group.add(hingeRoot);
   const W = Math.max(...rows.split(',').map((r) => r.length));
   const H = rows.split(',').length;
-  hingeRoot.position.set(-(W - 1) / 2, 0, -(H - 1) / 2);
   const base = 2.2 / Math.max(W, H);
+  // 每一块的顶点是按它自己的折痕量的，整张图不一定在第一块两边一样多（1-4-1 的第一块在角上，其余都在它左边）。
+  // 按摊平时实际的包围盒把中心挪到原点
+  group.scale.setScalar(1);
+  group.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  for (const f of faces) box.union(new THREE.Box3().setFromObject(f.mesh));
+  const c = box.getCenter(new THREE.Vector3());
+  // group 绕 x 转了 90 度立起来：纸面上向下的方向（z）在世界里是 y 的负方向
+  hingeRoot.position.set(-c.x, 0, c.y);
   group.scale.setScalar(base);
-  const board = { group, faces, base, set: (fold) => faces.forEach((o, i) => { o.hinge.rotation.z = pieces[i].angle * fold; }) };
+  const board = { group, root: hingeRoot, flat: hingeRoot.position.clone(), faces, base, set: (fold) => faces.forEach((o, i) => { o.hinge.rotation.z = pieces[i].angle * fold; }) };
   netCache.set(rows, board);
   return board;
 }
@@ -432,6 +440,7 @@ function showNet(it) {
   const b = netBoard(it.rows);
   b.set(0);
   b.group.scale.setScalar(b.base);
+  b.root.position.copy(b.flat);
   swap(b.group);
   current = { type: 'net', board: b, it, scale: 1, floor: 0 };
   knife.visible = false;
@@ -443,12 +452,14 @@ function showSolid(it, translucent) {
   setTranslucent(s, translucent);
   swap(s.model);
   current = { type: translucent ? 'cut' : 'solid', solid: s, it, scale: 0.78, floor: translucent ? 0.9 : 0.78 };
+  knife.visible = translucent;
   shadow.visible = true;
   resetTilt(translucent ? it.yaw : 0.55);
 }
 function showBuild(it) {
   swap(buildObj.group);
   current = { type: 'build', it, scale: 1, yaw0: 0, floor: 0.05 };
+  knife.visible = false;
   shadow.visible = true;
   stacks = pad([]);
   removeMode = false;
@@ -528,7 +539,7 @@ function loadItem() {
     targetEl.classList.add('is-centre');
     targetEl.hidden = false;
   }
-  rig.position.copy(home);
+  placeBoard();
   placeShadow();
   askEl.textContent = it.ask;
   sayEl.textContent = '';
@@ -626,9 +637,14 @@ function foldUp() {
   const b = current.board;
   tilt.targetYaw = 0.55;
   tilt.targetPitch = 0.38;
+  const from = b.root.position.clone();
+  // 折成的正方体围着第一块（不动的那块）长，中心在它上方半格，不在摊平时的中心上。
+  // 一边折一边把正方体的中心挪回台面正中：不然它会偏到一边，转头的时候还会甩出去
+  const to = new THREE.Vector3(0, -0.5, 0);
   tween(900, (k) => {
     b.set(k);
     b.group.scale.setScalar(b.base * (1 + 0.8 * k));
+    b.root.position.lerpVectors(from, to, k);
   });
 }
 function revealFold(it) {
@@ -855,12 +871,73 @@ function layout() {
   stage.resize();
   const r = canvas.getBoundingClientRect(), a = area.getBoundingClientRect();
   home = worldAt(a.left - r.left + a.width / 2, a.top - r.top + a.height / 2);
+  // 课页改了 iframe 的大小、提示换了行数，台面都要跟着回到正中；只记下新的中心不挪的话，东西留在旧位置上
+  placeBoard();
   if (!tweens.length) applyFit();
   placeShadow();
   redraw();
 }
 new ResizeObserver(layout).observe(canvas);
 new ResizeObserver(layout).observe(area);
+
+/** 台面回到版面正中；搭一搭的格子还要躲开题目的卡片 */
+function placeBoard() {
+  rig.position.copy(home);
+  if (current?.type === 'build' && !targetEl.hidden) fitBesideTarget();
+}
+
+/**
+ * 搭一搭：格子别压在题目的卡片底下。卡片贴在台面左上角，画面窄的时候它和格子差不多宽。
+ * 卡片右边、卡片下面各放得下多大的格子，挑放得大的那一块；格子居中也碰不到卡片（大屏）就不动。
+ */
+function fitBesideTarget() {
+  const r = canvas.getBoundingClientRect(), a = area.getBoundingClientRect(), t = targetEl.getBoundingClientRect();
+  const gap = 10;
+  const A = [a.left - r.left, a.top - r.top, a.right - r.left, a.bottom - r.top];
+  const T = [t.left - r.left, t.top - r.top, t.right - r.left, t.bottom - r.top];
+  const box = boardExtent();
+  const [w0, h0] = [box.right - box.left, box.bottom - box.top];
+  const [cx, cy] = [(A[0] + A[2]) / 2, (A[1] + A[3]) / 2];
+  const [l, top] = [cx + box.left, cy + box.top];
+  const clear = !(l < T[2] + gap && l + w0 > T[0] - gap && top < T[3] + gap && top + h0 > T[1] - gap);
+  let k = 1;
+  if (!clear) {
+    // 这一块里再缩几成放得下（boardExtent 已经按画面宽窄缩过一道）
+    const right = [T[2] + gap, A[1], A[2], A[3]], below = [A[0], T[3] + gap, A[2], A[3]];
+    const room = ([x0, y0, x1, y1]) => Math.min(1, (x1 - x0) / w0, (y1 - y0) / h0);
+    const [kR, kB] = [room(right), room(below)];
+    k = Math.max(kR, kB);
+    if (k > 0) {
+      // 格子连上面留出来摞方块的地方，整体落在这一块的正中
+      const [x0, y0, x1, y1] = kR >= kB ? right : below;
+      rig.position.copy(worldAt((x0 + x1) / 2 - ((box.left + box.right) / 2) * k, (y0 + y1) / 2 - ((box.top + box.bottom) / 2) * k));
+    } else {
+      k = 1;
+    }
+  }
+  current.scale = k;
+  applyFit();
+}
+
+/** 格子连上面能摞起的三层，此刻在画面上占多大。四个边都是相对格子中心的偏移，单位是 CSS 像素 */
+function boardExtent() {
+  const keep = unit.scale.x;
+  unit.scale.setScalar(fitK());
+  rig.rotation.x = tilt.pitch;
+  model.rotation.y = tilt.yaw + (current.yaw0 ?? 0);
+  rig.updateMatrixWorld(true);
+  const px = (v) => {
+    const s = v.applyMatrix4(model.matrixWorld).project(camera);
+    return [((s.x + 1) / 2) * stage.size.w, ((1 - s.y) / 2) * stage.size.h];
+  };
+  const c = px(V(0, 0, 0));
+  const pts = [];
+  for (const x of [-HALF, HALF]) for (const z of [-HALF, HALF]) for (const y of [0, 3 * CS]) pts.push(px(V(x, y, z)));
+  unit.scale.setScalar(keep);
+  rig.updateMatrixWorld(true);
+  const xs = pts.map((p) => p[0] - c[0]), ys = pts.map((p) => p[1] - c[1]);
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+}
 
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
@@ -881,12 +958,12 @@ function hitCell(x, y) {
   if (!current || current.type !== 'build') return null;
   const hit = castAt(x, y, buildObj.cubes.children);
   if (hit) return hit.object.userData.cell;
-  const up = V(0, 1, 0).applyQuaternion(rig.quaternion);
-  const p = new THREE.Raycaster()
-    .setFromCamera(ndc, camera)
-    .ray.intersectPlane(new THREE.Plane(up, 0), new THREE.Vector3());
-  if (!p) return null;
-  const m = model.worldToLocal(p);
+  // 没点中方块就落到桌面上。castAt 已经把这一条射线对好了，接着用。
+  // 射线要换到模型自己的坐标里再去和桌面相交：台面挪到了画面中间，不在过世界原点的那个平面上，
+  // 照那个平面去算会落到别的格子
+  model.updateWorldMatrix(true, false);
+  const m = raycaster.ray.clone().applyMatrix4(model.matrixWorld.clone().invert()).intersectPlane(new THREE.Plane(V(0, 1, 0), 0), new THREE.Vector3());
+  if (!m) return null;
   const x0 = Math.floor((m.x + HALF) / CS);
   const z0 = Math.floor((m.z + HALF) / CS);
   return x0 >= 0 && x0 < N && z0 >= 0 && z0 < N ? [x0, z0] : null;
@@ -1055,7 +1132,7 @@ function renderActions() {
   } else if (it.type === 'pick') {
     actionsEl.innerHTML = `<div class="gq-cards">${it.opts.map((k, i) => `<button type="button" class="gq-card gq-card--pic" data-pick="${i}" aria-label="${PIC_NAME[k]}">${pic(k)}</button>`).join('')}</div>`;
   } else if (it.type === 'cut') {
-    actionsEl.innerHTML = `<div class="gq-cut"><div class="gq-sliders">${slider('tilt', '刀面倾角', 0, 90, 1, '刀面的倾角，0 度是平的，90 度是立的')}${slider('up', '上下', -1.2, 1.2, 0.05, '刀面上下移动')}${slider('depth', '前后', -1.2, 1.2, 0.05, '刀面前后移动')}</div><button type="button" class="pg-button gq-lg" data-act="done">切好了</button></div>`;
+    actionsEl.innerHTML = `<div class="gq-cut"><div class="gq-sliders">${slider('tilt', '倾斜', 0, 90, 1, '刀面的倾角，0 度是平的，90 度是立的')}${slider('up', '上下', -1.2, 1.2, 0.05, '刀面上下移动')}${slider('depth', '前后', -1.2, 1.2, 0.05, '刀面前后移动')}</div><button type="button" class="pg-button gq-lg" data-act="done">切好了</button></div>`;
     renderCutControls();
   } else if (it.type === 'build') {
     actionsEl.innerHTML = `<div class="gq-build"><button type="button" class="pg-button pg-button--outline gq-lg gq-toggle" data-act="remove" aria-pressed="false">拆</button><button type="button" class="pg-button pg-button--ghost gq-lg" data-act="clear">清空</button><button type="button" class="pg-button gq-lg" data-act="done">搭好了</button></div>`;
@@ -1227,6 +1304,8 @@ if (Q.has('pv') || INSTANT) {
     },
     cutName: () => cutName,
     applyCut,
+    // 量摆位用的
+    home: () => home.clone(), rig, model, unit, camera, stage, area, canvas, target: targetEl, worldAt,
     state: () => ({ miss: G.miss, reveal: G.reveal, tone: promptEl.dataset.tone, say: sayEl.textContent, glow: glowNet.size }),
   };
 }
@@ -1258,6 +1337,17 @@ selfTest(() => {
     const straightCurved = solid === 'cylinder' ? Math.abs(nM.y) < 0.02 : apex ? Math.abs(nM.dot(apex) - nR.dot(cR)) < 0.02 : false;
     return describeSection(sectionLoops(rec, nM, nR.dot(cR)), { n: nM, straightCurved }).name;
   };
+  // 真实的指针路径：把台面上的一个点投到画布上，再从那里松开指针，走的是 onUp → hitFace / hitCell
+  const screenOf = (local) => {
+    // 先把矩阵更新到当前（平时每帧渲染时会更新），再投到画布上
+    rig.updateMatrixWorld(true);
+    const s = local.clone().applyMatrix4(model.matrixWorld).project(camera);
+    return [((s.x + 1) / 2) * stage.size.w, ((1 - s.y) / 2) * stage.size.h];
+  };
+  const releaseAt = ([sx, sy]) => {
+    const r = canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new PointerEvent('pointerup', { clientX: r.left + sx, clientY: r.top + sy, pointerType: 'mouse', bubbles: true }));
+  };
 
   // 题目本身
   check('四张方格图：两张能折成、两张折不成，和算法说的一致', FOLD_ITEMS.length === 4 && FOLD_ITEMS.filter((f) => f.ok).length === 2 && FOLD_ITEMS.every((f) => netFolds(f.rows) === f.ok), FOLD_ITEMS.map((f) => `${f.rows}:${netFolds(f.rows)}`).join(' '));
@@ -1269,17 +1359,44 @@ selfTest(() => {
   check('切一切：刀面的倾角在 0 到 90 度之间，位置在滑杆的范围里', CUT_ITEMS.every((c) => c.tilt >= 0 && c.tilt <= 90 && Math.abs(c.up) <= 1.2 && Math.abs(c.depth) <= 1.2), CUT_ITEMS.map((c) => `${c.tilt.toFixed(1)}° ${c.up.toFixed(2)} ${c.depth.toFixed(2)}`).join(' | '));
   check('搭一搭：挑主视图的两个题，答案和俯视图算出来的一致', VIEW_ITEMS.every((v) => eq(v.opts[v.ans], viewsOf(v.nums).front)) && VIEW_ITEMS.every((v) => v.opts.filter((o) => eq(o, viewsOf(v.nums).front)).length === 1));
   check('八道题里的展开图都搭得出来', [...FOLD_ITEMS, ...OPP_ITEMS].every((f) => netBoard(f.rows).faces.length === 6));
+  // 摊平的展开图，中心要在台面正中（原点）。每一块都以第一块为原点，按格子数去减会让整张图偏到一边去
+  const offCentre = [...FOLD_ITEMS, ...OPP_ITEMS].map((f) => {
+    const b = netBoard(f.rows);
+    b.set(0);
+    const c = new THREE.Box3().setFromObject(b.group).getCenter(new THREE.Vector3());
+    return c.length() > 1e-6 ? `${f.rows} 偏 ${c.toArray().map((v) => v.toFixed(2))}` : '';
+  }).filter(Boolean);
+  check('每张展开图都摆在台面正中', offCentre.length === 0, offCentre.join(' | '));
   check('四个几何体都搭得出来', Object.keys(SOLID_DEFS).every((id) => solidOf(id).faceMeshes.length > 0));
 
   // 第一关 折一折
   startGame();
   const ink = inkRatio();
   check('画面不是空的', ink > 0.02, `${(ink * 100).toFixed(1)}%`);
+  // 版面挪了（课页改 iframe 的大小、提示换了行数）：台面要跟着回到正中，不能留在旧位置上
+  const areaCentre = () => {
+    const a = area.getBoundingClientRect(), r = canvas.getBoundingClientRect();
+    return [a.left - r.left + a.width / 2, a.top - r.top + a.height / 2];
+  };
+  const before = areaCentre();
+  area.style.left = '120px';
+  layout();
+  const shifted = screenOf(V(0, 0, 0));
+  area.style.left = '';
+  layout();
+  check('版面挪了，台面跟着回到正中', Math.abs(shifted[0] - before[0] - 120) < 1.5 && Math.abs(shifted[1] - before[1]) < 1.5, `${shifted.map((v) => v.toFixed(1))} 对 ${before.map((v) => v.toFixed(1))}`);
   let minH = buttonHeights();
   answerFold(false);
   check('能折成的说折不成：记一次错，说到它为什么能折成', G.miss === 1 && G.idx === 0 && promptEl.dataset.tone === 'bad' && sayEl.textContent.startsWith('能折成'), sayEl.textContent);
   answerFold(true);
   check('改口说能折成：得 60 分，换下一张', G.score === 60 && G.idx === 1, String(G.score));
+  // 折起来的正方体围着不动的那一块长，不挪会偏在一边；折完它的中心要在台面正中
+  const b0 = netBoard(FOLD_ITEMS[0].rows);
+  b0.group.updateMatrixWorld(true);
+  const cubeBox = new THREE.Box3();
+  for (const f of b0.faces) cubeBox.union(new THREE.Box3().setFromObject(f.mesh));
+  const cc = cubeBox.getCenter(new THREE.Vector3());
+  check('折起来的正方体在台面正中', cc.length() < 1e-6, cc.toArray().map((v) => v.toFixed(3)).join(','));
   answerFold(true);
   answerFold(true);
   const yesBtn = actionsEl.querySelector('[data-ans="yes"]');
@@ -1292,7 +1409,10 @@ selfTest(() => {
   answerFold(false);
   check('后面两张一次答对：第一关前四张 280 分', G.score === 280 && G.idx === 4, String(G.score));
 
-  tapNet(cur().mark);
+  // 指针真的点在涂了色的那一块上，不是直接调 tapNet
+  rig.updateMatrixWorld(true);
+  const markCentre = new THREE.Box3().setFromObject(current.board.faces[cur().mark].mesh).getCenter(new THREE.Vector3());
+  releaseAt(screenOf(model.worldToLocal(markCentre)));
   check('点回涂色的面本身：记一次错，说它们相邻', G.miss === 1 && promptEl.dataset.tone === 'bad' && glowNet.size === 1, sayEl.textContent);
   tapNet(cur().ans);
   check('点对相对的面：得 60 分', G.score === 340 && G.idx === 5, String(G.score));
@@ -1335,9 +1455,56 @@ selfTest(() => {
   // 第三关 搭一搭
   minH = Math.min(minH, buttonHeights());
   check('题目的三个视图挂在台面左上角', !targetEl.hidden && targetEl.querySelectorAll('figure').length === 3 && targetEl.querySelectorAll('.gq-num text').length === 4);
+  check('进了搭一搭，刀面收走', !knife.visible);
+  // 格子的四个角在画面上的位置：不压着题目的卡片，整个在画布里，也够大（三种宽度各查一遍）
+  const gridBox = () => {
+    const keep = unit.scale.x;
+    unit.scale.setScalar(current.scale * fitK());
+    rig.rotation.x = tilt.pitch;
+    model.rotation.y = tilt.yaw + (current.yaw0 ?? 0);
+    rig.updateMatrixWorld(true);
+    const r = canvas.getBoundingClientRect(), t = targetEl.getBoundingClientRect();
+    const pts = [[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]].map(([x, z]) => {
+      const q = V(x, 0, z).applyMatrix4(model.matrixWorld).project(camera);
+      return [((q.x + 1) / 2) * stage.size.w, ((1 - q.y) / 2) * stage.size.h];
+    });
+    unit.scale.setScalar(keep);
+    rig.updateMatrixWorld(true);
+    const [l, top, right, bottom] = [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+    const T = [t.left - r.left, t.top - r.top, t.right - r.left, t.bottom - r.top];
+    return { hit: l < T[2] && right > T[0] && top < T[3] && bottom > T[1], inside: l >= 0 && top >= 0 && right <= stage.size.w && bottom <= stage.size.h, w: right - l, detail: `格 ${[l, top, right, bottom].map(Math.round)} 卡 ${T.map(Math.round)} 缩 ${current.scale.toFixed(2)}` };
+  };
+  const box0 = gridBox();
+  check('格子不压着题目的卡片', !box0.hit, box0.detail);
+  check('格子整个在画面里，一边不小于 200 像素', box0.inside && box0.w >= 200, box0.detail);
   // 搭成例 2 的几何体（后排 2、1）：左视图碰巧一样，主视图和俯视图左右相反
-  tapCell(0, 0);
-  tapCell(0, 0);
+  // 格子的中心投到画布上，从那个点反查，要查回同一格；转着看的几个角度各查一遍
+  const [yaw0, pitch0] = [tilt.yaw, tilt.pitch];
+  const off = [];
+  for (const [yaw, pitch] of [[yaw0, pitch0], [yaw0 + 2.1, 0.9], [yaw0 - 1.3, 1.3]]) {
+    tilt.yaw = tilt.targetYaw = yaw;
+    tilt.pitch = tilt.targetPitch = pitch;
+    rig.rotation.x = pitch;
+    model.rotation.y = yaw + (current.yaw0 ?? 0);
+    rig.updateMatrixWorld(true);
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+      const [sx, sy] = screenOf(V((x + 0.5) * CS - HALF, 0, (z + 0.5) * CS - HALF));
+      if (sx < 0 || sx > stage.size.w || sy < 0 || sy > stage.size.h) continue;
+      const got = hitCell(sx, sy);
+      if (!got || got[0] !== x || got[1] !== z) off.push(`${x},${z}→${got ? got.join(',') : '无'}`);
+    }
+  }
+  check('指哪格是哪格：空盘上每个格子的中心都反查回自己，转着看也一样', off.length === 0, off.join(' '));
+  tilt.yaw = tilt.targetYaw = yaw0;
+  tilt.pitch = tilt.targetPitch = pitch0;
+  rig.rotation.x = pitch0;
+  model.rotation.y = yaw0 + (current.yaw0 ?? 0);
+  rig.updateMatrixWorld(true);
+  // 空盘上用指针点同一个格子两下：第一下放得下，第二下摞上去
+  const corner = screenOf(V(0.5 * CS - HALF, 0, 0.5 * CS - HALF));
+  releaseAt(corner);
+  releaseAt(corner);
+  check('空盘上用指针点格子：放得下第一块，再点摞到两层', stacks[0][0] === 2 && buildObj.cubes.children.length === 2, JSON.stringify(stacks));
   tapCell(1, 0);
   tapCell(0, 1);
   tapCell(1, 1);

@@ -359,6 +359,8 @@ function setPair(on) {
   if (!on) current.lit?.clear();
   current.paint();
   paintText();
+  // 只换了颜色、几何没动：不置 dirty 的话字变了，画布要等下一次拖动才重画
+  dirty = true;
 }
 
 /** 点一个面：它和与它相对的面一起亮；点空白处就熄灭 */
@@ -372,6 +374,7 @@ function pick(i) {
   }
   current.paint();
   paintText();
+  dirty = true;
 }
 
 /**
@@ -634,12 +637,19 @@ selfTest(() => {
   select('cube', 3);
   setFold(100);
   check('滑杆拉到 100：摊平了，写着第几种', $('#out').textContent === '第 4 种展开图' && $('#o-fold').textContent === '100%' && $('#line').textContent.startsWith('1-4-1'), `${$('#out').textContent} / ${$('#line').textContent}`);
+  dirty = false;
   setPair(true);
+  check('按「相对的面」：画面重画', dirty);
+  dirty = false;
   pick(0);
   const litNow = [...current.lit];
   check('按「相对的面」以后点第一块：它和相对的那块一起亮', litNow.length === 2 && litNow.includes(OPP[3][0]) && $('#out').textContent === '这两个面相对', litNow.join(','));
+  // 截图摆位走的是另一条路，这里以前漏了重画：字变了，画布上两块面不亮，要拖一下才出来
+  check('点完不用拖动，画面就重画', dirty);
+  dirty = false;
   pick(-1);
   check('点空白处：熄灭', current.lit.size === 0 && $('#out').textContent === '第 4 种展开图');
+  check('熄灭也重画', dirty);
   setPair(false);
   check('再按一次「相对的面」：按钮弹起', $('.nt-pair').getAttribute('aria-pressed') === 'false' && !pair);
   setFold(0);
