@@ -110,12 +110,14 @@ let raf = 0;
 const vis = visibility();
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-function frame(now) {
+function frame() {
   if (!anim) {
     raf = 0;
     return;
   }
-  const t = Math.min(1, (now - anim.t0) / anim.dur);
+  // 一律用 performance.now()，不用回调带的时间戳：嵌在课页里时两者不同源，差着小件比课页晚加载的那几秒，
+  // 一比进度就是负的，放大时比例算成 0（整条尺消失），缩小时算成无穷大
+  const t = Math.min(1, (performance.now() - anim.t0) / anim.dur);
   const s = anim.dir > 0 ? 10 ** ease(t) : 10 ** -ease(t);
   const world = svg.querySelector('.zm-world');
   world.setAttribute('transform', `translate(${X0} 0) scale(${s} 1) translate(${-X0} 0)`);
