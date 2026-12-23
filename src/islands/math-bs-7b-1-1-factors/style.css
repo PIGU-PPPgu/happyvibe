@@ -1,0 +1,355 @@
+/* 因数条。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --isl-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.ft-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 420px;
+  padding: var(--pg-space-5) var(--pg-space-4) var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.ft-board {
+  --chip: 48px;
+  min-height: 150px;
+}
+
+/* ---------- 小方片：一块就是一个因数 ---------- */
+.ft-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--chip);
+  height: var(--chip);
+  border: 1.5px solid var(--isl-a-edge);
+  border-radius: calc(var(--chip) * 0.2);
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+  font-size: calc(var(--chip) * 0.44);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+  transition:
+    background-color 0.35s,
+    border-color 0.35s,
+    color 0.35s,
+    box-shadow 0.35s;
+}
+.ft-chip.is-b {
+  border-color: var(--isl-b-edge);
+  background: var(--isl-b);
+  color: var(--isl-b-ink);
+}
+
+/* ---------- 乘：两串接起来 ---------- */
+.ft-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+}
+.ft-unit {
+  display: flex;
+  align-items: flex-start;
+}
+.ft-chips {
+  display: flex;
+  gap: 5px;
+}
+/* 乘号连着右边那串一起换行，不会孤零零留在行尾 */
+.ft-times {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: var(--chip);
+  color: var(--isl-muted);
+  font-size: 26px;
+  font-weight: 600;
+  transition:
+    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s;
+}
+.is-done .ft-times {
+  width: 0;
+  opacity: 0;
+}
+.ft-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* 方片下面的小括线，写着这一串有几个 */
+.ft-brace {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  margin-top: 6px;
+  border: 0 solid var(--isl-muted);
+  border-left-width: 1.5px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+  border-radius: 0 0 6px 6px;
+}
+.ft-brace em {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  color: var(--isl-muted);
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.ft-unit {
+  padding-bottom: 28px;
+}
+.ft-total {
+  margin: 2px 0 0;
+  color: var(--isl-ink);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s 0.25s;
+}
+.is-done .ft-total {
+  opacity: 1;
+}
+
+/* ---------- 除：上下两串一对对约掉 ---------- */
+/* 五行：上面的方片、连线、分数线、连线、下面的方片 */
+.ft-frac {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--chip));
+  grid-template-rows: auto 13px 3px 13px auto;
+  gap: 0 5px;
+  justify-content: center;
+}
+.ft-bar {
+  grid-column: 1 / -1;
+  border-radius: 2px;
+  background: var(--isl-ink);
+}
+.ft-link {
+  justify-self: center;
+  width: 2px;
+  height: 100%;
+  margin: -1px 0 -5px;
+  background: var(--isl-muted);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.35s;
+}
+.is-done .ft-link {
+  transform: scaleY(1);
+}
+/* 约掉的一对：变成虚线框，中间划一道 */
+.is-done .ft-chip.is-pair {
+  border-color: var(--isl-muted);
+  border-style: dashed;
+  background: transparent;
+  background-image: linear-gradient(to top right, transparent 46.5%, var(--isl-muted) 46.5%, var(--isl-muted) 53.5%, transparent 53.5%);
+  color: var(--isl-muted);
+  box-shadow: none;
+}
+
+/* ---------- 式子和真实的数 ---------- */
+.ft-formula {
+  margin: var(--pg-space-4) 0 0;
+  color: var(--isl-ink);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-align: center;
+}
+.ft-formula sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.ft-formula .is-q {
+  color: var(--isl-muted);
+  font-weight: 400;
+}
+.ft-real {
+  min-height: 1.7em;
+  margin: var(--pg-space-2) 0 0;
+  color: var(--isl-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+.ft-real sup {
+  font-size: 0.72em;
+}
+.is-flash {
+  animation: ft-rise 0.35s ease-out;
+}
+@keyframes ft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 右边的控件 ---------- */
+.ft-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.ft-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.ft-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ft-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-2);
+}
+.ft-label {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ft-seg {
+  display: flex;
+  width: 100%;
+}
+.ft-seg button {
+  flex: 1;
+  min-height: 34px;
+  padding-inline: var(--pg-space-2);
+  font-size: 15px;
+}
+.ft-seg button[aria-pressed='true'] {
+  color: var(--pg-brand-primary);
+}
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.ft-slider {
+  width: 100%;
+}
+.ft-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.ft-slider .pg-slider__header {
+  font-size: 14px;
+}
+.ft-line {
+  margin: 0;
+  min-height: 4.8em;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ft-line sup {
+  font-size: 0.72em;
+}
+.ft-actions .pg-button {
+  min-height: 40px;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-times,
+  .ft-chip,
+  .ft-link,
+  .ft-total {
+    transition: none;
+  }
+  .is-flash {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .ft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ft-stage {
+    min-height: 330px;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .ft-formula {
+    font-size: 23px;
+  }
+  .ft-real {
+    font-size: 14px;
+  }
+  .ft-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}

@@ -66,7 +66,10 @@ body {
 .vw-canvas.is-grabbing {
   cursor: grabbing;
 }
+/* 画布脱离文档流：它自己的像素高度不参与定父元素的高度，否则父元素变高、画布跟着变，会绕成一个环 */
 .vw-canvas canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

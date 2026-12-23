@@ -124,6 +124,11 @@ body {
   outline: none;
   box-shadow: var(--pg-ring);
 }
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.sc-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
 .sc-slider .pg-slider__header {
   font-size: 14px;
 }
