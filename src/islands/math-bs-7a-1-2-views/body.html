@@ -1,0 +1,25 @@
+<main class="vw">
+  <section class="vw-left">
+    <div class="vw-canvas" id="wrap">
+      <canvas id="stage" aria-label="用小立方块搭几何体"></canvas>
+      <div class="vw-hud" id="hud"></div>
+    </div>
+    <p class="vw-views-title" id="vtitle"></p>
+    <div class="vw-views" id="views"></div>
+  </section>
+  <aside class="vw-side">
+    <div>
+      <h2 class="vw-title">看一看</h2>
+      <p class="vw-desc">在格子上点一下，放一个小立方块；再点，加高一层。</p>
+    </div>
+    <div class="vw-actions">
+      <button type="button" class="pg-button pg-button--outline vw-toggle" data-key="remove" aria-pressed="false"><span>拆</span></button>
+      <button type="button" class="pg-button pg-button--outline vw-toggle" data-key="nums" aria-pressed="false"><span>写数字</span></button>
+      <button type="button" class="pg-button pg-button--ghost vw-clear"><span>清空</span></button>
+      <button type="button" class="pg-button pg-button--primary vw-ask"><span>考考我</span></button>
+      <button type="button" class="pg-button pg-button--ghost vw-quit" hidden><span>不考了</span></button>
+    </div>
+    <p class="vw-out" id="out" aria-live="polite"></p>
+    <p class="vw-line" id="line"></p>
+  </aside>
+</main>

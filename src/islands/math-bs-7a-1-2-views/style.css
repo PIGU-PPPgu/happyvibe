@@ -1,0 +1,202 @@
+/* 看一看。控件样式来自 Pigou UI；场景配色是 --isl-*，深浅各一组 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --isl-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-body: #f1e7d4;
+  --isl-edge: #6c2068;
+  --isl-hi: #dda917;
+  --isl-floor: 0.68;
+  --isl-shadow: 0.3;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-body: #46326a;
+  --isl-edge: #c79be0;
+  --isl-hi: #e9b321;
+  --isl-floor: 0.5;
+  --isl-shadow: 0.6;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.vw {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+}
+.vw-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.vw-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vw-canvas.is-grabbing {
+  cursor: grabbing;
+}
+.vw-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.vw-hud {
+  position: absolute;
+  left: var(--pg-space-4);
+  bottom: var(--pg-space-2);
+  color: var(--isl-muted);
+  font-family: var(--isl-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.vw-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.vw-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.vw-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.vw-out {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.vw-out:empty {
+  display: none;
+}
+.vw-line {
+  margin: 0;
+  min-height: 1.6em;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.vw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+}
+.vw-actions .pg-button {
+  min-height: 36px;
+}
+@media (max-width: 640px) {
+  .vw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vw-side {
+    border-left: 0;
+    border-top: 1px solid var(--isl-line);
+  }
+  .vw-canvas {
+    min-height: 300px;
+  }
+}
+/* 三个方向看到的形状：三张方格图横排在画面下方，一格 39 像素 */
+.vw-views-title {
+  margin: 0;
+  padding: var(--pg-space-3) var(--pg-space-4) 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+.vw-views-title.is-done {
+  color: var(--isl-hi);
+  font-weight: 650;
+}
+.vw-views {
+  display: grid;
+  grid-template-columns: repeat(3, 156px);
+  justify-content: center;
+  gap: var(--pg-space-6);
+  padding: var(--pg-space-2) var(--pg-space-4) var(--pg-space-4);
+}
+.vw-view {
+  margin: 0;
+}
+.vw-view figcaption {
+  margin-bottom: var(--pg-space-1);
+  color: var(--isl-muted);
+  font-size: 14px;
+  text-align: center;
+}
+.vw-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vw-grid {
+  fill: none;
+  stroke: var(--isl-line);
+  stroke-width: 1;
+}
+.vw-fill rect {
+  fill: var(--isl-body);
+  stroke: var(--isl-edge);
+  stroke-width: 1.4;
+}
+.vw-num text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 13px;
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.vw-quit[hidden] {
+  display: none;
+}
+.vw-out.is-done {
+  color: var(--isl-hi);
+}
+@media (max-width: 640px) {
+  .vw-views {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--pg-space-2);
+    padding: var(--pg-space-2) var(--pg-space-3) var(--pg-space-3);
+  }
+}
