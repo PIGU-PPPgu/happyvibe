@@ -1,10 +1,11 @@
-// 课文线稿图（src/lib/figs.ts）的自测：正方体的展开图、各个截面预设是几边形、每种图意都画得出来、写错了会报错
+// 课文线稿图（src/lib/figs.ts）和课页记法的自测：正方体的展开图、各个截面预设是几边形、每种图意都画得出来、写错了会报错；
+// 题目的选项带图；上标记法（x^2、a^{m+n}）和公式段
 // 用法：node scripts/test_figs.mjs；npm run verify 里会跑
 import { build } from 'esbuild';
 
-// 线稿模块是 TypeScript，先打包成一段脚本再导入
+// 这几个模块是 TypeScript，先打包成一段脚本再导入
 const packed = await build({
-  stdin: { contents: "export * from './src/lib/figs'; export * from './src/lib/courseRender';", resolveDir: process.cwd() },
+  stdin: { contents: "export * from './src/lib/figs'; export * from './src/lib/courseRender'; export * from './src/lib/sup'; export * from './src/data/courses';", resolveDir: process.cwd() },
   bundle: true,
   minify: true,
   write: false,
@@ -144,11 +145,76 @@ check('同一道题里，没有图的选项不写字就报错', mixed);
 const all = fig.convertFences('<pre class="co-fence" data-lang="fig" data-meta="net cube=6 cap=第 6 种"><code></code></pre>');
 check('fig 代码块换成了图', all.html.includes('co-fig-solo') && all.html.includes('第 6 种'));
 
+// ---------- 上标记法与公式段（lib/sup.ts） ----------
+const same = (name, got, want) => check(name, got === want, got);
+same('题目文字里的上标', fig.inline('10^8×10^7，a^{m+n}'), '10<sup>8</sup>×10<sup>7</sup>，a<sup>m+n</sup>');
+same('代码里不认上标', fig.inline('写 `a^2` 的时候'), '写 <code>a^2</code> 的时候');
+same('加粗里能带上标', fig.inline('**a^2·a^3 = a^5**'), '<strong>a<sup>2</sup>·a<sup>3</sup> = a<sup>5</sup></strong>');
+same('孤零零的 ^、没写完的花括号原样保留', fig.inline('x^ y、a^{m、3^'), 'x^ y、a^{m、3^');
+same('上标记号会被转义', fig.inline('a^2 < b^3'), 'a<sup>2</sup> &lt; b<sup>3</sup>');
+same('一段 HTML 里只动标签之间的文字', fig.supHtml('<p>a^2</p><pre><code>a^2</code></pre><p title="a^2">b^2</p>'), '<p>a<sup>2</sup></p><pre><code>a^2</code></pre><p title="a^2">b<sup>2</sup></p>');
+same('公式段居中', fig.formulaHtml('<p>$$ a^2 = 4 $$</p><p>$$5</p>'), '<p class="co-formula">a^2 = 4</p><p>$$5</p>');
+same('相邻两行公式拆成两行', fig.formulaHtml('<p>$$ 1×10^−6 $$\n$$ 2×10^−9 $$</p>'), '<p class="co-formula">1×10^−6</p><p class="co-formula">2×10^−9</p>');
+const five = '<h2>讲清楚</h2><p>x</p><h2>动手</h2><p>x</p><h2>练一练</h2><p>x</p><h2>过关检测</h2><p>完</p>';
+const course = fig.renderCourse(
+  `<p>正文 2^3</p><h2>从例子进入</h2><pre class="co-fence" data-lang="quiz" data-meta="q1"><code>q: 计算 2^3\nA: 8\nB: 6\nanswer: A\nwhy: 2×2×2。</code></pre><p><code>x^2</code></p><p>$$ a^m·a^n = a^{m+n} $$</p>${five}`,
+);
+const stepHtml = course.steps[0].html;
+check('整课渲染：开篇正文里认上标', course.intro.includes('<p>正文 2<sup>3</sup></p>'), course.intro);
+check('整课渲染：题目里认上标', stepHtml.includes('<p class="co-quiz-q">计算 2<sup>3</sup></p>') && course.quizzes[0].q === '计算 2^3');
+check('整课渲染：代码里的上标不动', stepHtml.includes('<p><code>x^2</code></p>'));
+check('整课渲染：公式段居中、带上标', stepHtml.includes('<p class="co-formula">a<sup>m</sup>·a<sup>n</sup> = a<sup>m+n</sup></p>'));
+
+// ---------- 把每一篇课文真的渲染一遍（草稿也渲染，出页面前就查出写错的地方） ----------
+const { createMarkdownProcessor, parseFrontmatter } = await import('@astrojs/markdown-remark');
+const { remarkCourseFences } = await import('../astro.config.mjs');
+const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+const md = await createMarkdownProcessor({ syntaxHighlight: false, remarkPlugins: [remarkCourseFences] });
+const DIR = 'src/content/courses';
+const ANY_ISLAND = 'math-bs-7a-1-1-solids'; // 草稿里还没做出来的小件，渲染时先换成它
+for (const folder of readdirSync(DIR)) {
+  const book = fig.COURSE_BOOKS.find((b) => `math-${b.slug}` === folder);
+  if (!book) {
+    check(`${folder}：这一册在目录里`, false, `${folder} 没在 courses.ts 里`);
+    continue;
+  }
+  for (const file of readdirSync(`${DIR}/${folder}`).filter((f) => f.endsWith('.md')).sort()) {
+    const id = file.replace(/\.md$/, '');
+    const tag = `${folder}/${id}`;
+    const raw = readFileSync(`${DIR}/${folder}/${file}`, 'utf8');
+    // 站点构建时 frontmatter 由内容集合先解析掉，正文再交给 Markdown；这里照同样的顺序做
+    const { frontmatter: fm, content } = parseFrontmatter(raw);
+    const { code } = await md.render(content);
+    const found = fig.findLesson(book.slug, id);
+    check(`${tag}：在目录里，标题和章号对得上`, Boolean(found) && found.lesson.title === fm.title && found.chapter.no === fm.chapter && `math-${found.book.slug}` === folder && fm.book === found.book.slug, found ? `「${fm.title}」对「${found.lesson.title}」，第 ${fm.chapter} 章对第 ${found.chapter.no} 章` : '目录里没有这一节');
+    if (!found) continue;
+    let src = code;
+    if (fm.status !== 'ready') src = src.replace(/^(```island )\S+/gm, `$1${ANY_ISLAND}`);
+    let course;
+    try {
+      course = fig.renderCourse(src);
+    } catch (e) {
+      check(`${tag}：整课渲染通过`, false, String(e.message).slice(0, 160));
+      continue;
+    }
+    check(`${tag}：整课渲染通过`, true);
+    const choice = course.quizzes.filter((z) => z.type === 'choice');
+    const noMiss = choice.filter((z) => z.opts.some((_, i) => i !== z.answer && !z.miss[i])).map((z) => z.id);
+    check(`${tag}：选择题每个错项都写了错在哪`, noMiss.length === 0, noMiss.join('、'));
+    const wasted = choice.filter((z) => z.miss[z.answer] !== undefined).map((z) => z.id);
+    check(`${tag}：没有给正确选项写 miss`, wasted.length === 0, wasted.join('、'));
+    const bare = course.quizzes.filter((z) => z.type === 'input' && !z.accepts[0]).map((z) => z.id);
+    check(`${tag}：填空题都有算对的写法`, bare.length === 0, bare.join('、'));
+    const gone = course.islands.filter((f) => !existsSync(`public/islands/${f}.html`));
+    check(`${tag}：小件都已构建`, fm.status !== 'ready' || gone.length === 0, gone.join('、'));
+  }
+}
+
 // ---------- 报告 ----------
 let failed = 0;
 for (const c of checks) {
   if (!c.pass) failed++;
   console.log(`${c.pass ? '  ok' : 'FAIL'}  ${c.name}${c.pass || !c.detail ? '' : `：${c.detail}`}`);
 }
-console.log(`\n线稿自测：${checks.length - failed}/${checks.length} 通过`);
+console.log(`\n课页线稿与记法自测：${checks.length - failed}/${checks.length} 通过`);
 process.exit(failed ? 1 : 0);

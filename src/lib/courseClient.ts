@@ -4,6 +4,7 @@
  * 进度只存在本机 localStorage，键是 hv-course:v1。
  */
 import { COURSE_STEPS, type CourseStepId } from '../data/courses';
+import { supText } from './sup';
 
 const KEY = 'hv-course:v1';
 const LETTERS = 'ABCDEF';
@@ -198,7 +199,8 @@ export function initCoursePage() {
     quiz.classList.toggle('is-wrong', !right);
     fb.hidden = false;
     fb.querySelector('.co-verdict')!.textContent = right ? '答对了' : '答错了';
-    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<div class="co-miss"><p>一种正确的写法是 ${d.accepts[0]}。</p></div>${d.why}`;
+    // 答案的写法是课文里写的原样（a^5），提示里按课页的上标记法显示出来
+    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<div class="co-miss"><p>一种正确的写法是 ${supText(d.accepts[0].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))}。</p></div>${d.why}`;
     return right;
   };
 

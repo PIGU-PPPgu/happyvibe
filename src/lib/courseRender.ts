@@ -11,12 +11,14 @@
  *  4 开场视频写成语言标成 video 的代码块，第一项是 src/videos/ 下的目录名（渲染方法见 scripts/lesson_video.py）。
  *  5 线稿图写成语言标成 fig 的代码块，内容是图意，构建时由 lib/figs.ts 画出来；
  *    选择题的选项也能带图，写 figA: <图意>。
+ *  6 上标写成 x^2、a^{m+n}（记法见 lib/sup.ts），正文和题目都认；单独成段的 $$ … $$ 是一行公式。
  * 加工后得到的是纯 HTML：题目、小件的外壳都在构建期生成，浏览器里的脚本只负责作答和进度。
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { COURSE_STEPS, type CourseStepId } from '../data/courses';
 import { withBase } from './urls';
 import { figHtml } from './figs';
+import { supHtml, supText, formulaHtml } from './sup';
 
 export type QuizType = 'choice' | 'input' | 'solution';
 
@@ -48,11 +50,12 @@ const decode = (s: string) =>
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** 行内只认两种标记：**加粗** 和 `代码`。其余按字面输出。 */
+/** 行内只认三种标记：**加粗**、`代码`、上标记法 x^2、a^{m+n}（代码里不认）。其余按字面输出。 */
 export function inline(s: string): string {
   return esc(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    .split(/(`[^`]+`)/)
+    .map((part) => (part.startsWith('`') ? `<code>${part.slice(1, -1)}</code>` : supText(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')))
+    .join('');
 }
 
 /** 解析、参考答案这类成段的文字：空行分段；连续的「- 」是项目列表，连续的「1. 」是编号列表。 */
@@ -275,7 +278,8 @@ export const DESIGN_HEADING = '教学设计';
 export const STEP_SECTION_ID = (id: CourseStepId) => `step-${id}`;
 
 export function renderCourse(rawHtml: string): CourseHtml {
-  const { html, quizzes } = convertFences(convertBlocks(rawHtml));
+  // 正文里先认上标记法和公式段；题目、小件的代码块这时还是源码，里面的上标等解析成题目时再认
+  const { html, quizzes } = convertFences(convertBlocks(formulaHtml(supHtml(rawHtml))));
   const re = /<h2[^>]*>([\s\S]*?)<\/h2>/g;
   const marks = [...html.matchAll(re)];
   const titles = marks.map((m) => m[1].replace(/<[^>]+>/g, '').trim());

@@ -257,6 +257,23 @@
   color: var(--pg-ink);
   font-weight: 700;
 }
+/* 上标（课文里的 x^2、a^{m+n} 记法）：基线对齐再往上抬，行距不被撑开 */
+.co-prose sup {
+  position: relative;
+  top: -0.45em;
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+/* $$ … $$ 单独成段：一行公式 */
+.co-prose .co-formula {
+  margin: var(--pg-space-4) 0 var(--pg-space-5);
+  color: var(--pg-ink);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
 /* 要记住的结论词用 <mark>：不加底色，用金色下划线 */
 .co-prose mark {
   background: none;
