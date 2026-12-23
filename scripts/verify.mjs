@@ -57,6 +57,11 @@ const stages = [
     cmd: ['node', 'scripts/test_islands.mjs'],
   },
   {
+    name: '课页线稿自测',
+    desc: '正方体的展开图是 11 种、四类的数目 / 各个截面预设是几边形 / 每种图意都画得出来、写错了会报错 / 选项带图',
+    cmd: ['node', 'scripts/test_figs.mjs'],
+  },
+  {
     name: '开场视频闸门',
     desc: '配音齐不齐 / 讲解词没改过没重配 / 成片在、不超 24MB、能边下边播、时长对得上 / 课文引用',
     cmd: ['node', 'scripts/check_videos.mjs'],

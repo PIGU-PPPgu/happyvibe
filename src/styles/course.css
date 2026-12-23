@@ -397,6 +397,58 @@
   font-size: 14px;
   line-height: 1.4;
 }
+.co-fig > .co-fig-name {
+  display: block;
+  margin-top: var(--pg-space-1);
+  text-align: center;
+}
+
+/* fig 代码块生成的线稿：宽度按图的长宽比给，宽图不挤成一小块 */
+.co-fig-svg.co-fig-gen {
+  width: min(100%, var(--fig-w, 200px));
+  max-width: none;
+}
+.co-fig-item .co-fig-svg.co-fig-gen {
+  width: min(100%, var(--fig-w, 92px));
+}
+.co-fig.co-fig-solo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* 面、带边的面、涂色的面、截面、指到名字上的细线、格子里的数字 */
+.co-fig-svg .sf {
+  fill: var(--pg-soft);
+  stroke: none;
+}
+.co-fig-svg .sq {
+  fill: var(--pg-soft);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.co-fig-svg .sm {
+  fill: color-mix(in srgb, var(--pg-brand-primary) 26%, var(--pg-surface));
+  stroke: var(--pg-brand-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.co-fig-svg .ss {
+  fill: color-mix(in srgb, var(--pg-accent) 55%, transparent);
+  stroke: var(--pg-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.co-fig-svg .sn {
+  fill: var(--pg-ink);
+  font-family: var(--mono, monospace);
+  font-size: 14px;
+  font-weight: 600;
+}
+.co-fig-svg .sl {
+  stroke: var(--pg-ink);
+  stroke-width: 1;
+}
 
 /* ---------- 5 正文里的提示块（标记来自 Pigou UI 的卡片与状态标签） ---------- */
 .co-block {
@@ -529,6 +581,38 @@
 }
 .co-opt.is-dim {
   opacity: 0.5;
+}
+/* 带图的选项：图在上、字在下，几个选项并排 */
+.co-opts.has-figs {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.co-opt.has-fig {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--pg-space-2);
+  padding-top: var(--pg-space-4);
+  text-align: center;
+}
+.co-opt.has-fig .co-opt-key {
+  position: absolute;
+  top: var(--pg-space-2);
+  left: var(--pg-space-2);
+}
+.co-opt-fig {
+  display: block;
+  padding: var(--pg-space-4) var(--pg-space-2) 0;
+}
+.co-opt-fig .co-fig {
+  margin: 0;
+}
+.co-opt-fig .co-fig-svg {
+  width: 100%;
+  max-width: 170px;
+  margin: 0 auto;
+}
+.co-opt-text:empty {
+  display: none;
 }
 
 .co-quiz-fb {

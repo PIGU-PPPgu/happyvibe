@@ -9,11 +9,14 @@
  *  3 选择题、填空题、解答题写在语言标成 quiz 的代码块里；动手小件写成语言标成 island 的代码块。
  *    块的内容是「键: 值」一行一项，续行缩进。字段见 parseQuiz。
  *  4 开场视频写成语言标成 video 的代码块，第一项是 src/videos/ 下的目录名（渲染方法见 scripts/lesson_video.py）。
+ *  5 线稿图写成语言标成 fig 的代码块，内容是图意，构建时由 lib/figs.ts 画出来；
+ *    选择题的选项也能带图，写 figA: <图意>。
  * 加工后得到的是纯 HTML：题目、小件的外壳都在构建期生成，浏览器里的脚本只负责作答和进度。
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { COURSE_STEPS, type CourseStepId } from '../data/courses';
 import { withBase } from './urls';
+import { figHtml } from './figs';
 
 export type QuizType = 'choice' | 'input' | 'solution';
 
@@ -25,6 +28,8 @@ export interface Quiz {
   q: string;
   /** 选项，选择题才有 */
   opts: string[];
+  /** 选项上的线稿图，和 opts 一一对应，没有图的是空串 */
+  figs: string[];
   /** 正确选项的序号，选择题才有 */
   answer: number;
   /** 解析 */
@@ -79,7 +84,7 @@ export function prose(src: string = ''): string {
  * 「键: 值」一行一项。值可以跨行：下一行以空格或制表符开头就是续行，接到上一项后面，中间换行。
  * 值里可以分段：空行之后只要还是缩进的，就还接在上一项后面（解析、参考答案常常不止一段）。
  * 题目用到的键：q、A 到 F、answer、why、missA 到 missF、type（input 填空、solution 解答、不写是选择）、
- * accepts（填空题算对的写法，逗号分隔）、solution（解答题的解析）。
+ * accepts（填空题算对的写法，逗号分隔）、solution（解答题的解析）、figA 到 figF（选项上的线稿图，值是 fig 的图意）。
  */
 export function parseFields(src: string): { [key: string]: string } {
   const out: { [key: string]: string } = {};
@@ -111,8 +116,10 @@ export function parseQuiz(id: string, src: string): Quiz {
   if (!f.q) throw new Error(`题目 ${id} 缺题干（q）`);
   const type = (f.type as QuizType) || 'choice';
   if (!['choice', 'input', 'solution'].includes(type)) throw new Error(`题目 ${id} 的 type 只能是 input 或 solution`);
+  const noFigs: string[] = [];
   if (type === 'choice') {
     const opts = [...LETTERS].map((L) => f[L]).filter((v) => v != null);
+    const figs = [...LETTERS].slice(0, opts.length).map((L) => f[`fig${L}`] ?? '');
     const answer = LETTERS.indexOf((f.answer || '').trim().toUpperCase());
     if (opts.length < 2) throw new Error(`题目 ${id} 的选项不足两个`);
     if (answer < 0 || answer >= opts.length) throw new Error(`题目 ${id} 的 answer 要是 A 到 ${LETTERS[opts.length - 1]} 中的一个`);
@@ -121,20 +128,26 @@ export function parseQuiz(id: string, src: string): Quiz {
       if (/^miss[A-F]$/.test(k)) miss[LETTERS.indexOf(k.slice(4))] = v;
     }
     if (!f.why) throw new Error(`题目 ${id} 缺解析（why）`);
-    return { id, type, q: f.q, opts, answer, why: f.why, miss, accepts: [], answerText: '' };
+    if (figs.some(Boolean) && !figs.every((v, i) => v || opts[i].trim())) throw new Error(`题目 ${id} 带图的选项里，没有图的那一项要写文字`);
+    return { id, type, q: f.q, opts, figs, answer, why: f.why, miss, accepts: [], answerText: '' };
   }
   if (type === 'input') {
     if (!f.why) throw new Error(`填空题 ${id} 缺解析（why）`);
     const accepts = (f.accepts || '').split(/[,，]/).map((s) => s.trim()).filter(Boolean);
     if (accepts.length === 0) throw new Error(`填空题 ${id} 缺 accepts（算对的写法）`);
-    return { id, type, q: f.q, opts: [], answer: -1, why: f.why, miss: {}, accepts, answerText: '' };
+    return { id, type, q: f.q, opts: [], figs: noFigs, answer: -1, why: f.why, miss: {}, accepts, answerText: '' };
   }
   if (!f.solution) throw new Error(`解答题 ${id} 缺 solution（参考答案与解析）`);
-  return { id, type, q: f.q, opts: [], answer: -1, why: f.why, miss: {}, accepts: [], answerText: f.solution };
+  return { id, type, q: f.q, opts: [], figs: noFigs, answer: -1, why: f.why, miss: {}, accepts: [], answerText: f.solution };
 }
 
-function optBtn(i: number, text: string) {
-  return `<button type="button" class="co-opt" data-opt="${i}"><span class="co-opt-key" aria-hidden="true">${LETTERS[i]}</span><span class="co-opt-text">${inline(text)}</span></button>`;
+/** 选项按钮。带图的选项图在上、字在下；没有字的，按钮的名字只报「选项 A」。 */
+function optBtn(i: number, text: string, fig = '') {
+  const key = `<span class="co-opt-key" aria-hidden="true">${LETTERS[i]}</span>`;
+  if (fig) {
+    return `<button type="button" class="co-opt has-fig" data-opt="${i}"${text.trim() ? '' : ` aria-label="选项 ${LETTERS[i]}"`}>${key}<span class="co-opt-fig">${figHtml(fig)}</span><span class="co-opt-text">${inline(text)}</span></button>`;
+  }
+  return `<button type="button" class="co-opt" data-opt="${i}">${key}<span class="co-opt-text">${inline(text)}</span></button>`;
 }
 
 const redoBtn = '<button type="button" class="pg-button pg-button--ghost co-quiz-redo"><span>重做</span></button>';
@@ -145,7 +158,7 @@ export function quizHtml(z: Quiz): string {
   const data = JSON.stringify({ type: z.type, answer: z.answer, why: prose(z.why), miss: Object.fromEntries(Object.entries(z.miss).map(([k, v]) => [k, prose(v)])), accepts: z.accepts, solution: prose(z.answerText) }).replace(/</g, '\\u003c');
   const head = `<p class="co-quiz-q">${inline(z.q)}</p>`;
   if (z.type === 'choice') {
-    return `<div class="co-quiz" data-quiz="${esc(z.id)}">${head}<div class="co-opts" role="group" aria-label="选项">${z.opts.map((t, i) => optBtn(i, t)).join('')}</div><div class="co-quiz-fb" hidden><p class="co-verdict" aria-live="polite"></p><div class="co-quiz-why"></div>${redoBtn}</div><script type="application/json" class="co-quiz-data">${data}</script></div>`;
+    return `<div class="co-quiz" data-quiz="${esc(z.id)}">${head}<div class="co-opts${z.figs.some(Boolean) ? ' has-figs' : ''}" role="group" aria-label="选项">${z.opts.map((t, i) => optBtn(i, t, z.figs[i])).join('')}</div><div class="co-quiz-fb" hidden><p class="co-verdict" aria-live="polite"></p><div class="co-quiz-why"></div>${redoBtn}</div><script type="application/json" class="co-quiz-data">${data}</script></div>`;
   }
   if (z.type === 'input') {
     return `<div class="co-quiz co-quiz--input" data-quiz="${esc(z.id)}">${head}<form class="co-quiz-form"><label class="pg-input co-quiz-field"><span class="co-sr-only">填写答案</span><input class="co-quiz-input" type="text" autocomplete="off" spellcheck="false" /></label><button type="submit" class="pg-button pg-button--primary co-quiz-submit"><span>判定</span></button></form><div class="co-quiz-fb" hidden><p class="co-verdict" aria-live="polite"></p><div class="co-quiz-why"></div>${redoBtn}</div><script type="application/json" class="co-quiz-data">${data}</script></div>`;
@@ -219,13 +232,14 @@ export function convertBlocks(html: string): string {
 }
 
 // astro.config.mjs 的 remarkCourseFences 把语言和附加信息写进了属性，这里只认这一种
-const FENCE = /<pre class="co-fence" data-lang="(quiz|island|video)" data-meta="([^"]*)"><code>([\s\S]*?)<\/code><\/pre>/g;
+const FENCE = /<pre class="co-fence" data-lang="(quiz|island|video|fig)" data-meta="([^"]*)"><code>([\s\S]*?)<\/code><\/pre>/g;
 
-/** 把 quiz、island、video 代码块换成题目的 HTML、小件的外壳和开场视频。返回加工后的 HTML 和这一节课的题目清单。 */
+/** 把 quiz、island、video、fig 代码块换成题目的 HTML、小件的外壳、开场视频和线稿图。返回加工后的 HTML 和这一节课的题目清单。 */
 export function convertFences(html: string): { html: string; quizzes: Quiz[] } {
   const quizzes: Quiz[] = [];
   const seen = new Set<string>();
   const out = html.replace(FENCE, (all, lang: string, meta: string, raw: string) => {
+    if (lang === 'fig') return figHtml(decode(meta), decode(raw));
     const [id, ...rest] = decode(meta).trim().split(/\s+/);
     if (lang === 'video') {
       if (!id) throw new Error('video 代码块的第一项要写视频的名字（src/videos/ 下的目录名）');

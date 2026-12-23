@@ -221,13 +221,15 @@ function dotTexture() {
   g.fill();
   return new THREE.CanvasTexture(c);
 }
-const DOT = dotTexture();
+let DOT = null;
+// 贴图等第一次画点的时候再做：构建课文时画线稿的模块只借这里的几何体定义，那时候没有页面
+const dot = () => DOT ?? (DOT = dotTexture());
 
 function makePoints(pts) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap((p) => [p.x, p.y, p.z]), 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pts.length * 3).fill(1), 3));
-  const obj = new THREE.Points(geo, new THREE.PointsMaterial({ size: 12, sizeAttenuation: false, vertexColors: true, map: DOT, alphaTest: 0.5, transparent: true }));
+  const obj = new THREE.Points(geo, new THREE.PointsMaterial({ size: 12, sizeAttenuation: false, vertexColors: true, map: dot(), alphaTest: 0.5, transparent: true }));
   return {
     obj,
     set(i, c) {

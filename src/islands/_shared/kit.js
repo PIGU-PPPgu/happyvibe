@@ -48,8 +48,9 @@ export function postResize() {
   lastHeight = h;
   window.parent.postMessage({ type: 'hv:island-resize', height: h }, '*');
 }
-// 右边面板里的字变了、窄屏换行数变了，整页高度跟着变，也要报
-new ResizeObserver(postResize).observe(document.body);
+// 右边面板里的字变了、窄屏换行数变了，整页高度跟着变，也要报。
+// 构建课文时画线稿的模块（src/lib/figs.ts）也会引到 solids.js，那时没有页面，就不挂
+if (typeof document !== 'undefined') new ResizeObserver(postResize).observe(document.body);
 
 /**
  * 按住拖动：水平方向转圈，竖直方向俯仰，松手后带一点惯性。
