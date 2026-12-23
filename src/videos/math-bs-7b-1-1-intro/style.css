@@ -1,0 +1,277 @@
+/* 幂的乘除 · 这一支片专用的样子：因数方片、大括号、分数线、数字格。
+   画面和课页里的小件一个样子：方片是因数条，排成方阵是「方阵」，数字格和小数点是「小数点搬家」。 */
+.t sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.hi {
+  color: var(--hi);
+}
+.exp {
+  font-weight: 700;
+  line-height: 1.15;
+}
+.op {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--hi);
+}
+.opx {
+  color: var(--hi);
+  font-weight: 600;
+}
+.power {
+  font-size: 160px;
+  line-height: 1;
+}
+.power sup {
+  color: var(--hi);
+}
+.lab {
+  text-align: center;
+}
+.lab .sub {
+  display: block;
+  margin-top: 10px;
+  font-size: 30px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+/* 因数方片 */
+.fc {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  border: 2px solid rgba(246, 238, 251, 0.36);
+  background: linear-gradient(180deg, #2d2049, #221737);
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1;
+}
+.fc.b {
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  font-size: 44px;
+}
+.fc.s {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  font-size: 24px;
+}
+.fc.tint-a {
+  border-color: #b9a6ec;
+}
+.fc.tint-b {
+  border-color: #7fd3c9;
+}
+/* 约掉的一对：虚线框、划掉，配对线从里面透出来 */
+.fc.is-out {
+  border-style: dashed;
+  border-color: rgba(246, 238, 251, 0.42);
+  background: transparent;
+  color: rgba(246, 238, 251, 0.6);
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--hi);
+}
+.fc.is-hi {
+  border-color: var(--hi);
+  color: var(--hi);
+  background: rgba(233, 179, 33, 0.16);
+}
+.bx {
+  border: 2px solid rgba(233, 179, 33, 0.75);
+  border-radius: 18px;
+  background: rgba(233, 179, 33, 0.07);
+}
+
+/* 大括号：横的在一排下面，竖的在一列右边 */
+.br {
+  height: 64px;
+}
+.br i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  border: 2px solid var(--hi);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+.br span {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 30px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--hi);
+}
+.br.v {
+  width: 64px;
+}
+.br.v i {
+  left: auto;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  height: auto;
+  border: 2px solid var(--hi);
+  border-left: 0;
+  border-radius: 10px 10px 0 0;
+}
+.br.v span {
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.fbar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hi);
+}
+.fr {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: -0.25em;
+  line-height: 1.15;
+  font-size: 0.62em;
+  margin: 0 0.12em;
+}
+.fr > span:first-child {
+  padding: 0 0.2em 0.06em;
+  border-bottom: 3px solid currentColor;
+}
+
+/* 小数点搬家：数字格和金色的点 */
+.dg {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 118px;
+  border-radius: 16px;
+  border: 2px solid rgba(246, 238, 251, 0.32);
+  background: linear-gradient(180deg, #2d2049, #221737);
+  color: var(--ink);
+  font-size: 66px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dg.is-zero {
+  color: var(--muted);
+}
+.pt {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--hi);
+  box-shadow: 0 0 0 4px var(--paper);
+}
+.read {
+  font-size: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-card.hero {
+  border-width: 3px;
+}
+.rule-card.hero .v {
+  font-size: 60px;
+}
+/* 字和式子上下排的法则卡（放在右边那一块时用） */
+.rule-card.stack {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.rule-card.stack .k {
+  margin: 0;
+}
+.chip.fm {
+  font-size: 30px;
+}
+.chip.fm sup {
+  color: var(--hi);
+}
+.chip.sm {
+  font-size: 26px;
+  padding: 0 14px 2px;
+}
+.tag.sm {
+  font-size: 26px;
+  padding: 0 12px 1px;
+}
+.row-p,
+.row-v {
+  font-size: 64px;
+  line-height: 1.2;
+}
+.row-p {
+  font-weight: 700;
+}
+.row-v {
+  font-weight: 700;
+  color: var(--hi);
+}
+.row-q {
+  font-size: 56px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.side {
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.note.big {
+  font-size: 30px;
+  color: var(--ink);
+}
+/* 开头先摆出来、带问号的两个式子 */
+.exp.ask .q {
+  color: var(--hi);
+}
+.tag.xs {
+  font-size: 24px;
+  padding: 0 10px 1px;
+}
+
+/* 小结：这一节东西多，六行排得紧一点 */
+.recap.sm {
+  height: 64px;
+  gap: 18px;
+  padding: 0 28px;
+  border-radius: 14px;
+  font-size: 32px;
+}
+.recap.sm b {
+  font-size: 26px;
+}
+.recap .fx {
+  margin-left: auto;
+  color: var(--hi);
+  font-size: 30px;
+  font-weight: 600;
+}
+.next.sm {
+  font-size: 36px;
+}
+.next.sm span:first-child {
+  font-size: 26px;
+}
