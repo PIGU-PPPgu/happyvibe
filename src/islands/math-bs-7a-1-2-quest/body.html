@@ -1,0 +1,23 @@
+<main class="gq" id="gq">
+  <canvas id="stage" aria-label="展开图、截面和几何体的场景"></canvas>
+  <div class="gq-ovl" id="ovl" aria-hidden="true"></div>
+  <div class="gq-fx" id="fx" aria-hidden="true"></div>
+  <header class="gq-bar">
+    <div class="gq-rounds" id="rounds" aria-label="三关的进度"></div>
+    <div class="gq-dots" id="dots" aria-hidden="true"></div>
+    <p class="gq-score" id="score">得分 <b>0</b></p>
+    <button type="button" class="pg-button pg-button--ghost gq-mini" id="sound" aria-pressed="true">音效：开</button>
+    <button type="button" class="pg-button pg-button--ghost gq-mini" id="restart">重新开始</button>
+  </header>
+  <div class="gq-prompt" id="prompt" data-tone="">
+    <p class="gq-ask" id="ask"></p>
+    <p class="gq-say" id="say" aria-live="polite"></p>
+  </div>
+  <div class="gq-area" id="area">
+    <div class="gq-target" id="target" hidden></div>
+  </div>
+  <div class="gq-actions" id="actions"></div>
+  <div class="gq-modal" id="modal" hidden>
+    <div class="gq-card-modal" id="card"></div>
+  </div>
+</main>
