@@ -119,6 +119,10 @@ body {
   font-family: var(--mono);
   font-weight: 700;
 }
+/* 课题名长的时候用小一号，不然出了画面 */
+.title.sm {
+  font-size: 84px;
+}
 
 /* 标签：引线上的名字、数数的序号、几何体的名字、归类的小牌 */
 .chip {
