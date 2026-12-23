@@ -1,0 +1,46 @@
+<main class="ar">
+  <section class="ar-stage">
+    <div class="ar-board" id="board" aria-hidden="true"></div>
+    <p class="ar-formula" id="formula"></p>
+    <p class="ar-real" id="real"></p>
+  </section>
+  <aside class="ar-side">
+    <div>
+      <h2 class="ar-title">方阵</h2>
+      <p class="ar-desc">指数记的是因数的个数。一块小方片是一个因数。</p>
+    </div>
+    <div class="ar-field">
+      <span class="ar-label" id="modeLabel">看哪个</span>
+      <div class="pg-segmented-control ar-seg" role="group" aria-labelledby="modeLabel" id="modes"></div>
+    </div>
+    <div class="ar-field" id="baseField">
+      <span class="ar-label" id="baseLabel">底数</span>
+      <div class="pg-segmented-control ar-seg" role="group" aria-labelledby="baseLabel" id="bases"></div>
+    </div>
+    <div class="pg-slider ar-slider" id="sliderM" style="--pg-slider-end: 40%">
+      <div class="pg-slider__header">
+        <label for="m">指数 m</label>
+        <output id="outM" for="m">3</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="m" type="range" min="1" max="6" step="1" value="3" />
+      </div>
+    </div>
+    <div class="pg-slider ar-slider" id="sliderN" style="--pg-slider-end: 60%">
+      <div class="pg-slider__header">
+        <label for="n">指数 n</label>
+        <output id="outN" for="n">4</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="n" type="range" min="1" max="6" step="1" value="4" />
+      </div>
+    </div>
+    <p class="ar-line" id="line" aria-live="polite"></p>
+    <div class="ar-actions">
+      <button type="button" class="pg-button pg-button--primary" id="go"><span>排成方阵</span></button>
+      <button type="button" class="pg-button pg-button--ghost" id="swap">m、n 换位置</button>
+    </div>
+  </aside>
+</main>

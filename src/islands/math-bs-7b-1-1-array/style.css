@@ -1,0 +1,386 @@
+/* 方阵。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --isl-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-box: rgba(43, 35, 48, 0.06);
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-box: rgba(246, 238, 251, 0.06);
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.ar-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 440px;
+  padding: var(--pg-space-5) var(--pg-space-4) var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.ar-board {
+  --chip: 52px;
+  min-height: 170px;
+}
+
+/* ---------- 小方片：一块就是一个因数 ---------- */
+.ar-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--chip);
+  height: var(--chip);
+  border: 1.5px solid var(--isl-a-edge);
+  border-radius: calc(var(--chip) * 0.2);
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+  font-size: calc(var(--chip) * 0.44);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+}
+.ar-chip.is-b {
+  border-color: var(--isl-b-edge);
+  background: var(--isl-b);
+  color: var(--isl-b-ink);
+}
+.ar-slot {
+  display: inline-flex;
+}
+.ar-times {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  padding: 0 6px;
+  color: var(--isl-muted);
+  font-size: 26px;
+  font-weight: 600;
+}
+.ar-unit {
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- 幂的乘方：没排开时是 n 叠 ---------- */
+.ar-piles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 16px;
+}
+.ar-pile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+}
+.ar-tag {
+  margin-top: 4px;
+  color: var(--isl-muted);
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.ar-tag sup {
+  font-size: 0.72em;
+}
+
+/* ---------- 幂的乘方：排成方阵 ---------- */
+.ar-array {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: fit-content; /* 只比方阵宽一点，下面的括线才托得住方阵 */
+  margin: 0 auto;
+  padding-right: 62px; /* 右边留给「n 叠」 */
+}
+.ar-rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ar-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+/* 右边和下面的两条括线 */
+.ar-brace-y,
+.ar-brace-x {
+  position: absolute;
+  border: 0 solid var(--isl-muted);
+}
+.ar-brace-y {
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 10px);
+  width: 9px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+  border-radius: 0 6px 6px 0;
+}
+.ar-brace-y em {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  font-style: normal;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.ar-brace-x {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+  border-radius: 0 0 6px 6px;
+}
+.ar-brace-x em {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  font-style: normal;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.ar-brace-y em,
+.ar-brace-x em {
+  color: var(--isl-muted);
+  font-size: 14px;
+}
+.ar-total {
+  margin: 26px 0 0;
+  color: var(--isl-ink);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---------- 积的乘方：n 个盒子，归队以后 a、b 各一队 ---------- */
+.ar-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 14px;
+}
+.ar-box {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  border: 1.5px solid var(--isl-line);
+  border-radius: 14px;
+  background: var(--isl-box);
+}
+.ar-queues {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.ar-queues .ar-tag {
+  margin: 0 0 0 10px;
+}
+
+/* ---------- 式子和真实的数 ---------- */
+.ar-formula {
+  margin: var(--pg-space-4) 0 0;
+  color: var(--isl-ink);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-align: center;
+}
+.ar-formula sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.ar-formula sup sup {
+  font-size: 0.86em;
+}
+.ar-formula .is-q {
+  color: var(--isl-muted);
+  font-weight: 400;
+}
+.ar-real {
+  min-height: 1.7em;
+  margin: var(--pg-space-2) 0 0;
+  color: var(--isl-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+.ar-real sup {
+  font-size: 0.72em;
+}
+.is-flash {
+  animation: ar-rise 0.35s ease-out;
+}
+@keyframes ar-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 右边的控件 ---------- */
+.ar-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.ar-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.ar-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ar-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-2);
+}
+.ar-field[hidden] {
+  display: none;
+}
+.ar-label {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ar-seg {
+  display: flex;
+  width: 100%;
+}
+.ar-seg button {
+  flex: 1;
+  min-height: 34px;
+  padding-inline: var(--pg-space-2);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.ar-seg button[aria-pressed='true'] {
+  color: var(--pg-brand-primary);
+}
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.ar-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.ar-slider .pg-slider__header {
+  font-size: 14px;
+}
+.ar-line {
+  margin: 0;
+  min-height: 4.8em;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ar-line sup {
+  font-size: 0.72em;
+}
+.ar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+}
+/* 按钮自己是 inline-flex，盖过了 hidden 属性，这里补回来 */
+.ar-actions [hidden] {
+  display: none;
+}
+.ar-actions .pg-button {
+  min-height: 40px;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-flash {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .ar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ar-stage {
+    min-height: 340px;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .ar-formula {
+    font-size: 23px;
+  }
+  .ar-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}
