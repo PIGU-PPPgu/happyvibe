@@ -1,0 +1,145 @@
+{
+  "_lesson": "src/content/courses/math-bs-7b/1-2.md",
+  "_allow": [
+    "2x³·(−3x^m) = −6x^{10}"
+  ],
+  "_identities": [
+    "(x+3)(x−7) = x²−4x−21",
+    "(x−2)² = x²−4x+4",
+    "(x²−4x−21)−(x²−4x+4) = −25"
+  ],
+  "_inputs": {
+    "t1": "(−2a²b³)·3ab",
+    "t2": "−3x(x²−x+1)",
+    "t3": "(x+3y)(x−2y)"
+  },
+  "q3": {
+    "kind": "result",
+    "expr": "2a³·3a²"
+  },
+  "q4": {
+    "kind": "result",
+    "expr": "2x²y·3xz²"
+  },
+  "q5": {
+    "kind": "result",
+    "expr": "(−3ab)·(1/3)a²c"
+  },
+  "q6": {
+    "kind": "result",
+    "expr": "5a²b²·(−2ab)"
+  },
+  "q7": {
+    "kind": "result",
+    "expr": "2a·(3a²)²"
+  },
+  "q8": {
+    "kind": "result",
+    "expr": "a·(1/2)a"
+  },
+  "q9": {
+    "kind": "result",
+    "expr": "−6x(x−3y)"
+  },
+  "q10": {
+    "kind": "result",
+    "expr": "5x(2x²−3x+4)"
+  },
+  "q11": {
+    "kind": "result",
+    "expr": "((1/2)x²y−6xy)·(1/2)xy²"
+  },
+  "q12": {
+    "kind": "result",
+    "expr": "(x²y+xy²)·(−xy)"
+  },
+  "q13": {
+    "kind": "result",
+    "expr": "a(a−x/3)"
+  },
+  "q14": {
+    "kind": "result",
+    "expr": "(x+3)(x+4)"
+  },
+  "q15": {
+    "kind": "result",
+    "expr": "(x+2y)(3x−y)"
+  },
+  "q16": {
+    "kind": "result",
+    "expr": "(−2m−1)(3m−2)"
+  },
+  "q17": {
+    "kind": "count",
+    "expr": "(a²+b+1)(a−2b)"
+  },
+  "q18": {
+    "kind": "result",
+    "expr": "(x+5)(x−2)"
+  },
+  "q19": {
+    "kind": "result",
+    "expr": "(a−2x)(b−2x)"
+  },
+  "q21": {
+    "kind": "notequal",
+    "expr": "(a+b)(m+n)"
+  },
+  "q22": {
+    "kind": "result",
+    "expr": "−4xy·(−2xy³)"
+  },
+  "q23": {
+    "kind": "result",
+    "expr": "(2/5)x²y³·(5/8)yz"
+  },
+  "q24": {
+    "kind": "result",
+    "expr": "a(a²m+n)"
+  },
+  "q25": {
+    "kind": "result",
+    "expr": "(x−y)²"
+  },
+  "q26": {
+    "kind": "result",
+    "expr": "−2a²((1/2)ab+b²)"
+  },
+  "q27": {
+    "kind": "result",
+    "expr": "(a+3b)(2b+3a)"
+  },
+  "q28": {
+    "kind": "wrong"
+  },
+  "q29": {
+    "kind": "result",
+    "expr": "b·(b²+3ab−a²)"
+  },
+  "q30": {
+    "kind": "result",
+    "expr": "−4x²(3x+1)"
+  },
+  "q31": {
+    "kind": "result",
+    "expr": "(xy³−2y)·(1/2)x²"
+  },
+  "q32": {
+    "kind": "result",
+    "expr": "(−2x−3)(x+1)"
+  },
+  "q33": {
+    "kind": "result",
+    "expr": "(x−3)(x+2)"
+  },
+  "q34": {
+    "kind": "solve",
+    "lhs": "2x³·(−3x^m)",
+    "rhs": "−6x^{10}",
+    "sym": "m"
+  },
+  "q36": {
+    "kind": "result",
+    "expr": "(2x²)³−6x³(x³+2x²+x)"
+  }
+}
