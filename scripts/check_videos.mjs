@@ -1,4 +1,4 @@
-// 开场视频闸门：配音齐不齐、讲解词改了没重配、成片在不在且合规、课文里有没有用到。
+// 开场视频闸门：配音齐不齐、讲解词改了没重配、成片在不在且合规、课文里有没有用到（video.json 里 draft: true 的样片不要求被引用）。
 // 视频的源码在 src/videos/<名>/（video.json 分镜与讲解词、timing.json 每句多长、voice/ 每句配音），都进仓库；
 // 成片在 public/videos/<名>.mp4，不进仓库（Cloudflare Pages 单个文件上限 25MB），出片见 scripts/lesson_video.py。
 // 画面好不好看这里管不了：出片前后用 shots 抽帧亲眼看。
@@ -94,7 +94,10 @@ for (const name of names) {
   // V4 成片：在、不超限、能边下边播、有画面有声音、时长和分镜对得上、不比源码旧
   const mp4 = `public/videos/${name}.mp4`;
   const poster = `public/videos/${name}.jpg`;
-  const sources = await Promise.all([dir, path.join(dir, 'voice'), path.join(SRC, '_shared')].map((d) => newest(d).catch(() => 0)));
+  // _shared 顶层的文件每支片都用；_shared/<子目录>/ 是可选的风格包（如 sketch/），这支片的 stage.js 引到了才算它的源码
+  const stageSrc = await readFile(path.join(dir, 'stage.js'), 'utf8').catch(() => '');
+  const packs = (await readdir(path.join(SRC, '_shared'), { withFileTypes: true })).filter((e) => e.isDirectory() && stageSrc.includes(`_shared/${e.name}/`)).map((e) => path.join(SRC, '_shared', e.name));
+  const sources = await Promise.all([dir, path.join(dir, 'voice'), path.join(SRC, '_shared'), ...packs].map((d) => newest(d).catch(() => 0)));
   if (!existsSync(mp4) || !existsSync(poster)) {
     const msg = `成片缺失（public/videos/${name}.mp4 或封面 .jpg），先跑 npm run video -- render ${name}`;
     if (missing) console.log(`warn ${name}: ${msg}（设了 COURSE_VIDEO_MISSING=skip，不挡）`);
@@ -127,14 +130,15 @@ for (const name of names) {
 
   // V5 课页引用
   const used = refs.get(name) || [];
-  if (!used.length) problems.push('没有课文引用这个视频');
+  // draft：样片、对照片，不进课页
+  if (!used.length && !video.draft) problems.push('没有课文引用这个视频');
 
   if (problems.length) {
     failed++;
     console.log(`FAIL ${name}: ${problems.join('；')}`);
   } else {
     const size = existsSync(mp4) ? `  ${((await stat(mp4)).size / 1024 / 1024).toFixed(1)}MB  ${Math.round(timing?.total || 0)} 秒` : '  无成片';
-    console.log(`ok   ${name}  ${video.title}${size}  用在 ${[...new Set(used)].length} 篇课文`);
+    console.log(`ok   ${name}  ${video.title}${size}  ${used.length ? `用在 ${[...new Set(used)].length} 篇课文` : '样片，不进课页'}`);
   }
 }
 for (const [name, where] of refs) {

@@ -1,0 +1,34 @@
+/* 平板速写版：画面全在速写引擎的画布上（../_shared/sketch-engine.js），深色舞台的课名、场次标题都不要。
+   字幕是一条浅色的纸片，右下垫着一块深一点的纸，放在左下角。 */
+.kicker,
+.head {
+  display: none;
+}
+#frame {
+  background: #f3eadb;
+  background-image: none;
+}
+#sk {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+#cap {
+  left: 96px;
+  right: auto;
+  bottom: 62px;
+  justify-content: flex-start;
+}
+#cap-text {
+  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', serif;
+  font-size: 40px;
+  line-height: 1.2;
+  color: #43362e;
+  padding: 18px 32px 20px;
+  border-radius: 10px;
+  background: #fbf7ee;
+  border: 0;
+  box-shadow: 9px 8px 0 rgba(228, 214, 189, 0.75);
+}

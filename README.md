@@ -96,7 +96,9 @@ status: ready           # ready = 已校对；draft = 内容校对中（页面�
 - `video.json`：分镜与讲解词。一场一组句子，句子的 `id` 全片唯一；配音、字幕、画面都从它来。多音字被念错时给那一句加 `say`，见下面的约定
 - `voice/`：每句一段配音（`l00.mp3`…）；`timing.json`：每句多长、首尾多少静音、全片多长
 - `stage.js`：画面。每场一个 `update(t)`，只按「这一场开始后第几秒」摆画面，不从上一格积累；几何体从 `src/islands/_shared/solids.js` 来，和课页里的观察台是同一份模型
-- 通用的舞台在 `src/videos/_shared/`（画框、字幕、时间轴、三维展位），换一支片不用动
+- 通用的舞台在 `src/videos/_shared/`（画框、字幕、时间轴、三维展位），换一支片不用动。`_shared/<子目录>/` 是可选的风格包，目前有 `sketch/`（平板速写：米色纸、铅笔线、错位的色块、一支触控笔，照 Lemo-Opuscar 的 iPad 速写风格重写），`stage.js` 里引到才打进这支片；字体和字形骨架由仓库外的 `~/src/happyvibe-videos/tools/sketch_fonts.py` 生成。速写的笔画一直在动，这种片出片要加 `--crf 26`（默认的 20 会超过 24MB）
+- `video.json` 里写 `"draft": true` 的是样片（比如同一节课换一种画面的对照片），闸门不要求课文引用它
+- 速写风格的镜头是手在玻璃上的手势，`stage.js` 的 `CAM` 是关键帧。排镜头有三条规矩，仓库外的 `~/src/happyvibe-videos/tools/sk_view.py <片名>` 按这三条扫全片：镜头里已有的笔迹要整个在画面里，画面边落在空白的纸上；左下角是字幕条（画面上 y > 572、x < 1000），笔迹不进去；笔要去哪儿写，镜头先一步挪好
 
 成片 `public/videos/<名>.mp4` 和封面 `<名>.jpg` 不进仓库（Cloudflare Pages 单个文件上限 25MB），出片后另存一份到 `~/src/happyvibe-videos/`。
 
