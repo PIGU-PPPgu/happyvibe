@@ -1,0 +1,360 @@
+/* 整式的乘法 · 这一支片专用的样子：因数卡片（接一接）、操场和风景画（面积拼图）、单项式落到每一项上（分一分）、带字的法则卡。 */
+.t sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.hi {
+  color: var(--hi);
+}
+.exp {
+  font-weight: 700;
+  line-height: 1.15;
+}
+.opx {
+  color: var(--hi);
+  font-weight: 600;
+}
+.op.sm {
+  font-size: 44px;
+}
+.exp.ask {
+  color: var(--hi);
+}
+.rot {
+  display: inline-block;
+  transform: rotate(-90deg);
+}
+
+/* 四个区域的颜色：A 紫、B 金、C 青、D 玫红。展开式里的项和它那一块同色 */
+.c-a {
+  color: #c3b2f0;
+}
+.c-b {
+  color: var(--hi);
+}
+.c-c {
+  color: #7fd3c9;
+}
+.c-d {
+  color: #f59bb0;
+}
+.neg {
+  color: #f59bb0;
+}
+.blk {
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.blk.sm {
+  font-size: 30px;
+}
+.area {
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.dim {
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.dim.c-hi {
+  color: var(--hi);
+}
+.in-dim {
+  font-size: 26px;
+  line-height: 1.3;
+  padding: 0 10px 1px;
+  border-radius: 8px;
+  background: rgba(15, 10, 25, 0.78);
+  color: var(--ink);
+  font-weight: 600;
+}
+.x2 {
+  font-size: 22px;
+  line-height: 1.3;
+  padding: 0 8px 1px;
+  border-radius: 8px;
+  background: var(--hi);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+/* 因数卡片：系数灰、字母各一色（和接一接一样） */
+.cd {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  border: 2px solid rgba(246, 238, 251, 0.36);
+  background: linear-gradient(180deg, #2d2049, #221737);
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1;
+}
+.cd.k {
+  border-color: rgba(246, 238, 251, 0.5);
+  background: linear-gradient(180deg, #554a66, #443a52);
+}
+.cd.a {
+  border-color: #b9a6ec;
+  background: linear-gradient(180deg, #63489f, #523a8a);
+}
+.cd.b {
+  border-color: #f0c64a;
+  background: linear-gradient(180deg, #e2a71a, #c98f0c);
+}
+.cd.z {
+  border-color: #7fd3c9;
+  background: linear-gradient(180deg, #23776d, #1c625a);
+}
+.cd.w {
+  width: auto;
+  min-width: 96px;
+  padding: 0 16px;
+  height: 66px;
+  border-radius: 14px;
+  font-size: 38px;
+}
+.cd.w i {
+  font-style: normal;
+  color: #f59bb0;
+}
+.cd.w span {
+  display: inline-flex;
+  align-items: center;
+}
+.cd.big {
+  width: 80px;
+  height: 80px;
+  border-radius: 16px;
+  font-size: 44px;
+}
+.cd.s {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 24px;
+}
+/* 归成一组的虚线框 */
+.grp {
+  border: 2px dashed var(--hi);
+  border-radius: 16px;
+}
+.grp.lone {
+  border-color: var(--muted);
+}
+.paren {
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--muted);
+}
+.sign {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--muted);
+}
+.sign.hi {
+  color: var(--hi);
+}
+.prod {
+  font-size: 44px;
+}
+
+/* 一行里几个各自进场的片段 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.row.gap-l {
+  gap: 36px;
+}
+.col {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.pt {
+  display: inline-block;
+  opacity: 0;
+  padding: 0 6px 4px;
+  border-radius: 10px;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1));
+}
+.pt.is-hi {
+  background: rgba(233, 179, 33, 0.22);
+  box-shadow: inset 0 0 0 2px var(--hi);
+}
+.parts {
+  font-size: 52px;
+}
+.parts .sub {
+  font-size: 30px;
+  color: var(--hi);
+}
+.parts .dot {
+  align-self: flex-start;
+  padding: 0 6px;
+  line-height: 60px;
+  color: var(--hi);
+  font-weight: 600;
+}
+.terms {
+  font-size: 42px;
+}
+.terms .tm {
+  font-weight: 700;
+}
+.terms .plus {
+  color: var(--muted);
+  font-weight: 600;
+}
+.res {
+  font-size: 40px;
+}
+.res .pt {
+  font-weight: 700;
+}
+
+/* 带字的法则卡：名字在上，句子在下 */
+.rule-card.words {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 44px 18px;
+}
+.rule-card.words .k {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 30px;
+  letter-spacing: 0.06em;
+}
+.rule-card.words .v {
+  font-size: 38px;
+}
+
+/* 整个算、分开算 */
+.way {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 44px;
+  line-height: 1.2;
+}
+.way .k {
+  font-size: 28px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.way .v {
+  font-weight: 700;
+}
+
+/* 盖在上面那条边上的 m，数项数的格子卡 */
+.cover {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--hi);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--hi);
+  font-size: 34px;
+  font-weight: 700;
+}
+.cnt {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 26px 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1e1433, #170f22);
+  font-size: 32px;
+  line-height: 1.3;
+}
+.cnt .grid {
+  display: grid;
+  gap: 4px;
+}
+.cnt .grid b {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgba(233, 179, 33, 0.3);
+  border: 1px solid var(--hi);
+}
+.cnt .grid.c22,
+.cnt .grid.c32 {
+  grid-template-columns: repeat(2, 20px);
+}
+
+/* 风景画那一场的乘法表 */
+.tbl-h {
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--muted);
+  font-weight: 600;
+}
+.cell {
+  font-size: 36px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.cell.is-hi {
+  text-shadow: 0 0 14px rgba(233, 179, 33, 0.75);
+}
+
+.chip.fm {
+  font-size: 30px;
+}
+.chip.fm sup {
+  color: var(--hi);
+}
+.chip.sm {
+  font-size: 26px;
+  padding: 0 14px 2px;
+}
+.tag.xs {
+  font-size: 24px;
+  padding: 0 10px 1px;
+}
+.note.big {
+  font-size: 30px;
+  color: var(--ink);
+}
+
+/* 小结：五行排得紧一点 */
+.recap.sm {
+  height: 64px;
+  gap: 18px;
+  padding: 0 28px;
+  border-radius: 14px;
+  font-size: 32px;
+}
+.recap.sm b {
+  font-size: 26px;
+}
+.recap .fx {
+  margin-left: auto;
+  color: var(--hi);
+  font-size: 28px;
+  font-weight: 600;
+}
+.recap.wide-fx .fx {
+  font-size: 24px;
+}
+.next.sm {
+  font-size: 36px;
+}
+.next.sm span:first-child {
+  font-size: 26px;
+}
