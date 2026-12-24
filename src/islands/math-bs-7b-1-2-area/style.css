@@ -1,0 +1,492 @@
+/* 面积拼图。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和接一接同一套，另加一种蓝、两种红 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-c: #efece7;
+  --isl-c-edge: #857b8c;
+  --isl-c-ink: #2b2330;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+  --isl-d: #cfeee4;
+  --isl-d-edge: #1f7a5c;
+  --isl-d-ink: #0f3d2c;
+  --isl-e: #dbe9fb;
+  --isl-e-edge: #2b5fa8;
+  --isl-e-ink: #153a6b;
+  --isl-n: #fbe1de;
+  --isl-n-edge: #b3261e;
+  --isl-n-ink: #6d1410;
+  --isl-n2: #f3b8b3;
+  --isl-n2-edge: #8f1a14;
+  --isl-n2-ink: #4a0c09;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-c: #3d3549;
+  --isl-c-edge: #b0a4bf;
+  --isl-c-ink: #f6eefb;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+  --isl-d: #1f5f4e;
+  --isl-d-edge: #7fd6b6;
+  --isl-d-ink: #dffaf0;
+  --isl-e: #203a5c;
+  --isl-e-edge: #8ab8f0;
+  --isl-e-ink: #e6f0ff;
+  --isl-n: #5a1f24;
+  --isl-n-edge: #ff8a80;
+  --isl-n-ink: #ffd9d6;
+  --isl-n2: #8a2b2e;
+  --isl-n2-edge: #ffb3ab;
+  --isl-n2-ink: #ffe0dc;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.ar-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 430px;
+  padding: var(--pg-space-4) var(--pg-space-4) var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 图 ---------- */
+.ar-svg {
+  display: block;
+  width: min(352px, 100%);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ar-svg text {
+  font-family: var(--isl-sans);
+  pointer-events: none; /* 字写在块旁边，点字也算点块 */
+}
+/* 每一块：几块之间的缝用的是底色，所以切开的地方是一条细缝 */
+.ar-cell {
+  fill: var(--pg-soft);
+  stroke: var(--isl-paper);
+  stroke-width: 3;
+  cursor: pointer;
+  transition: fill 0.35s, stroke 0.2s;
+}
+/* 还没切开时是一个完整的长方形，块与块之间不留缝 */
+.ar-svg[data-stage='0'] .ar-cell {
+  stroke: transparent;
+}
+/* 切成两条：两条各一色（--strip 写在每一块上）；分成四块：每块用自己的颜色 */
+.ar-svg[data-p='general'][data-stage='1'] .ar-cell,
+.ar-svg[data-p='yard'][data-stage='1'] .ar-cell {
+  fill: var(--strip);
+}
+.ar-svg[data-p='general'][data-stage='2'] .ar-cell,
+.ar-svg[data-p='yard'][data-stage='2'] .ar-cell,
+.ar-svg[data-p='yard'][data-stage='3'] .ar-cell {
+  fill: var(--fill);
+}
+/* 操场合并以后，A、D 两块都是 ab，涂成同一种颜色 */
+.ar-svg[data-p='yard'][data-stage='3'] .ar-cell.is-like {
+  fill: var(--isl-a);
+}
+/* 风景画：画面、留边、四个角各一色；四个角先被减两次（更深），再加回来（变绿） */
+.ar-svg[data-p='frame'] .ar-cell.f-p {
+  --fill: var(--isl-a);
+  --edge: var(--isl-a-edge);
+  --ink: var(--isl-a-ink);
+}
+.ar-svg[data-p='frame'] .ar-cell.f-n {
+  --fill: var(--isl-n);
+  --edge: var(--isl-n-edge);
+  --ink: var(--isl-n-ink);
+}
+.ar-svg[data-p='frame'] .ar-cell.f-c {
+  --fill: var(--isl-n2);
+  --edge: var(--isl-n2-edge);
+  --ink: var(--isl-n2-ink);
+}
+.ar-svg[data-p='frame'][data-stage='2'] .ar-cell.f-c {
+  --fill: var(--isl-d);
+  --edge: var(--isl-d-edge);
+  --ink: var(--isl-d-ink);
+}
+.ar-svg[data-p='frame'][data-stage='1'] .ar-cell,
+.ar-svg[data-p='frame'][data-stage='2'] .ar-cell {
+  fill: var(--fill);
+}
+/* 点选：选中的块描一圈边 */
+.ar-cell.is-focus,
+.ar-cell.is-pick {
+  stroke: var(--isl-ink);
+}
+.ar-cell.is-wrong {
+  animation: ar-shake 0.5s;
+}
+@keyframes ar-shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+/* 留边上的斜线：去掉的部分 */
+.ar-hx {
+  fill: url(#ar-hatch);
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.ar-hatch {
+  stroke: var(--isl-n-edge);
+  stroke-width: 1.5;
+}
+.ar-svg[data-p='frame'][data-stage='0'] .ar-hx {
+  opacity: 0;
+}
+.ar-svg[data-p='frame'][data-stage='2'] .ar-hx.is-c {
+  opacity: 0;
+}
+.ar-grid {
+  stroke: var(--isl-dot);
+  stroke-width: 1;
+}
+.ar-edge {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.ar-frame-line {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+.ar-dim {
+  stroke: var(--isl-ink);
+  stroke-width: 1;
+}
+.ar-tx {
+  fill: var(--isl-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ar-name {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+.ar-tag {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ar-small {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ar-whole {
+  fill: var(--isl-ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+.ar-sub {
+  fill: var(--isl-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+/* 跟着站位出现或消失的字 */
+.ar-svg [data-on] {
+  transition: opacity 0.2s;
+}
+.ar-svg [data-only] {
+  transition: opacity 0.2s;
+}
+/* 分割线上的圆点：按住它拖 */
+.ar-knob {
+  fill: var(--isl-paper);
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+}
+.ar-knob-glyph {
+  fill: var(--isl-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ar-knob-g,
+.ar-hit {
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ar-hit {
+  stroke: transparent;
+  stroke-width: 26;
+  pointer-events: stroke;
+}
+.ar-knob-g.is-v,
+.ar-hit.is-v {
+  cursor: ns-resize;
+}
+.ar-knob-g {
+  pointer-events: none;
+}
+
+/* 自测、或者系统设了减少动效：不要过渡 */
+:root.is-instant .ar-cell,
+:root.is-instant .ar-hx,
+:root.is-instant [data-on],
+:root.is-instant [data-only] {
+  transition: none;
+}
+
+/* ---------- 式子、用数检验 ---------- */
+.ar-formula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.26em;
+  align-items: baseline;
+  justify-content: center;
+  margin: var(--pg-space-4) 0 0;
+  color: var(--isl-ink);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-align: center;
+}
+.ar-formula sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.ar-formula [data-f] {
+  opacity: 0;
+  pointer-events: none;
+}
+.ar-formula [data-f].is-on {
+  pointer-events: auto;
+}
+/* 展开式里的每一项是一个胶囊，颜色对着图上的块；点它，图上的块描边 */
+.ar-pill {
+  display: inline-block;
+  padding: 0.04em 0.2em;
+  border: 2px solid transparent;
+  border-radius: 0.28em;
+  background: var(--p-fill);
+  color: var(--p-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.ar-pill sup {
+  top: -0.45em;
+}
+.ar-pill:focus-visible {
+  outline: 2px solid var(--pg-brand-primary);
+  outline-offset: 2px;
+}
+.ar-pill.is-focus {
+  border-color: var(--isl-ink);
+}
+.ar-real {
+  min-height: 1.7em;
+  margin: var(--pg-space-2) 0 0;
+  color: var(--isl-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+.ar-real sup,
+.ar-line sup {
+  position: relative;
+  top: -0.35em;
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* ---------- 右边的控件 ---------- */
+.ar-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.ar-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.ar-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ar-mode {
+  align-self: flex-start;
+}
+.ar-mode[hidden] {
+  display: none;
+}
+.ar-mode button {
+  min-height: 38px;
+  padding-inline: var(--pg-space-5);
+  font-size: 14px;
+}
+.ar-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pg-space-2);
+  margin-top: var(--pg-space-3);
+}
+.ar-label {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ar-list {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: var(--pg-space-2);
+  justify-content: center;
+}
+.ar-pick {
+  display: inline-flex;
+  flex: 1 1 120px;
+  align-items: center;
+  justify-content: center;
+  max-width: 160px;
+  min-height: 44px;
+  padding: var(--pg-space-1) var(--pg-space-2);
+  border: 1.5px solid var(--pg-line);
+  border-radius: var(--pg-radius-control);
+  background: transparent;
+  color: var(--isl-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.ar-pick sup {
+  position: relative;
+  top: -0.35em;
+  font-size: 0.72em;
+  line-height: 0;
+}
+.ar-pick[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+}
+.ar-pick:focus-visible {
+  outline: 2px solid var(--pg-brand-primary);
+  outline-offset: 2px;
+}
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.ar-slider {
+  width: 100%;
+}
+.ar-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.ar-slider .pg-slider__header {
+  font-size: 14px;
+}
+.ar-line {
+  min-height: 6.6em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ar-actions .pg-button {
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .ar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ar-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .ar-formula {
+    font-size: 21px;
+  }
+  .ar-real {
+    font-size: 14px;
+  }
+  .ar-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+  .ar-line {
+    min-height: 0;
+  }
+  .ar-pick {
+    flex: 1 1 0;
+    min-height: 38px;
+    font-size: 14px;
+  }
+}

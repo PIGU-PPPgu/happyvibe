@@ -242,6 +242,7 @@ body {
 .jn-list {
   display: flex;
   flex-wrap: wrap;
+  width: 100%;
   gap: var(--pg-space-2);
   justify-content: center;
 }

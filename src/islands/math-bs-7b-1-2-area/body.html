@@ -1,0 +1,35 @@
+<main class="ar">
+  <section class="ar-stage">
+    <svg class="ar-svg" id="fig" viewBox="0 0 352 272" aria-hidden="true"></svg>
+    <p class="ar-formula" id="formula"></p>
+    <p class="ar-real" id="real"></p>
+    <div class="ar-field">
+      <span class="ar-label" id="probLabel">换一题</span>
+      <div class="ar-list" id="list" role="group" aria-labelledby="probLabel"></div>
+    </div>
+  </section>
+  <aside class="ar-side">
+    <div>
+      <h2 class="ar-title">面积拼图</h2>
+      <p class="ar-desc" id="desc"></p>
+    </div>
+    <div class="pg-segmented-control ar-mode" id="mode" role="group" aria-label="用字母还是用数字">
+      <button type="button" data-mode="letter" aria-pressed="true">字母</button>
+      <button type="button" data-mode="number" aria-pressed="false">数字</button>
+    </div>
+    <div class="pg-slider ar-slider" id="slider" style="--pg-slider-end: 0%">
+      <div class="pg-slider__header">
+        <label for="t">分块</label>
+        <output id="outT" for="t">整个</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="t" type="range" min="0" max="2" step="0.01" value="0" aria-label="分块" />
+      </div>
+    </div>
+    <p class="ar-line" id="line" aria-live="polite"></p>
+    <div class="ar-actions">
+      <button type="button" class="pg-button pg-button--primary" id="go"><span>切成两条</span></button>
+    </div>
+  </aside>
+</main>
