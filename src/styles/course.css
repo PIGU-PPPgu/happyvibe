@@ -114,6 +114,8 @@
 
 /* ---------- 2 课头 ---------- */
 .co-lesson {
+  /* 宽度跟着网格列走。只靠自动外边距居中时宽度是跟着内容走的，表格这类不能折行的内容会把整块撑出屏幕 */
+  width: 100%;
   min-width: 0;
   max-width: 760px;
   margin: 0 auto;
@@ -338,6 +340,15 @@
   background: var(--pg-soft);
   color: var(--pg-ink);
   font-weight: 600;
+}
+/* 表格外面包了一层（courseRender 的 wrapTables）：放不下时在这一层里左右滚动 */
+.co-prose .co-table-wrap {
+  max-width: 100%;
+  margin: 0 0 var(--pg-space-4);
+  overflow-x: auto;
+}
+.co-prose .co-table-wrap table {
+  margin: 0;
 }
 .co-prose blockquote {
   margin: 0 0 var(--pg-space-4);
@@ -1060,6 +1071,11 @@
   /* 图在左、说明在右的那块，窄屏改成上下排 */
   .co-pick {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* 表格别把一列挤成一行一个字：每列至少五个字宽，放不下就在滚动层里左右滚 */
+  .co-prose .co-table-wrap th,
+  .co-prose .co-table-wrap td {
+    min-width: 5em;
   }
   .co-stepbar .pg-stepper__item button {
     padding: var(--pg-space-2);

@@ -203,7 +203,9 @@ export function videoHtml(file: string, title: string): string {
 
 /** 与 Pigou UI 卡片（src/components/pigou/Card.astro）同一套标记，这里是字符串版。 */
 function card(variant: 'default' | 'soft' | 'outlined' | 'accent', head: string, body: string) {
-  return `<article class="pg-card pg-card--${variant} co-block" data-interactive="false"><header class="pg-card__header"><div class="pg-card__heading"><h3>${head}</h3></div></header><div class="pg-card__body">${body}</div></article>`;
+  // head 已经是 <h3>…</h3> 时不再包一层：浏览器会把 <h3><h3> 拆成两个标题，前面多出一个空的
+  const heading = /^\s*<h3[\s>]/.test(head) ? head : `<h3>${head}</h3>`;
+  return `<article class="pg-card pg-card--${variant} co-block" data-interactive="false"><header class="pg-card__header"><div class="pg-card__heading">${heading}</div></header><div class="pg-card__body">${body}</div></article>`;
 }
 
 const BLOCK_KINDS: Record<string, { variant: 'default' | 'soft' | 'outlined' | 'accent'; tone: 'purple' | 'neutral' | 'gold' }> = {
@@ -216,7 +218,7 @@ const BLOCK_KINDS: Record<string, { variant: 'default' | 'soft' | 'outlined' | '
 
 /** 引用块的第一行是 [!类型] 时转成提示块；其余引用块原样保留。 */
 export function convertBlocks(html: string): string {
-  return html.replace(/<blockquote>\s*<p>\[!(概念|注意|易错|小结|例)\]([^<]*)<\/p>([\s\S]*?)<\/blockquote>/g, (all, kind: string, rawTitle: string, body: string) => {
+  return wrapTables(html.replace(/<blockquote>\s*<p>\[!(概念|注意|易错|小结|例)\]([^<]*)<\/p>([\s\S]*?)<\/blockquote>/g, (all, kind: string, rawTitle: string, body: string) => {
     const conf = BLOCK_KINDS[kind];
     let title = rawTitle.trim();
     let label = kind;
@@ -231,7 +233,12 @@ export function convertBlocks(html: string): string {
     const badge = `<span class="pg-badge pg-badge--${conf.tone}"><i aria-hidden="true"></i>${label}</span>`;
     const head = `<h3>${badge}${title ? `<span class="co-block-title">${inline(title)}</span>` : ''}</h3>`;
     return card(conf.variant, head, body.trim());
-  });
+  }));
+}
+
+/** 表格外面包一层可横向滚动的容器：窄屏放不下时在层里滚动，不把正文撑宽。 */
+export function wrapTables(html: string): string {
+  return html.replace(/<table(?:\s[^>]*)?>[\s\S]*?<\/table>/g, (t) => `<div class="co-table-wrap" tabindex="0" role="region" aria-label="表格，放不下时可以左右滚动">${t}</div>`);
 }
 
 // astro.config.mjs 的 remarkCourseFences 把语言和附加信息写进了属性，这里只认这一种
