@@ -1,0 +1,31 @@
+<main class="jn">
+  <section class="jn-stage">
+    <div class="jn-board" id="board" aria-hidden="true"></div>
+    <p class="jn-formula" id="formula"></p>
+    <p class="jn-real" id="real"></p>
+    <div class="jn-field">
+      <span class="jn-label" id="probLabel">换一题</span>
+      <div class="jn-list" id="list" role="group" aria-labelledby="probLabel"></div>
+    </div>
+  </section>
+  <aside class="jn-side">
+    <div>
+      <h2 class="jn-title">接一接</h2>
+      <p class="jn-desc">一张卡片是一个因式。两个单项式相乘，是把卡片接成一排，同一个字母的归成一堆。</p>
+    </div>
+    <div class="pg-slider jn-slider" id="slider" style="--pg-slider-end: 0%">
+      <div class="pg-slider__header">
+        <label for="t">接起来</label>
+        <output id="outT" for="t">分开</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="t" type="range" min="0" max="2" step="0.01" value="0" aria-label="接起来" />
+      </div>
+    </div>
+    <p class="jn-line" id="line" aria-live="polite"></p>
+    <div class="jn-actions">
+      <button type="button" class="pg-button pg-button--primary" id="go"><span>接成一排</span></button>
+    </div>
+  </aside>
+</main>
