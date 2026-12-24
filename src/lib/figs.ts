@@ -11,6 +11,8 @@
  *   ```fig cubes stacks=21,11 view=front       小立方块搭的几何体：从后往前每行一串数字，是从上往下数的高度
  *   ```fig shape rows=110,111,100              平面上的方格图
  *   ```fig shape nums=21,11                    俯视图，每格写小立方块的个数
+ *   ```fig rect w=2b,3a h=a,3b names=A,B,C,D   边长是代数式的长方形：w、h 是两条边分成的各段（名字:画出来的长度），
+ *                                               names 给每格写名字，fill=序号或名字 涂色，hollow=1 只画线，all=1 标整条边的长（wtotal、htotal）
  *   ```fig row                                 下面每行一张图，排成一行
  *
  * 每张图的最后可以写 cap=图注，图注里可以有空格。
@@ -54,7 +56,7 @@ export function parseFig(text: string): Spec {
     body = body.slice(0, c.index).trim();
   }
   const [kind, ...rest] = body.split(/\s+/).filter(Boolean);
-  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape 或 row');
+  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect 或 row');
   const p: Record<string, string> = {};
   // 参数写成「名字=值」；光写一个词的是开关，值当空串
   for (const t of rest) {
@@ -111,6 +113,21 @@ class Pen {
     const w = (s.length * size) / 2;
     this.box(c.x - w, c.y - size, c.x + w, c.y + size * 0.4);
     this.out.push(`<text x="${num(c.x)}" y="${num(c.y + size * 0.36)}" text-anchor="${anchor}" class="${cls}">${esc(s)}</text>`);
+  }
+
+  /** 带上标的字：a^2、a^{m+n} 里的指数画成上标（和课文里的记法一样） */
+  mtext(c: Pt, s: string, cls = 'st', anchor = 'middle', size = 15) {
+    let w = 0;
+    const up = size * 0.36;
+    const html = s.replace(/\^(\{[^}]*\}|[^\s^,])/gu, (_, e: string) => {
+      const sup = e.startsWith('{') ? e.slice(1, -1) : e;
+      w += sup.length * size * 0.62;
+      return `<tspan dy="${num(-up)}" font-size="${num(size * 0.72)}">${esc(sup)}</tspan><tspan dy="${num(up)}">\u200c</tspan>`;
+    });
+    w += s.replace(/\^(\{[^}]*\}|[^\s^,])/gu, '').length * size;
+    const half = anchor === 'middle' ? w / 2 : anchor === 'end' ? w : 0;
+    this.box(c.x - half, c.y - size, c.x - half + w, c.y + size * 0.4);
+    this.out.push(`<text x="${num(c.x)}" y="${num(c.y + size * 0.36)}" text-anchor="${anchor}" class="${cls}">${html}</text>`);
   }
 
   /** 标一个部位的名字：点落在图的正中，字就写在图里；靠边的字写到图外，用一条细线指过去 */
@@ -439,6 +456,81 @@ function drawShape(pen: Pen, p: Record<string, string>) {
   );
 }
 
+// ---------- 边长是代数式的长方形 ----------
+
+/** 一条边分成几段：名字:画出来的长度（不写按 1）。名字里可以带上标，不能有空格和逗号 */
+function segs(s: string) {
+  return s.split(',').map((t) => {
+    const [name, n] = t.split(':');
+    const size = n === undefined ? 1 : Number(n);
+    if (!name || !Number.isFinite(size) || size <= 0) throw new Error(`rect 的每一段写成「名字:长度」，长度要是正数，现在是「${t}」`);
+    return { name, size };
+  });
+}
+
+/**
+ * w 是横向的各段，h 是纵向的各段，画成一个方格：names 从上到下、从左到右给每格写名字（不写的写 -）；
+ * fill 按序号（从 0 起）或名字涂色；hollow=1 时没涂色的格子只画线；all=1 再标一圈整条边的长（wtotal、htotal）。
+ */
+function drawRect(pen: Pen, p: Record<string, string>) {
+  if (!p.w || !p.h) throw new Error('rect 要写 w=横向的各段 和 h=纵向的各段，比如 w=2b,3a h=a,3b');
+  const ws = segs(p.w);
+  const hs = segs(p.h);
+  const names = (p.names ?? '').split(',');
+  const need = ws.length * hs.length;
+  if (p.names && names.length !== need) throw new Error(`rect 的 names 要写 ${need} 个（横向 ${ws.length} 段乘纵向 ${hs.length} 段），现在是 ${names.length} 个`);
+  const U = Math.min(46, 230 / Math.max(ws.reduce((a, s) => a + s.size, 0), hs.reduce((a, s) => a + s.size, 0)));
+  const xs = [0];
+  for (const s of ws) xs.push(xs[xs.length - 1] + s.size * U);
+  const ys = [0];
+  for (const s of hs) ys.push(ys[ys.length - 1] + s.size * U);
+  const hollow = p.hollow === '1';
+  const fill = new Set((p.fill ?? '').split(',').filter(Boolean));
+  hs.forEach((_, r) =>
+    ws.forEach((_, c) => {
+      const i = r * ws.length + c;
+      const nm = names[i] ?? '';
+      const on = fill.has(String(i)) || fill.has(nm);
+      pen.poly(
+        [
+          { x: xs[c], y: ys[r] },
+          { x: xs[c + 1], y: ys[r] },
+          { x: xs[c + 1], y: ys[r + 1] },
+          { x: xs[c], y: ys[r + 1] },
+        ],
+        on ? 'sm' : hollow ? 'se' : 'sq',
+      );
+      if (nm && nm !== '-') pen.mtext({ x: (xs[c] + xs[c + 1]) / 2, y: (ys[r] + ys[r + 1]) / 2 }, nm);
+    }),
+  );
+  // 尺寸线：离边 12，两端各一小道，字写在离图远的那一侧
+  const GAP = 12;
+  const STEP = 17;
+  const size = 13;
+  const across = (a: number, b: number, at: number, label: string, horizontal: boolean, k: number) => {
+    const off = GAP + k * STEP;
+    const line = horizontal ? [{ x: a, y: at - off }, { x: b, y: at - off }] : [{ x: at - off, y: a }, { x: at - off, y: b }];
+    pen.line(line[0], line[1], 'sl');
+    for (const q of line) pen.line({ x: q.x - (horizontal ? 0 : 3.5), y: q.y - (horizontal ? 3.5 : 0) }, { x: q.x + (horizontal ? 0 : 3.5), y: q.y + (horizontal ? 3.5 : 0) }, 'sl');
+    const mid = (a + b) / 2;
+    if (horizontal) pen.mtext({ x: mid, y: at - off - size * 0.75 }, label, 'st', 'middle', size);
+    else pen.mtext({ x: at - off - size * 0.6, y: mid }, label, 'st', 'end', size);
+  };
+  ws.forEach((s, c) => across(xs[c], xs[c + 1], ys[0], s.name, true, 0));
+  hs.forEach((s, r) => across(ys[r], ys[r + 1], xs[0], s.name, false, 0));
+  if (p.all === '1') {
+    // 整条边的长：各段的名字加起来；段里有带减号的（x、a−2x、x），加起来不是学生一眼认得的写法，要自己写 wtotal、htotal
+    const tot = (list: { name: string }[], given: string | undefined, side: string, key: string) => {
+      if (given) return given;
+      if (list.some((s) => s.name.includes('−'))) throw new Error(`rect 的${side}边上有带减号的段，整条边的长要用 ${key}= 自己写`);
+      return list.map((s) => s.name).join('+');
+    };
+    // 只有一段的边不用再标一遍整条边的长
+    if (ws.length > 1 || p.wtotal) across(xs[0], xs[xs.length - 1], ys[0], tot(ws, p.wtotal, '上', 'wtotal'), true, 1);
+    if (hs.length > 1 || p.htotal) across(ys[0], ys[ys.length - 1], xs[0], tot(hs, p.htotal, '左', 'htotal'), false, 1);
+  }
+}
+
 // ---------- 出图 ----------
 
 function draw(kind: string, p: Record<string, string>, label?: string): string {
@@ -452,7 +544,8 @@ function draw(kind: string, p: Record<string, string>, label?: string): string {
     if (!p.stacks || stacks.some((r) => r.some((n) => !Number.isInteger(n) || n < 0 || n > 6))) throw new Error('cubes 的 stacks 从后往前每行一串数字，如 stacks=21,11');
     drawCubes(pen, stacks, p.view ?? 'iso', p.nums === '1');
   } else if (kind === 'shape') drawShape(pen, p);
-  else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、row`);
+  else if (kind === 'rect') drawRect(pen, p);
+  else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、rect、row`);
   return pen.svg(label);
 }
 

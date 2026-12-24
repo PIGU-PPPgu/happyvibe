@@ -103,6 +103,10 @@ const specs = [
   'cubes stacks=21,11 view=top nums=1',
   'shape rows=110,111,100',
   'shape nums=21,11',
+  'rect w=2b,3a h=a,3b names=A,B,C,D all=1',
+  'rect w=2b h=a names=A',
+  'rect w=x:0.6,a−2x:3.6,x:0.6 h=x:0.6,b−2x:2.4,x:0.6 names=-,-,-,-,画面,-,-,-,- fill=4 hollow=1',
+  'rect w=b−c,c h=a names=-,C hollow=1 all=1 wtotal=b',
 ];
 for (const s of specs) {
   let html = '';
@@ -117,8 +121,21 @@ for (const s of specs) {
 const row = fig.figHtml('row', 'solid name=cube cap=正 方 体\nnet cube=1');
 check('row 每行一张图，图注里可以有空格', (row.match(/co-fig-item/g) || []).length === 2 && row.includes('正 方 体'));
 
+// ---------- 边长是代数式的长方形 ----------
+const yard = fig.figHtml('rect w=2b,3a h=a,3b names=A,B,C,D all=1 cap=操场');
+check(
+  'rect：四格、四个名字、各段的长、整条边的长都画上了',
+  (yard.match(/class="sq"/g) || []).length === 4 && ['>A<', '>B<', '>C<', '>D<', '>2b<', '>3a<', '>a<', '>3b<', '>2b+3a<', '>a+3b<'].every((t) => yard.includes(t)),
+);
+const frame = fig.figHtml('rect w=x:0.5,a−2x:3,x:0.5 h=x:0.5,b−2x:2,x:0.5 names=-,-,-,-,P,-,-,-,- fill=4 hollow=1');
+check('rect：hollow 时没涂色的格子只画线，涂色的那一格是面', (frame.match(/class="se"/g) || []).length === 8 && (frame.match(/class="sm"/g) || []).length === 1 && frame.includes('>a−2x<') && frame.includes('>P<'));
+const sup = fig.figHtml('rect w=a^2:2 h=b^{m+n} names=3a^2b');
+check('rect：名字和边长里的上标画成上标', sup.includes('<tspan dy=') && sup.includes('>2</tspan><tspan dy=') && sup.includes('>m+n</tspan>') && !sup.includes('a^2') && !sup.includes('^{'));
+const cut = fig.figHtml('rect w=b−c,c h=a names=-,C hollow=1 all=1 wtotal=b');
+check('rect：边上有带减号的段时，整条边的长按 wtotal 写', cut.includes('>b<') && cut.includes('>b−c<') && !cut.includes('b−c+c'));
+
 // ---------- 写错了要报错，不能悄悄画出一张错图 ----------
-for (const bad of ['net cube=12', 'net cube=abc', 'net rows=012', 'net', 'solid name=ball', 'solid name=cube cut=ellipse', 'solid', 'cubes stacks=2x', 'cubes', 'shape', 'shape rows=1a0', 'fig', 'solid cube', 'row']) {
+for (const bad of ['net cube=12', 'net cube=abc', 'net rows=012', 'net', 'solid name=ball', 'solid name=cube cut=ellipse', 'solid', 'cubes stacks=2x', 'cubes', 'shape', 'shape rows=1a0', 'fig', 'solid cube', 'row', 'rect', 'rect w=2b', 'rect w=2b h=a names=A,B', 'rect w=2b,3a h=a names=A', 'rect w=2b:0 h=a', 'rect w=2b:x h=a', 'rect w= h=a', 'rect w=b−c,c h=a all=1']) {
   let threw = false;
   try {
     fig.figHtml(bad);
