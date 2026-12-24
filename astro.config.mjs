@@ -20,7 +20,7 @@ function remarkBaseAssets() {
 
 /** 课文里的 ```quiz q1、```island <名> <图题>、```video <名> <图题> 和 ```fig <图意>：默认渲染只留语言名，附加的那一段会丢。
  *  这里把语言和附加信息写进属性，渲染成 HTML 以后 lib/courseRender.ts 才认得出来。 */
-function remarkCourseFences() {
+export function remarkCourseFences() {
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return (tree) => {
     visit(tree, 'code', (node) => {

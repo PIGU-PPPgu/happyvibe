@@ -12,6 +12,8 @@ const packed = await build({
   platform: 'node',
   format: 'esm',
   logLevel: 'silent',
+  // 线稿、小件、视频的地址都带着站点 base，这里不在 Astro 里跑，按根域名给一个
+  define: { 'import.meta.env': '{"BASE_URL":"/"}' },
 });
 const fig = await import(`data:text/javascript;base64,${Buffer.from(packed.outputFiles[0].text).toString('base64')}`);
 
@@ -215,6 +217,12 @@ for (const folder of readdirSync(DIR)) {
       continue;
     }
     check(`${tag}：整课渲染通过`, true);
+    // 防空过：围栏插件没生效时下面几条检查查的是空清单，会全绿。代码块的个数要和解析出来的对上，输出里不能剩下没换掉的代码块
+    const tick = String.fromCharCode(96).repeat(3);
+    const written = (lang) => (content.match(new RegExp(`^${tick}${lang}\\b`, 'gm')) || []).length;
+    const whole = course.intro + course.steps.map((s) => s.html).join('') + course.design;
+    const left = (whole.match(/class="language-(quiz|island|video|fig)"/g) || []).length;
+    check(`${tag}：题目和小件的代码块都换掉了`, written('quiz') === course.quizzes.length && written('island') === course.islands.length && left === 0, `课文里写了：题目 ${written('quiz')}、小件 ${written('island')}、线稿 ${written('fig')}；解析出：题目 ${course.quizzes.length}、小件 ${course.islands.length}；输出里没换掉的代码块 ${left} 个`);
     const choice = course.quizzes.filter((z) => z.type === 'choice');
     const noMiss = choice.filter((z) => z.opts.some((_, i) => i !== z.answer && !z.miss[i])).map((z) => z.id);
     check(`${tag}：选择题每个错项都写了错在哪`, noMiss.length === 0, noMiss.join('、'));
