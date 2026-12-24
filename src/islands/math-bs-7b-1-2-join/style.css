@@ -231,6 +231,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: var(--pg-space-2);
+  margin-top: var(--pg-space-3);
 }
 .jn-label {
   color: var(--pg-muted);
@@ -243,7 +244,6 @@ body {
   flex-wrap: wrap;
   gap: var(--pg-space-2);
   justify-content: center;
-  margin-top: var(--pg-space-4);
 }
 .jn-pick {
   display: inline-flex;

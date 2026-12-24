@@ -1,0 +1,431 @@
+/* 分一分。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和接一接同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-c: #efece7;
+  --isl-c-edge: #857b8c;
+  --isl-c-ink: #2b2330;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+  --isl-d: #cfeee4;
+  --isl-d-edge: #1f7a5c;
+  --isl-d-ink: #0f3d2c;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-c: #3d3549;
+  --isl-c-edge: #b0a4bf;
+  --isl-c-ink: #f6eefb;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+  --isl-d: #1f5f4e;
+  --isl-d-edge: #7fd6b6;
+  --isl-d-ink: #dffaf0;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.sh-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 430px;
+  padding: var(--pg-space-5) var(--pg-space-4) var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.sh-board {
+  --tile: 52px;
+  position: relative;
+  height: 176px;
+}
+
+/* ---------- 卡片：台面上一排是原来的式子，上面是落下去的单项式，下面是积 ---------- */
+.sh-tile,
+.sh-copy,
+.sh-prod {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tile);
+  min-width: var(--tile);
+  padding-inline: 0.28em;
+  border: 1.5px solid var(--edge);
+  border-radius: calc(var(--tile) * 0.2);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: calc(var(--tile) * 0.44);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+  will-change: transform;
+}
+.sh-tile sup,
+.sh-copy sup,
+.sh-prod sup {
+  position: relative;
+  top: -0.15em;
+  margin-left: 0.04em;
+  font-size: 0.58em;
+  line-height: 0;
+}
+.sh-tile.is-c,
+.sh-copy.is-c,
+.sh-prod.is-c {
+  --fill: var(--isl-c);
+  --edge: var(--isl-c-edge);
+  --ink: var(--isl-c-ink);
+}
+.sh-tile.is-a,
+.sh-copy.is-a,
+.sh-prod.is-a {
+  --fill: var(--isl-a);
+  --edge: var(--isl-a-edge);
+  --ink: var(--isl-a-ink);
+}
+.sh-tile.is-b,
+.sh-copy.is-b,
+.sh-prod.is-b {
+  --fill: var(--isl-b);
+  --edge: var(--isl-b-edge);
+  --ink: var(--isl-b-ink);
+}
+.sh-tile.is-d,
+.sh-copy.is-d,
+.sh-prod.is-d {
+  --fill: var(--isl-d);
+  --edge: var(--isl-d-edge);
+  --ink: var(--isl-d-ink);
+}
+/* 落到每一项上的那一份单项式，比卡片小一圈 */
+.sh-copy {
+  height: calc(var(--tile) * 0.7);
+  min-width: calc(var(--tile) * 0.7);
+  border-radius: calc(var(--tile) * 0.16);
+  font-size: calc(var(--tile) * 0.36);
+}
+/* 积：两层叠在一起，先写 a·2b，最后一步换成 2ab */
+.sh-prod {
+  display: grid;
+  border-width: 2.5px;
+  font-size: calc(var(--tile) * 0.38);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.14),
+    0 0 0 3px var(--isl-paper);
+}
+.sh-prod > span {
+  grid-area: 1 / 1;
+}
+.sh-prod .sh-s {
+  opacity: 0;
+}
+/* 括号、加号、减号、乘号 */
+.sh-glyph {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--isl-muted);
+  font-size: calc(var(--tile) * 0.62);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+/* 单项式落到带减号的那一项上，减号亮起来：这一项要带着负号去乘 */
+.sh-glyph.is-on {
+  color: var(--on);
+  font-weight: 800;
+}
+
+/* ---------- 面积图 ---------- */
+.sh-slot {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  margin-top: var(--pg-space-3);
+}
+.sh-area {
+  display: block;
+  width: min(306px, 100%);
+  height: auto;
+  overflow: visible;
+}
+.sh-area[hidden] {
+  display: none;
+}
+.sh-area text {
+  font-family: var(--isl-sans);
+}
+/* 每一块是一个 g：单项式落到这一项上，这一块才亮、才写面积 */
+.sh-cellg.is-a {
+  --fill: var(--isl-a);
+  --edge: var(--isl-a-edge);
+}
+.sh-cellg.is-b {
+  --fill: var(--isl-b);
+  --edge: var(--isl-b-edge);
+}
+.sh-cellg.is-d {
+  --fill: var(--isl-d);
+  --edge: var(--isl-d-edge);
+}
+.sh-cell {
+  fill: var(--pg-soft);
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: fill 0.3s;
+}
+.sh-cellg.is-lit .sh-cell {
+  fill: var(--fill);
+  stroke: var(--edge);
+}
+.sh-cellg text {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sh-cellg.is-lit text {
+  opacity: 1;
+}
+/* 面积的两层写法（a·2b 和 2ab）的透明度由脚本按滑杆的位置直接写在元素上，压过上面这条 */
+.sh-dim {
+  stroke: var(--isl-ink);
+  stroke-width: 1;
+}
+.sh-edge {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.sh-tx {
+  fill: var(--isl-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sh-name {
+  fill: var(--isl-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.sh-noarea {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  text-align: center;
+}
+.sh-noarea[hidden] {
+  display: none;
+}
+
+/* ---------- 式子、用数检验 ---------- */
+.sh-formula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.3em;
+  align-items: baseline;
+  justify-content: center;
+  margin: var(--pg-space-4) 0 0;
+  color: var(--isl-ink);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-align: center;
+}
+.sh-formula sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.sh-formula .sh-f1,
+.sh-formula .sh-f2 {
+  opacity: 0;
+}
+.sh-formula .sh-pill {
+  padding: 0.04em 0.2em;
+  border-radius: 0.28em;
+  color: var(--p-ink);
+  background: var(--p-fill);
+}
+.sh-real {
+  min-height: 1.7em;
+  margin: var(--pg-space-2) 0 0;
+  color: var(--isl-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+.sh-real sup,
+.sh-line sup {
+  position: relative;
+  top: -0.35em;
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* ---------- 右边的控件 ---------- */
+.sh-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.sh-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sh-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sh-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pg-space-2);
+  margin-top: var(--pg-space-3);
+}
+.sh-label {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sh-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+  justify-content: center;
+}
+.sh-pick {
+  display: inline-flex;
+  flex: 1 1 190px;
+  align-items: center;
+  justify-content: center;
+  max-width: 250px;
+  min-height: 44px;
+  padding: var(--pg-space-1) var(--pg-space-2);
+  border: 1.5px solid var(--pg-line);
+  border-radius: var(--pg-radius-control);
+  background: transparent;
+  color: var(--isl-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.sh-pick sup {
+  position: relative;
+  top: -0.35em;
+  font-size: 0.72em;
+  line-height: 0;
+}
+.sh-pick[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+}
+.sh-pick:focus-visible {
+  outline: 2px solid var(--pg-brand-primary);
+  outline-offset: 2px;
+}
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.sh-slider {
+  width: 100%;
+}
+.sh-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.sh-slider .pg-slider__header {
+  font-size: 14px;
+}
+.sh-line {
+  min-height: 6.6em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.sh-actions .pg-button {
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .sh {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sh-stage {
+    min-height: 340px;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .sh-formula {
+    font-size: 21px;
+  }
+  .sh-real {
+    font-size: 14px;
+  }
+  .sh-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+  .sh-line {
+    min-height: 0;
+  }
+  .sh-pick {
+    flex-basis: calc(50% - var(--pg-space-2));
+    min-height: 38px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,35 @@
+<main class="sh">
+  <section class="sh-stage">
+    <div class="sh-board" id="board" aria-hidden="true"></div>
+    <div class="sh-slot">
+      <svg class="sh-area" id="area" viewBox="0 0 306 136" aria-hidden="true"></svg>
+      <p class="sh-noarea" id="noarea">这一题带负号或分数，不画面积图</p>
+    </div>
+    <p class="sh-formula" id="formula"></p>
+    <p class="sh-real" id="real"></p>
+    <div class="sh-field">
+      <span class="sh-label" id="probLabel">换一题</span>
+      <div class="sh-list" id="list" role="group" aria-labelledby="probLabel"></div>
+    </div>
+  </section>
+  <aside class="sh-side">
+    <div>
+      <h2 class="sh-title">分一分</h2>
+      <p class="sh-desc">一个单项式乘一个多项式：单项式落到多项式的每一项上，下面多出一项积。</p>
+    </div>
+    <div class="pg-slider sh-slider" id="slider" style="--pg-slider-end: 0%">
+      <div class="pg-slider__header">
+        <label for="t">分下去</label>
+        <output id="outT" for="t">还没分</output>
+      </div>
+      <div class="pg-slider__track">
+        <span class="pg-slider__fill" aria-hidden="true"></span>
+        <input id="t" type="range" min="0" max="3" step="0.01" value="0" aria-label="分下去" />
+      </div>
+    </div>
+    <p class="sh-line" id="line" aria-live="polite"></p>
+    <div class="sh-actions">
+      <button type="button" class="pg-button pg-button--primary" id="go"><span>分给下一项</span></button>
+    </div>
+  </aside>
+</main>
