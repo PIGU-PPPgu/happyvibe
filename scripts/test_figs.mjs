@@ -202,16 +202,16 @@ for (const folder of readdirSync(DIR)) {
     const tag = `${folder}/${id}`;
     const raw = readFileSync(`${DIR}/${folder}/${file}`, 'utf8');
     // 站点构建时 frontmatter 由内容集合先解析掉，正文再交给 Markdown；这里照同样的顺序做
-    const { frontmatter: fm, content } = parseFrontmatter(raw);
+    const { frontmatter: fm, content: rawBody } = parseFrontmatter(raw);
+    // 草稿里还没做出来的小件，渲染前先换成已有的那一个（ready 的课文小件必须真的存在，不换）
+    const content = fm.status !== 'ready' ? rawBody.replace(/^(```island )\S+/gm, `$1${ANY_ISLAND}`) : rawBody;
     const { code } = await md.render(content);
     const found = fig.findLesson(book.slug, id);
     check(`${tag}：在目录里，标题和章号对得上`, Boolean(found) && found.lesson.title === fm.title && found.chapter.no === fm.chapter && `math-${found.book.slug}` === folder && fm.book === found.book.slug, found ? `「${fm.title}」对「${found.lesson.title}」，第 ${fm.chapter} 章对第 ${found.chapter.no} 章` : '目录里没有这一节');
     if (!found) continue;
-    let src = code;
-    if (fm.status !== 'ready') src = src.replace(/^(```island )\S+/gm, `$1${ANY_ISLAND}`);
     let course;
     try {
-      course = fig.renderCourse(src);
+      course = fig.renderCourse(code);
     } catch (e) {
       check(`${tag}：整课渲染通过`, false, String(e.message).slice(0, 160));
       continue;
@@ -230,8 +230,12 @@ for (const folder of readdirSync(DIR)) {
     check(`${tag}：没有给正确选项写 miss`, wasted.length === 0, wasted.join('、'));
     const bare = course.quizzes.filter((z) => z.type === 'input' && !z.accepts[0]).map((z) => z.id);
     check(`${tag}：填空题都有算对的写法`, bare.length === 0, bare.join('、'));
+    // 草稿里的小件渲染前换成了已有的那一个，「已构建」对草稿查不出什么，所以按课文里写的名字再查一遍：要带册、章、节
+    const prefix = `${folder}-${id}-`;
+    const misnamed = [...rawBody.matchAll(/^```island (\S+)/gm)].map((m) => m[1]).filter((n) => !n.startsWith(prefix));
+    check(`${tag}：小件名带册、章、节`, misnamed.length === 0, misnamed.map((n) => `「${n}」要以 ${prefix} 开头`).join('、'));
     const gone = course.islands.filter((f) => !existsSync(`public/islands/${f}.html`));
-    check(`${tag}：小件都已构建`, fm.status !== 'ready' || gone.length === 0, gone.join('、'));
+    check(`${tag}：小件都已构建`, gone.length === 0, gone.join('、'));
   }
 }
 

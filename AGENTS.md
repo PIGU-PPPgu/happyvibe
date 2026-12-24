@@ -31,6 +31,7 @@
 | `scripts/build_interactives.mjs` / `check_interactives.mjs` | 教学交互资源单文件构建与六项质量闸门（体积/零外链/无 emoji/双主题/title/全屏） |
 | `scripts/build_islands.mjs` / `check_islands.mjs` / `test_islands.mjs` | 课页小件：单文件构建、闸门（体积/零外链/双主题/高度与主题消息/教材锚点/课页引用）、软件 WebGL 自测 |
 | `scripts/lesson_video.py` / `check_videos.mjs` | 课页开场视频：配音（edge-tts）、抽帧看分镜、逐帧渲染成片；闸门（配音齐、成片不超限不比源码旧、时长对得上、课文引用） |
+| `scripts/check_lesson_math.py` / `.mjs` | 课文代数核对（`npm run check:math`）：带等号的式子链逐节验等；选择题、填空题按 `scripts/lesson-math/<课文>.json` 里的期望逐项核对（sympy，包装脚本自己找装了 sympy 的 python） |
 | `scripts/build_resource_previews.mjs` | 资源卡片预览图生成（无头截图到 public/previews/）；交互资源内容改动后必须重跑，否则资源库卡片是旧界面 |
 | `scripts/verify.mjs` | 统一验收入口（`npm run verify`）：构建 → 预览图 → 十二项闸门 → 双主题无头自测，一条命令全链路，任一环失败即中止 |
 | `scripts/audit_skill.mjs` / `check_skills.mjs` / `score_skill.mjs` / `build_skill_packages.mjs` | Skill 工坊：技能静态审查 / 条目校验 / 按证据算分 / 打技能包（规则见 `skills/skill-evaluation/SKILL.md`） |

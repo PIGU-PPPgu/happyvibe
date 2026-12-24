@@ -19,6 +19,7 @@
     "video": "python3 scripts/lesson_video.py",
     "check:videos": "node scripts/check_videos.mjs",
     "check:links": "node scripts/check_links.mjs",
+    "check:math": "node scripts/check_lesson_math.mjs --all",
     "test:score": "node scripts/test_skill_score.mjs && node scripts/test_check_skills.mjs",
     "test:skilllab": "node scripts/test_skilllab.mjs",
     "preview": "astro preview",
