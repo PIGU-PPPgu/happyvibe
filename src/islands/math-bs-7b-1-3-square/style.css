@@ -1,0 +1,447 @@
+/* 拆一拆。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和 1.2 的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-c: #efece7;
+  --isl-c-edge: #857b8c;
+  --isl-c-ink: #2b2330;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+  --isl-d: #cfeee4;
+  --isl-d-edge: #1f7a5c;
+  --isl-d-ink: #0f3d2c;
+  --isl-e: #dbe9fb;
+  --isl-e-edge: #2b5fa8;
+  --isl-e-ink: #153a6b;
+  --isl-n: #fbe1de;
+  --isl-n2: #f3c6bf;
+  --isl-n-edge: #b3261e;
+  --isl-n-ink: #6d1410;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-c: #3d3549;
+  --isl-c-edge: #b0a4bf;
+  --isl-c-ink: #f6eefb;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+  --isl-d: #1f5f4e;
+  --isl-d-edge: #7fd6b6;
+  --isl-d-ink: #dffaf0;
+  --isl-e: #203a5c;
+  --isl-e-edge: #8ab8f0;
+  --isl-e-ink: #e6f0ff;
+  --isl-n: #5a1f24;
+  --isl-n2: #7c2c34;
+  --isl-n-edge: #ff8a80;
+  --isl-n-ink: #ffd9d6;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.sq-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 430px;
+  padding: var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 图 ---------- */
+.sq-svg {
+  display: block;
+  width: min(400px, 100%);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sq-svg text {
+  font-family: var(--isl-sans);
+  pointer-events: none; /* 字写在块上面，点字也算点底下的块 */
+}
+/* 每一块：没拆开时是一种颜色，看不出缝 */
+.sq-cell {
+  fill: var(--isl-a);
+  stroke: var(--isl-paper);
+  stroke-width: 0;
+  cursor: pointer;
+  transition: fill 0.3s;
+}
+/* 和的平方拆开以后：a² 紫、两块 ab 黄、b² 绿，块之间露一条细缝 */
+.sq-svg[data-p='sum'][data-stage='1'] .sq-cell,
+.sq-svg[data-p='sum'][data-stage='2'] .sq-cell {
+  stroke-width: 2;
+}
+.sq-svg[data-p='sum'][data-stage='1'] .sq-cell.t-ab,
+.sq-svg[data-p='sum'][data-stage='2'] .sq-cell.t-ab {
+  fill: var(--isl-b);
+}
+.sq-svg[data-p='sum'][data-stage='1'] .sq-cell.t-b2,
+.sq-svg[data-p='sum'][data-stage='2'] .sq-cell.t-b2 {
+  fill: var(--isl-d);
+}
+/* 差的平方：去掉的长条涂红；右上角两条都经过，到第二个站位更深；加回来以后变绿 */
+.sq-svg[data-p='diff'][data-stage='1'] .sq-cell.f-r,
+.sq-svg[data-p='diff'][data-stage='2'] .sq-cell.f-r,
+.sq-svg[data-p='diff'][data-stage='3'] .sq-cell.f-r,
+.sq-svg[data-p='diff'][data-stage='1'] .sq-cell.f-c,
+.sq-svg[data-p='diff'][data-stage='2'] .sq-cell.f-t,
+.sq-svg[data-p='diff'][data-stage='3'] .sq-cell.f-t {
+  fill: var(--isl-n);
+}
+.sq-svg[data-p='diff'][data-stage='2'] .sq-cell.f-c {
+  fill: var(--isl-n2);
+}
+.sq-svg[data-p='diff'][data-stage='3'] .sq-cell.f-c {
+  fill: var(--isl-d);
+}
+/* 同颜色的几块上面盖一整块，相接的地方不露细缝 */
+.sq-cover {
+  pointer-events: none;
+  transition: fill 0.3s;
+}
+.sq-cover.is-a {
+  fill: var(--isl-a);
+}
+.sq-cover.is-n {
+  fill: var(--isl-n);
+}
+/* 去掉的长条上画斜线：右边一条一个方向，上面一条另一个方向，右上角两个方向叠在一起 */
+.sq-hx {
+  fill: url(#sq-hatch);
+  opacity: 0;
+  pointer-events: none;
+}
+.sq-hx.is-t {
+  fill: url(#sq-hatch2);
+}
+.sq-hatch {
+  stroke: var(--isl-n-edge);
+  stroke-width: 1.2;
+  stroke-opacity: 0.8;
+}
+/* 用数字时的方格 */
+.sq-grid {
+  stroke: var(--isl-dot);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.sq-edge {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* 点选的块：沿着边描一圈，画在最上面一层 */
+.sq-focus {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* 图上的字 */
+.sq-whole {
+  fill: var(--isl-a-ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+.sq-name {
+  fill: var(--isl-a-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+.sq-name.is-ab {
+  fill: var(--isl-b-ink);
+}
+.sq-name.is-b2,
+.sq-corner {
+  fill: var(--isl-d-ink);
+}
+.sq-sub {
+  fill: var(--isl-n-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.sq-corner {
+  font-size: 17px;
+  font-weight: 700;
+}
+.sq-dim {
+  stroke: var(--isl-ink);
+  stroke-width: 1;
+}
+.sq-tx {
+  fill: var(--isl-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sq-svg [data-on] {
+  transition: opacity 0.2s;
+}
+/* 下面边上的圆点：按住它拖，改变 b */
+.sq-knob {
+  fill: var(--isl-paper);
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+}
+.sq-knob-glyph {
+  fill: var(--isl-ink);
+}
+.sq-knob-g,
+.sq-hit {
+  cursor: ew-resize;
+  touch-action: none;
+}
+.sq-hit {
+  stroke: transparent;
+  stroke-width: 28;
+  pointer-events: stroke;
+}
+.sq-knob-g {
+  pointer-events: none;
+}
+
+/* ---------- 式子、用数检验 ---------- */
+.sq-formula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.26em;
+  align-items: baseline;
+  justify-content: center;
+  min-height: 2.4em;
+  margin: var(--pg-space-4) 0 0;
+  color: var(--isl-ink);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-align: center;
+}
+.sq-formula sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+/* 去掉一条、两条以后，式子左边还没出来，前面写「剩下的面积」 */
+.sq-lead {
+  color: var(--isl-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+/* 式子里的一项是一个胶囊，颜色对着图上的块：a² 紫、ab 黄、b² 绿；去掉的涂红，加回来的绿 */
+.sq-pill {
+  padding: 0.02em 0.34em;
+  border: 0;
+  border-radius: 0.36em;
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+  font: inherit;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.sq-pill.is-ab {
+  background: var(--isl-b);
+  color: var(--isl-b-ink);
+}
+.sq-pill.is-minus {
+  background: var(--isl-n);
+  color: var(--isl-n-ink);
+}
+.sq-pill.is-plus {
+  background: var(--isl-d);
+  color: var(--isl-d-ink);
+}
+.sq-pill.is-focus {
+  box-shadow: 0 0 0 2.5px var(--isl-ink);
+}
+.sq-pill:focus-visible {
+  outline: 2px solid var(--isl-ink);
+  outline-offset: 2px;
+}
+.sq-real {
+  min-height: 1.7em;
+  margin: var(--pg-space-2) 0 0;
+  color: var(--isl-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+.sq-real sup,
+.sq-line sup {
+  position: relative;
+  top: -0.35em;
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* ---------- 换一个正方形 ---------- */
+.sq-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pg-space-2);
+  margin-top: var(--pg-space-3);
+}
+.sq-label {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sq-list {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: var(--pg-space-2);
+  justify-content: center;
+}
+.sq-pick {
+  display: inline-flex;
+  flex: 1 1 120px;
+  align-items: center;
+  justify-content: center;
+  max-width: 160px;
+  min-height: 44px;
+  padding: var(--pg-space-1) var(--pg-space-2);
+  border: 1.5px solid var(--pg-line);
+  border-radius: var(--pg-radius-control);
+  background: transparent;
+  color: var(--isl-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sq-pick[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+}
+.sq-pick:focus-visible {
+  outline: 2px solid var(--pg-brand-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 右边的控件 ---------- */
+.sq-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.sq-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sq-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sq-slider {
+  width: 100%;
+}
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.sq-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.sq-slider .pg-slider__header {
+  font-size: 14px;
+}
+.sq-line {
+  min-height: 7.4em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.sq-actions .pg-button {
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .sq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .sq-formula {
+    font-size: 21px;
+  }
+  .sq-real {
+    font-size: 14px;
+  }
+  .sq-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+  .sq-line {
+    min-height: 0;
+  }
+  .sq-pick {
+    flex: 1 1 0;
+    min-height: 38px;
+    font-size: 14px;
+  }
+}
+
+/* 自测、或者系统设了减少动效：不要过渡 */
+:root.is-instant .sq-cell,
+:root.is-instant .sq-cover,
+:root.is-instant [data-on],
+:root.is-instant .sq-pill {
+  transition: none;
+}
