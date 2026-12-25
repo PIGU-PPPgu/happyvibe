@@ -550,18 +550,19 @@ function renderFill() {
     if (t !== null) return html + `<span class="gq-term">${t}</span>`;
     const c = S.slots[k++];
     const cls = ['gq-blank', c === null ? 'is-empty' : 'is-filled', G.reveal ? 'is-reveal' : '', busy ? 'is-ok' : ''].join(' ');
-    return html + `<button type="button" class="${cls}" data-slot="${k - 1}" aria-label="第 ${k} 个空"${locked ? ' disabled' : ''}>${c === null ? '' : it.cards[c].html}</button>`;
+    // 按钮是一排格子（flex）：卡片上的字和上标要包在同一个 span 里，不然会被拆成两格，上标离开字
+    return html + `<button type="button" class="${cls}" data-slot="${k - 1}" aria-label="第 ${k} 个空"${locked ? ' disabled' : ''}>${c === null ? '' : `<span class="gq-term">${it.cards[c].html}</span>`}</button>`;
   };
   const units = [];
   for (let i = 0; i < it.shape.length; i++) {
     if (it.shape[i] === '+' || it.shape[i] === M) continue; // 符号跟在它前面的项后面，遇到下一项时一起带上
     units.push(unit(i && (it.shape[i - 1] === '+' || it.shape[i - 1] === M) ? it.shape[i - 1] : '', it.shape[i]));
   }
-  board.innerHTML = `<div class="gq-fill"><span class="gq-unit">${it.q} <span class="gq-op">=</span></span>${units.map((u) => `<span class="gq-unit">${u}</span>`).join('')}</div>`;
+  board.innerHTML = `<div class="gq-fill"><span class="gq-unit"><span class="gq-term">${it.q}</span> <span class="gq-op">=</span></span>${units.map((u) => `<span class="gq-unit">${u}</span>`).join('')}</div>`;
   const cards = it.cards
     .map((c, i) => {
       const used = S.slots.includes(i), bad = S.tried.has(i);
-      return `<button type="button" class="pg-button pg-button--outline gq-card${used ? ' is-used' : ''}${bad ? ' is-bad' : ''}" data-card="${i}"${locked || used ? ' disabled' : ''}>${c.html}</button>`;
+      return `<button type="button" class="pg-button pg-button--outline gq-card${used ? ' is-used' : ''}${bad ? ' is-bad' : ''}" data-card="${i}"${locked || used ? ' disabled' : ''}><span>${c.html}</span></button>`;
     })
     .join('');
   actionsEl.innerHTML = `<div class="gq-cards-wrap"><div class="gq-cards">${cards}</div><div class="gq-lockrow"><button type="button" class="pg-button gq-lg${full && !G.reveal && !busy ? '' : ' pg-button--outline'}" data-act="lock"${!full || busy ? ' disabled' : ''}>${G.reveal ? '下一题' : '就是它'}</button></div></div>`;
@@ -976,6 +977,18 @@ selfTest(() => {
       .map((x) => x.t);
   const text = () => sayEl.textContent;
   const wrongCards = () => cur().cards.map((c, i) => (c.slot < 0 ? i : -1)).filter((i) => i >= 0);
+  // 上标要贴着前面的字：按钮是一排格子时，字和上标被拆成两格，中间会空出一截
+  const supApart = () =>
+    [...gq.querySelectorAll('button sup, .gq-unit sup')]
+      .filter((s) => {
+        const tn = s.previousSibling;
+        if (!tn || tn.nodeType !== 3 || !tn.textContent.trim()) return false;
+        const rg = document.createRange();
+        rg.setStart(tn, tn.textContent.length - 1);
+        rg.setEnd(tn, tn.textContent.length);
+        return s.getBoundingClientRect().left - rg.getBoundingClientRect().right > 2;
+      })
+      .map((s) => s.parentElement.textContent.slice(0, 12));
 
   // ---------- 题目本身：把每一道题真的算一遍 ----------
   let bad = [];
@@ -1050,9 +1063,20 @@ selfTest(() => {
         if (ri === 1) {
           place(cur().want[0]);
           place(cur().want[1]);
+          // 卡片应该一样高：带上标的卡片高了，就是上标掉到了下一行
+          const hs = [...actionsEl.querySelectorAll('.gq-card')].map((b) => b.getBoundingClientRect().height);
+          if (Math.max(...hs) - Math.min(...hs) > 1) bad.push(`第 2 关第 ${k + 1} 题的卡片不一样高，上标掉到了下一行`);
+          // 卡片和空都是一排格子：字和上标要包在同一个 span 里，不然被拆成两格，上标离开字
+          const split = [...actionsEl.querySelectorAll('.gq-card'), ...board.querySelectorAll('.gq-blank.is-filled')].filter((b) => b.childNodes.length !== 1 || b.firstElementChild?.tagName !== 'SPAN');
+          if (split.length) bad.push(`第 2 关第 ${k + 1} 题有 ${split.length} 张卡片里的字和上标没有包在一起`);
+          // 填好的空是实线框：状态规则压不过基础规则时，它一直是虚线框
+          const dashed = [...board.querySelectorAll('.gq-blank.is-filled')].filter((b) => getComputedStyle(b).borderTopStyle !== 'solid');
+          if (dashed.length) bad.push(`第 2 关第 ${k + 1} 题填好的空还是虚线框`);
         }
         const row = actionsEl.querySelector('.gq-choices, .gq-cards');
         if (row && row.scrollWidth > row.clientWidth + 1) bad.push(`第 ${ri + 1} 关第 ${k + 1} 题的卡片超出一行`);
+        const apart = supApart();
+        if (apart.length) bad.push(`第 ${ri + 1} 关第 ${k + 1} 题的上标离字太远：${apart.join('、')}`);
         if (gq.scrollHeight > gq.clientHeight + 1 || document.documentElement.scrollWidth > window.innerWidth + 1) bad.push(`第 ${ri + 1} 关第 ${k + 1} 题挤出了台面`);
         clipped().forEach((t) => bad.push(`第 ${ri + 1} 关第 ${k + 1} 题「${t}」伸出按钮`));
       })
