@@ -50,5 +50,13 @@ for (const e of await readdir(SRC, { withFileTypes: true })) {
   count++;
   console.log(`built islands/${e.name}.html  ${(Buffer.byteLength(html) / 1024).toFixed(1)}KB`);
 }
+// 全量构建时，源码目录已经不在的小件从报告里去掉：报告是读旧的上往下盖的，小件删了条目还留着，自测会去测一个不存在的文件
+if (only.length === 0) {
+  for (const name of Object.keys(report)) {
+    if (existsSync(path.join(SRC, name, 'main.js'))) continue;
+    delete report[name];
+    console.log(`dropped ${name}（src/islands/${name} 已经不在）`);
+  }
+}
 await writeFile('scripts/.islands-report.json', JSON.stringify(report, null, 2));
 console.log(`islands: ${count} built`);
