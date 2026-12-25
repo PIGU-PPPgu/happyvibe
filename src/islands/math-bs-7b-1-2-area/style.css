@@ -296,7 +296,9 @@ body {
   gap: 0 0.26em;
   align-items: baseline;
   justify-content: center;
-  margin: var(--pg-space-4) 0 0;
+  /* 限宽：还没亮的那两段也占着位，舞台一宽三段就排成一行，亮着的原式被挤到最左边、离图很远 */
+  max-width: 560px;
+  margin: var(--pg-space-4) auto 0;
   color: var(--isl-ink);
   font-size: 25px;
   font-weight: 600;

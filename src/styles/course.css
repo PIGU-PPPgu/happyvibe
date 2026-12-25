@@ -1,7 +1,8 @@
 /* ============================================================
    同步课 · 课页与册首页的样式
    颜色、间距、圆角、阴影、动效只用 Pigou UI 的 --pg-* 变量（接入层见 pigou.css）；
-   字体沿用站内的 --sans、--mono，版心宽度沿用 --maxw，顶栏高度沿用 --header-h。
+   字体沿用站内的 --sans、--mono，顶栏高度沿用 --header-h。
+   版心：1600px 以下沿用 --maxw 居中；1600px 以上放开、两边只留 --gutter（见第 12 节，和课程模块的课页同一个做法）。
    类名都以 co- 开头。正文是 Markdown 渲染出来的 HTML，没有 Astro 的样式作用域，所以这份是全局样式。
    ============================================================ */
 
@@ -114,10 +115,11 @@
 
 /* ---------- 2 课头 ---------- */
 .co-lesson {
-  /* 宽度跟着网格列走。只靠自动外边距居中时宽度是跟着内容走的，表格这类不能折行的内容会把整块撑出屏幕 */
+  /* 宽度跟着网格列走。只靠自动外边距居中时宽度是跟着内容走的，表格这类不能折行的内容会把整块撑出屏幕。
+     760 时一行四十四个字，读着最舒服，可视频和小件偏小；放到 860（一行五十个字），1600px 以上再加宽，见第 12 节 */
   width: 100%;
   min-width: 0;
-  max-width: 760px;
+  max-width: 860px;
   margin: 0 auto;
 }
 .co-crumbs {
@@ -199,6 +201,10 @@
   margin-bottom: var(--pg-space-6);
   padding-top: var(--pg-space-5);
   border-top: 1px solid var(--pg-line);
+  scroll-margin-top: calc(var(--header-h) + 92px);
+}
+/* 正文里带 id 的小标题是右边「本页目录」的落点：跳过来时标题要露在吸顶的步骤条下面，和五步的落点一样 */
+.co-prose h3[id] {
   scroll-margin-top: calc(var(--header-h) + 92px);
 }
 .co-step-title {
@@ -1097,5 +1103,78 @@
   }
   .co-nav .co-nav-next {
     text-align: left;
+  }
+}
+
+/* ---------- 12 宽屏：两边自适应 ---------- */
+/* 1600px 以上放开版心（和课程模块的课页同一个做法）：左边本册目录、中间正文、右边本页目录，离屏幕两边只留 --gutter。
+   正文加宽到 1040、字大一号（一行还是五十多个字）；屏幕再宽正文也不再加宽，多出来的留给两边。
+   本页目录只在宽屏上显示，窄屏有吸顶的五步步骤条就够了 */
+.co-outline {
+  display: none;
+}
+@media (min-width: 1600px) {
+  .co-page {
+    max-width: none;
+    grid-template-columns: 264px minmax(0, 1fr) 230px;
+    column-gap: clamp(32px, 2.5vw, 64px);
+    padding-inline: var(--gutter);
+  }
+  .co-lesson {
+    max-width: 1040px;
+  }
+  .co-prose {
+    font-size: 18px;
+  }
+  .co-outline {
+    display: block;
+    position: sticky;
+    top: calc(var(--header-h) + var(--pg-space-4));
+    align-self: start;
+    max-height: calc(100vh - var(--header-h) - var(--pg-space-6));
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .co-outline-title {
+    margin: 0 0 var(--pg-space-2);
+    padding: var(--pg-space-2);
+    color: var(--pg-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .co-outline ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .co-outline a {
+    display: block;
+    padding: var(--pg-space-1) var(--pg-space-2);
+    border-radius: var(--pg-radius-control);
+    color: var(--pg-text);
+    text-decoration: none;
+  }
+  .co-outline .is-sub a {
+    padding-left: var(--pg-space-5);
+    color: var(--pg-muted);
+  }
+  .co-outline a:hover {
+    background: var(--pg-soft);
+    color: var(--pg-ink);
+    text-decoration: none;
+  }
+  .co-outline a.is-current {
+    background: var(--pg-soft);
+    color: var(--pg-brand-primary);
+    font-weight: 600;
+  }
+  /* 一册的目录页也放开：章卡排三栏。册列表页只有两张卡，不动 */
+  .co-book--wide {
+    max-width: none;
+    padding-inline: var(--gutter);
+  }
+  .co-book--wide .co-chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

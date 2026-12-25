@@ -1,6 +1,6 @@
 ---
 /**
- * 同步课的一节课：左目录、吸顶的五步步骤条、正文、上一节与下一节。
+ * 同步课的一节课：左目录、吸顶的五步步骤条、正文、上一节与下一节；很宽的屏幕右边多一栏「本页目录」。
  * 正文来自 src/content/courses/，写法见 src/lib/courseRender.ts。
  */
 import { getCollection, render } from 'astro:content';
@@ -16,7 +16,7 @@ import '../../../components/pigou/accordion/accordion.css';
 import '../../../components/pigou/input/input.css';
 import '../../../styles/course.css';
 import { COURSE_STEPS, findLesson } from '../../../data/courses';
-import { lessonKey } from '../../../lib/courseRender';
+import { DESIGN_HEADING, STEP_SECTION_ID, lessonKey } from '../../../lib/courseRender';
 import { withBase } from '../../../lib/urls';
 
 export async function getStaticPaths() {
@@ -40,7 +40,18 @@ if (`${d.chapter}-${d.lesson}` !== lessonId) throw new Error(`${entry.id}：fron
 if (d.title !== found.lesson.title) throw new Error(`${entry.id}：frontmatter 的标题「${d.title}」和目录里的「${found.lesson.title}」不一致`);
 if (chapter.no !== d.chapter) throw new Error(`${entry.id}：这一节不在第 ${d.chapter} 章`);
 
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+// 右边那一栏「本页目录」（宽屏才显示）：五步各一条，步里的三级标题缩进列在下面；末尾的「教学设计」是收起来的，不列
+const outline: { id: string; text: string; sub: boolean }[] = [];
+for (const h of headings) {
+  if (h.depth === 2) {
+    if (h.text === DESIGN_HEADING) break;
+    const step = COURSE_STEPS.find((s) => s.title === h.text);
+    if (step) outline.push({ id: STEP_SECTION_ID(step.id), text: h.text, sub: false });
+  } else if (h.depth === 3 && outline.length) {
+    outline.push({ id: h.slug, text: h.text, sub: true });
+  }
+}
 const ready = new Set((await getCollection('courses')).filter((e) => e.data.status === 'ready').map((e) => `${e.data.chapter}-${e.data.lesson}`));
 const href = (id: string) => withBase(`/math/${book.slug}/${id}/`);
 const bookHref = withBase(`/math/${book.slug}/`);
@@ -135,6 +146,21 @@ const title = `${no} ${d.title}`;
         }
       </nav>
     </article>
+
+    {outline.length > COURSE_STEPS.length && (
+      <nav class="co-outline" aria-label="本页目录">
+        <p class="co-outline-title">本页目录</p>
+        <ul>
+          {outline.map((o) => (
+            <li class:list={{ 'is-sub': o.sub }}>
+              <a href={`#${o.id}`} data-outline-link={o.id}>
+                {o.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </div>
   <script>
     // 作答、五步进度、小件的主题与高度（在浏览器里跑）

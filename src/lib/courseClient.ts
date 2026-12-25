@@ -1,5 +1,5 @@
 /**
- * 课页在浏览器里的行为：五步进度、作答、页内切换、小件的主题与高度。
+ * 课页在浏览器里的行为：五步进度、本页目录的高亮、作答、页内切换、小件的主题与高度。
  * 题目和小件的外壳都在构建期生成好了（见 lib/courseRender.ts），这里不改内容，只切换状态。
  * 进度只存在本机 localStorage，键是 hv-course:v1。
  */
@@ -87,6 +87,11 @@ export function initCoursePage() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const sections = [...page.querySelectorAll<HTMLElement>('section.co-step')];
+  // 右边的「本页目录」（宽屏才显示）：每条链接和它在正文里的落点
+  const outlineLinks = [...page.querySelectorAll<HTMLAnchorElement>('[data-outline-link]')];
+  const outlineTargets = outlineLinks
+    .map((a) => document.getElementById(a.dataset.outlineLink as string))
+    .filter((el): el is HTMLElement => el !== null);
   const bar = page.querySelector<HTMLElement>('[data-stepbar]');
   const items = bar ? [...bar.querySelectorAll<HTMLElement>('.pg-stepper__item')] : [];
   const counter = page.querySelector<HTMLElement>('[data-stepcount]');
@@ -111,6 +116,13 @@ export function initCoursePage() {
       if (s.getBoundingClientRect().top <= line) cur = i;
     });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = sections.length - 1;
+    // 本页目录看同一条线：过了线的最后一个落点就是当前这一条；一条都没过线（刚打开、在页顶）就亮第一条，和五步条一样
+    let curOutline = 0;
+    outlineTargets.forEach((el, i) => {
+      if (el.getBoundingClientRect().top <= line) curOutline = i;
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) curOutline = outlineTargets.length - 1;
+    outlineLinks.forEach((a, i) => a.classList.toggle('is-current', i === curOutline));
     items.forEach((li, i) => {
       const done = visited.has(COURSE_STEPS[i].id);
       li.classList.toggle('is-current', i === cur);
@@ -142,11 +154,55 @@ export function initCoursePage() {
     track();
   }
 
+  /** 小件刚打开时先占着一块高度，加载完才报真实的高度，页面会一下子长高几百像素：这时候往后面跳，落点会差一截
+   *  （顶上的五步条、右边的本页目录都这样）。跳过去以后盯两秒半，落点挪了就按回原位；用户自己一动手就不盯了 */
+  let holdSeq = 0;
+  function holdPlace(el: HTMLElement) {
+    const seq = ++holdSeq; // 新的一跳开始，上一跳的盯防作废
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    const until = performance.now() + 3000;
+    const inputs = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    const start = window.scrollY;
+    let last = start;
+    let moved = false;
+    let still = 0;
+    let cancelled = false;
+    const stop = () => {
+      cancelled = true;
+    };
+    inputs.forEach((ev) => window.addEventListener(ev, stop, { capture: true, passive: true }));
+    const tick = () => {
+      if (cancelled || seq !== holdSeq || performance.now() > until) {
+        inputs.forEach((ev) => window.removeEventListener(ev, stop, { capture: true }));
+        return;
+      }
+      const y = window.scrollY;
+      if (y !== last) moved = true;
+      still = y === last ? still + 1 : 0;
+      last = y;
+      // 滚动真的动过、又停下来（平滑滚动走完了）才去对齐：别跟动画抢，本来就在落点上的也不用管
+      const gap = el.getBoundingClientRect().top - margin;
+      if (moved && still >= 8 && Math.abs(gap) > 1) window.scrollBy(0, gap);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  const jumpTo = (el: HTMLElement) => {
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    holdPlace(el);
+  };
+
   bar?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>('.pg-stepper__item button');
     if (!btn) return;
     const i = items.findIndex((li) => li.contains(btn));
-    sections[i]?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    if (sections[i]) jumpTo(sections[i]);
+  });
+  // 本页目录照常按锚点跳（地址栏带上 #），再盯住落点
+  page.querySelector('.co-outline')?.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-outline-link]');
+    const el = a ? document.getElementById(a.dataset.outlineLink as string) : null;
+    if (el) holdPlace(el);
   });
 
   /* ---------- 题目 ---------- */

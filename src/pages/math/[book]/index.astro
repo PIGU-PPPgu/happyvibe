@@ -32,7 +32,7 @@ const num = (id: string) => id.replace('-', '.');
 ---
 
 <BaseLayout title={`${book.edition}${book.volume} · 数学`} description={`${book.edition}${book.volume}，${book.chapters.length} 章 ${lessonCount} 节，每节五步：从例子进入、讲清楚、动手、练一练、过关检测。`}>
-  <div class="co-book" data-coursebook>
+  <div class="co-book co-book--wide" data-coursebook>
     <nav class="co-crumbs" aria-label="位置">
       <a href={withBase('/math/')}>数学</a>
     </nav>
