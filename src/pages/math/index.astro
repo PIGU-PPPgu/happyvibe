@@ -1,5 +1,6 @@
 ---
-/** 数学同步课的册列表。现在只有北师大版七年级上册一册。 */
+/** 数学同步课的册列表：每册一张卡片，写明章、节的数目和已经上线的节数。 */
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../../components/pigou/Card.astro';
 import '../../styles/course.css';
@@ -7,6 +8,8 @@ import { COURSE_BOOKS } from '../../data/courses';
 import { withBase } from '../../lib/urls';
 
 const books = COURSE_BOOKS.filter((b) => b.subject === 'math');
+const ready = (await getCollection('courses')).filter((e) => e.data.status === 'ready');
+const online = (slug: string) => ready.filter((e) => e.data.book === slug).length;
 ---
 
 <BaseLayout title="数学同步课" description="跟着教材一节一节学：从例子进入、讲清楚、动手、练一练、过关检测。">
@@ -18,7 +21,7 @@ const books = COURSE_BOOKS.filter((b) => b.subject === 'math');
         books.map((b) => (
           <Card title={`${b.edition}${b.volume}`}>
             <p>
-              {b.chapters.length} 章，{b.chapters.reduce((n, c) => n + c.lessons.length, 0)} 节。
+              {b.chapters.length} 章，{b.chapters.reduce((n, c) => n + c.lessons.length, 0)} 节，已上线 {online(b.slug)} 节。
               <a href={withBase(`/math/${b.slug}/`)}>进入目录</a>
             </p>
           </Card>
