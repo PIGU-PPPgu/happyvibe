@@ -1,0 +1,328 @@
+/* 拼一拼。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和 1.2 的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-c: #efece7;
+  --isl-c-edge: #857b8c;
+  --isl-c-ink: #2b2330;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+  --isl-d: #cfeee4;
+  --isl-d-edge: #1f7a5c;
+  --isl-d-ink: #0f3d2c;
+  --isl-e: #dbe9fb;
+  --isl-e-edge: #2b5fa8;
+  --isl-e-ink: #153a6b;
+  --isl-n: #fbe1de;
+  --isl-n-edge: #b3261e;
+  --isl-n-ink: #6d1410;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-c: #3d3549;
+  --isl-c-edge: #b0a4bf;
+  --isl-c-ink: #f6eefb;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+  --isl-d: #1f5f4e;
+  --isl-d-edge: #7fd6b6;
+  --isl-d-ink: #dffaf0;
+  --isl-e: #203a5c;
+  --isl-e-edge: #8ab8f0;
+  --isl-e-ink: #e6f0ff;
+  --isl-n: #5a1f24;
+  --isl-n-edge: #ff8a80;
+  --isl-n-ink: #ffd9d6;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.cut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.cut-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 400px;
+  padding: var(--pg-space-4) var(--pg-space-4) var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 图 ---------- */
+.cut-svg {
+  display: block;
+  width: min(440px, 100%);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cut-svg text {
+  font-family: var(--isl-sans);
+  pointer-events: none; /* 字写在块上面，点字也算点底下的东西 */
+}
+/* 原来那张纸的边：剪开以后画成虚线，提醒纸原来多大 */
+.cut-ghost {
+  fill: none;
+  stroke: var(--isl-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.cut-svg[data-stage='1'] .cut-ghost,
+.cut-svg[data-stage='2'] .cut-ghost {
+  opacity: 0.55;
+}
+/* 涂色的纸：没剪开时是一个 L 形，一种颜色；剪开以后上面一块紫、下面那一块黄 */
+.cut-piece {
+  stroke: var(--isl-paper);
+  stroke-width: 0;
+  transition: fill 0.3s;
+}
+.cut-svg[data-stage='0'] .cut-piece {
+  fill: var(--isl-a);
+  stroke-width: 0;
+}
+.cut-svg[data-stage='0'] .cut-piece-b {
+  fill: var(--isl-a);
+}
+.cut-svg[data-stage='1'] .cut-piece-a,
+.cut-svg[data-stage='2'] .cut-piece-a {
+  fill: var(--isl-a);
+}
+.cut-svg[data-stage='1'] .cut-piece-b,
+.cut-svg[data-stage='2'] .cut-piece-b {
+  fill: var(--isl-b);
+}
+/* 每一块自己的边线 */
+.cut-outline {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: stroke 0.3s;
+}
+.cut-piece-b .cut-outline,
+.cut-svg[data-stage='1'] .cut-outline.is-b,
+.cut-svg[data-stage='2'] .cut-outline.is-b {
+  stroke: var(--isl-b-edge);
+}
+/* 剪开后两块之间露一条细缝（纸的底色），看得出是两块 */
+.cut-svg[data-stage='1'] .cut-piece-a,
+.cut-svg[data-stage='2'] .cut-piece-a {
+  stroke-width: 0;
+}
+.cut-cutline {
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.cut-svg[data-stage='1'] .cut-cutline {
+  opacity: 0.9;
+}
+/* 用数字时的方格 */
+.cut-grid {
+  stroke: var(--isl-dot);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.cut-dim {
+  stroke: var(--isl-ink);
+  stroke-width: 1;
+}
+.cut-tx {
+  fill: var(--isl-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cut-name {
+  fill: var(--isl-a-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+.cut-name.is-b {
+  fill: var(--isl-b-ink);
+  font-size: 13px;
+}
+.cut-svg [data-only] {
+  transition: opacity 0.2s;
+}
+/* 下面边上的圆点：按住它拖，改变 b */
+.cut-knob {
+  fill: var(--isl-paper);
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+}
+.cut-knob-glyph {
+  fill: var(--isl-ink);
+}
+.cut-knob-g,
+.cut-hit {
+  cursor: ew-resize;
+  touch-action: none;
+}
+.cut-hit {
+  stroke: transparent;
+  stroke-width: 28;
+  pointer-events: stroke;
+}
+.cut-knob-g {
+  pointer-events: none;
+}
+
+/* ---------- 式子、用数检验 ---------- */
+.cut-formula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.26em;
+  align-items: baseline;
+  justify-content: center;
+  min-height: 2.4em;
+  margin: var(--pg-space-4) 0 0;
+  color: var(--isl-ink);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-align: center;
+}
+.cut-formula sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.cut-real {
+  min-height: 1.7em;
+  margin: var(--pg-space-2) 0 0;
+  color: var(--isl-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+.cut-real sup,
+.cut-line sup {
+  position: relative;
+  top: -0.35em;
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* ---------- 右边的控件 ---------- */
+.cut-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.cut-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.cut-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.cut-slider {
+  width: 100%;
+}
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.cut-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.cut-slider .pg-slider__header {
+  font-size: 14px;
+}
+.cut-line {
+  min-height: 6.6em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.cut-actions .pg-button {
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .cut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cut-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .cut-formula {
+    font-size: 21px;
+  }
+  .cut-real {
+    font-size: 14px;
+  }
+  .cut-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+  .cut-line {
+    min-height: 0;
+  }
+}
+
+/* 自测、或者系统设了减少动效：不要过渡 */
+:root.is-instant .cut-piece,
+:root.is-instant .cut-ghost,
+:root.is-instant .cut-cutline,
+:root.is-instant .cut-outline,
+:root.is-instant [data-only] {
+  transition: none;
+}
