@@ -174,6 +174,12 @@ function renderAsk() {
 function renderOut() {
   const p = cur(), s = cs();
   let out = '';
+  if (s.ph === 0) {
+    // 还没认公式：用不上公式的题，说明和结果先不出来（一出来就写着「只能照多项式乘多项式算」，等于把答案亮出来）
+    outEl.innerHTML = '';
+    outEl.hidden = true;
+    return;
+  }
   if (p.type === 'none') out += `<p class="sp-why">${p.why}</p>`;
   else if (s.a) out += `<p class="sp-map">${fmt(p.mapA)}${s.b ? `；${fmt(p.mapB)}` : ''}</p>`;
   if (p.type === 'none' || s.b) out += p.out.map((l) => `<p class="sp-res">${fmt(l)}</p>`).join('');
@@ -477,6 +483,7 @@ selfTest(() => {
 
   // ---------- 不能用公式 ----------
   go(1);
+  check('第二题一出来：下面空着，说明和结果要等认对了才出来（一出来就写「只能照多项式乘多项式算」，等于把答案亮出来了）', txt(outEl) === '' && outEl.hidden && choices().length === 3, txt(outEl));
   check('第二题 (x+2)(x+3)：认错了会说 2 和 3 不是互为相反数', (click(choices()[0]), lineEl.textContent === '不对。x 和 x 是相同的，可是 2 和 3 不是互为相反数。再选一次。' && cs().ph === 0));
   click(choices()[2]);
   check('认对了：直接做完，说明和结果一起出来，没有要点亮的项；认错过一次，不算自己认出来的', cs().ph === 2 && !cs().solo && prompt().startsWith('这道题用不上公式') && txt(outEl).includes('2 和 3 不是互为相反数') && txt(outEl).includes('= x² + 5x + 6') && litCount('is-a') === 0 && lineEl.textContent.endsWith('再按「下一题」。'), txt(outEl));
