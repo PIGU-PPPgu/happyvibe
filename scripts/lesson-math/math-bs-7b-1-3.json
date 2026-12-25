@@ -1,0 +1,152 @@
+{
+  "_lesson": "src/content/courses/math-bs-7b/1-3.md",
+  "_allow": [
+    "a+b = −3",
+    "(a+b)² = (−3)²",
+    "2(a+b)² = 2×(−3)²",
+    "(a+b)²−2ab = 25−6"
+  ],
+  "_inputs": {
+    "t1": "(3x−2y)(3x+2y)",
+    "t2": "(2x−3)²",
+    "t3": "998²"
+  },
+  "q4": {
+    "kind": "result",
+    "expr": "(2x+5y)(2x−5y)"
+  },
+  "q5": {
+    "kind": "result",
+    "expr": "(−m+n)(−m−n)"
+  },
+  "q6": {
+    "kind": "result",
+    "expr": "(a−b)(−a−b)"
+  },
+  "q7": {
+    "kind": "result",
+    "expr": "a²−b²"
+  },
+  "q9": {
+    "kind": "result",
+    "expr": "a²−b²"
+  },
+  "q10": {
+    "kind": "result",
+    "expr": "59×61"
+  },
+  "q11": {
+    "kind": "result",
+    "expr": "103×97"
+  },
+  "q12": {
+    "kind": "result",
+    "expr": "(2x−5)(2x+5)−2x(x−3)"
+  },
+  "q13": {
+    "kind": "result",
+    "expr": "(m+3)²"
+  },
+  "q14": {
+    "kind": "result",
+    "expr": "(a+b)²"
+  },
+  "q16": {
+    "kind": "result",
+    "expr": "(a−b)²"
+  },
+  "q17": {
+    "kind": "result",
+    "expr": "(a−b)²"
+  },
+  "q18": {
+    "kind": "result",
+    "expr": "(2x−3)²"
+  },
+  "q19": {
+    "kind": "result",
+    "expr": "(mn−a)²"
+  },
+  "q21": {
+    "kind": "result",
+    "expr": "102²"
+  },
+  "q22": {
+    "kind": "result",
+    "expr": "197²"
+  },
+  "q23": {
+    "kind": "result",
+    "expr": "(a+b+3)(a+b−3)"
+  },
+  "q24": {
+    "kind": "result",
+    "expr": "[(a+b)(a−b)]²"
+  },
+  "q25": {
+    "kind": "result",
+    "expr": "2mn"
+  },
+  "q27": {
+    "kind": "notequal",
+    "expr": "a²−b²"
+  },
+  "q28": {
+    "kind": "right"
+  },
+  "q29": {
+    "kind": "result",
+    "expr": "(x+7y)(x−7y)"
+  },
+  "q30": {
+    "kind": "result",
+    "expr": "(−4x+3y)(−4x−3y)"
+  },
+  "q31": {
+    "kind": "result",
+    "expr": "(2m+3)²"
+  },
+  "q32": {
+    "kind": "result",
+    "expr": "((1/2)x+2y)²"
+  },
+  "q33": {
+    "kind": "result",
+    "expr": "96²"
+  },
+  "q34": {
+    "kind": "result",
+    "expr": "(0.2x−0.3)(0.2x+0.3)"
+  },
+  "q35": {
+    "kind": "result",
+    "expr": "(3x−2)²"
+  },
+  "q36": {
+    "kind": "result",
+    "expr": "(x+2y)(x−2y)+(x+1)(x−1)"
+  },
+  "q37": {
+    "kind": "result",
+    "expr": "x(x−1)−(x−1/3)(x+1/3)"
+  },
+  "q38": {
+    "kind": "result",
+    "expr": "(x+3y)²−x²"
+  },
+  "q39": {
+    "kind": "result",
+    "expr": "(−a+b)²"
+  },
+  "q40": {
+    "kind": "right"
+  },
+  "q41": {
+    "kind": "result",
+    "expr": "(2x−y)²−4(x−y)(x+2y)"
+  },
+  "q43": {
+    "kind": "result",
+    "expr": "(a+b)⁴"
+  }
+}
