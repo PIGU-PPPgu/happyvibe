@@ -1,0 +1,421 @@
+/* 认一认。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和 1.2 的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/slider/slider.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-c: #efece7;
+  --isl-c-edge: #857b8c;
+  --isl-c-ink: #2b2330;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+  --isl-d: #cfeee4;
+  --isl-d-edge: #1f7a5c;
+  --isl-d-ink: #0f3d2c;
+  --isl-e: #dbe9fb;
+  --isl-e-edge: #2b5fa8;
+  --isl-e-ink: #153a6b;
+  --isl-n: #fbe1de;
+  --isl-n-edge: #b3261e;
+  --isl-n-ink: #6d1410;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-c: #3d3549;
+  --isl-c-edge: #b0a4bf;
+  --isl-c-ink: #f6eefb;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+  --isl-d: #1f5f4e;
+  --isl-d-edge: #7fd6b6;
+  --isl-d-ink: #dffaf0;
+  --isl-e: #203a5c;
+  --isl-e-edge: #8ab8f0;
+  --isl-e-ink: #e6f0ff;
+  --isl-n: #5a1f24;
+  --isl-n-edge: #ff8a80;
+  --isl-n-ink: #ffd9d6;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.sp-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-3);
+  min-height: 470px;
+  padding: var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+/* 看成绩时这一块整个藏起来；[hidden] 压不过上面的 display，要自己写 */
+.sp-stage > [hidden] {
+  display: none;
+}
+
+/* ---------- 题目 ---------- */
+.sp-eq {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ---------- 两个因式，一项一张卡片 ---------- */
+.sp-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pg-space-2) var(--pg-space-3);
+}
+.sp-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sp-tag {
+  margin-right: 6px;
+  color: var(--isl-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sp-paren {
+  font-size: 30px;
+  font-weight: 600;
+}
+.sp-times {
+  font-size: 26px;
+  font-weight: 600;
+}
+.sp-chip {
+  min-width: 64px;
+  min-height: 52px;
+  padding: 4px 16px;
+  border: 1.5px solid var(--pg-line);
+  border-radius: 12px;
+  background: var(--isl-c);
+  color: var(--isl-c-ink);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+/* 相同的一项紫，互为相反数的一项黄，和「拆一拆」里 a、b 的颜色一样 */
+.sp-chip.is-a {
+  background: var(--isl-a);
+  border-color: var(--isl-a-edge);
+  color: var(--isl-a-ink);
+}
+.sp-chip.is-b {
+  background: var(--isl-b);
+  border-color: var(--isl-b-edge);
+  color: var(--isl-b-ink);
+}
+.sp-chip.is-bad {
+  background: var(--isl-n);
+  border-color: var(--isl-n-edge);
+  color: var(--isl-n-ink);
+  animation: sp-shake 0.3s;
+}
+.sp-chip:focus-visible {
+  outline: 2px solid var(--pg-brand-primary);
+  outline-offset: 2px;
+}
+@keyframes sp-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------- 现在要做什么 ---------- */
+.sp-ask {
+  text-align: center;
+}
+.sp-prompt {
+  margin: 0 0 var(--pg-space-3);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sp-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-3);
+  justify-content: center;
+}
+.sp-choice {
+  min-height: 48px;
+  padding: 6px 20px;
+  border: 1.5px solid var(--pg-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--isl-ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-choice.is-wrong {
+  background: var(--isl-n);
+  border-color: var(--isl-n-edge);
+  color: var(--isl-n-ink);
+  animation: sp-shake 0.3s;
+}
+.sp-choice:focus-visible {
+  outline: 2px solid var(--pg-brand-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 说明和结果 ---------- */
+.sp-out {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+}
+.sp-map,
+.sp-why {
+  margin: 0 0 var(--pg-space-1);
+  color: var(--isl-muted);
+  font-size: 15px;
+  line-height: 1.9;
+}
+.sp-res {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.sp-ta,
+.sp-tb {
+  padding: 0 0.3em;
+  border-radius: 0.36em;
+}
+.sp-ta {
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+}
+.sp-tb {
+  background: var(--isl-b);
+  color: var(--isl-b-ink);
+}
+
+/* ---------- 成绩 ---------- */
+.sp-sumwrap {
+  display: flex;
+  justify-content: center;
+  padding: var(--pg-space-4) 0;
+}
+.sp-sum {
+  width: min(520px, 100%);
+  padding: var(--pg-space-5);
+  border: 1px solid var(--isl-line);
+  border-radius: 16px;
+  background: var(--isl-c);
+  text-align: center;
+}
+.sp-sum-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+.sp-sum-list {
+  margin: var(--pg-space-3) 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 2;
+  text-align: left;
+}
+.sp-sum-list b {
+  color: var(--pg-brand-primary);
+  font-size: 20px;
+}
+.sp-sum-tip {
+  margin: 0 0 var(--pg-space-4);
+  color: var(--isl-muted);
+  font-size: 14px;
+}
+
+/* ---------- 十一个题号 ---------- */
+.sp-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pg-space-2);
+  margin-top: var(--pg-space-2);
+}
+.sp-label {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sp-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.sp-dot {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--pg-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--isl-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-dot.is-part {
+  background: var(--isl-c);
+  color: var(--isl-ink);
+}
+/* 自己做对的紫，看了提示的黄 */
+.sp-dot.is-ok {
+  background: var(--isl-a);
+  border-color: var(--isl-a-edge);
+  color: var(--isl-a-ink);
+}
+.sp-dot.is-help {
+  background: var(--isl-b);
+  border-color: var(--isl-b-edge);
+  color: var(--isl-b-ink);
+}
+.sp-dot.is-cur {
+  box-shadow: 0 0 0 2px var(--pg-brand-primary);
+}
+.sp-dot:focus-visible {
+  outline: 2px solid var(--pg-brand-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 右边的控件 ---------- */
+.sp-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.sp-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sp-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sp-line {
+  min-height: 7.4em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.sp-actions {
+  display: flex;
+  gap: var(--pg-space-2);
+}
+.sp-actions .pg-button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .sp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .sp-eq {
+    font-size: 24px;
+  }
+  .sp-chip {
+    min-width: 52px;
+    min-height: 46px;
+    padding: 4px 10px;
+    font-size: 20px;
+  }
+  .sp-tag {
+    margin-right: 2px;
+    font-size: 12px;
+  }
+  .sp-paren {
+    font-size: 26px;
+  }
+  .sp-res {
+    font-size: 18px;
+  }
+  .sp-choice {
+    min-height: 44px;
+    padding: 4px 14px;
+    font-size: 16px;
+  }
+  .sp-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+  .sp-line {
+    min-height: 0;
+  }
+}
+
+/* 自测、或者系统设了减少动效：不要过渡、不要抖 */
+:root.is-instant .sp-chip,
+:root.is-instant .sp-choice {
+  transition: none;
+  animation: none;
+}
