@@ -144,9 +144,9 @@ def bundle(slug):
 
 
 def stage_hash(slug):
-    """画面代码的指纹（不含配音时长）：变了，已有的帧全部作废"""
+    """画面代码的指纹（不含配音时长）：变了，已有的帧全部作废。片目录里的 js 都算（分镜，和速写片自带的字体、字形）"""
     h = hashlib.sha1()
-    for f in [SRC / slug / 'stage.js', *sorted((SRC / '_shared').glob('**/*')), *([SRC / slug / 'style.css'] if (SRC / slug / 'style.css').exists() else [])]:
+    for f in [*sorted((SRC / slug).glob('*.js')), *sorted((SRC / '_shared').glob('**/*')), *([SRC / slug / 'style.css'] if (SRC / slug / 'style.css').exists() else [])]:
         if f.is_file():
             h.update(f.read_bytes())
     return h.hexdigest()

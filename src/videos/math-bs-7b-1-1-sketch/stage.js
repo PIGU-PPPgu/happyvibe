@@ -5,6 +5,8 @@
 // 只有一支笔：每一段里按顺序落笔（seq），每一串最晚在 until 之前画完，赶不上就整体加快。
 import { start, timeline } from '../_shared/lib.js';
 import { createSketch, textWidth, ell, bez, rrect } from '../_shared/sketch/engine.js';
+import ZH_FONTS from './fonts.js'; // 这支片纸面上的中文：龙藏体子集和字形骨架，由 sketch_fonts.py 按 page-zh.txt 生成
+import ZH_GLYPHS from './glyphs.js';
 import script from './video.json';
 import timing from './timing.json';
 
@@ -414,7 +416,7 @@ const CAM = [
   [253.0, 7, 640, 360, 1.0, 0.6],
 ].map(([t, k, x, y, z, r, e]) => ({ t, x, y: kY(k) + y, z, r, k: e }));
 
-const sk = createSketch({ W, H, frame: document.getElementById('frame'), pages: PAGES, cam: CAM });
+const sk = createSketch({ W, H, frame: document.getElementById('frame'), pages: PAGES, cam: CAM, fonts: ZH_FONTS, glyphs: ZH_GLYPHS });
 // 共用舞台只管时间轴、字幕和片头片尾：每一场把全片的时刻交给速写引擎去画
 const scenes = script.scenes.map((sc) => ({ id: sc.id, make: () => ({ update(local) { sk.render(sc.t0 + local); return ''; } }) }));
 sk.ready

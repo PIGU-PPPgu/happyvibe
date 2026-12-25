@@ -4,8 +4,9 @@
 // 铅笔笔触、颗粒阈值、错位色块、按骨架写字、镜头、触控笔的做法照 Lemo-Opuscar 的「平板速写讲解」
 // （https://lemomo-ai.github.io/lemo-opuscar/zh/styles/ipad-sketch/ 的风格说明和示例引擎），这里是自己重写的。
 // 纸面坐标：x 从 0 到 W，y 全片连续（第 k 段占 k·H 到 (k+1)·H）。缓冲按 S 倍存，颗粒永远跟着纸走，不在屏幕上生成。
-import FONTS from './fonts.js'; // 由 ~/src/happyvibe-videos/tools/sketch_fonts.py 生成
+import FONTS from './fonts.js'; // 风格包自带的：Caveat 两份（字母、数字）。由 ~/src/happyvibe-videos/tools/sketch_fonts.py <仓库根> --latin 生成
 import GLYPHS from './glyphs.js';
+// 每支片自己的中文字体和字形在片目录的 fonts.js、glyphs.js 里，建纸时由 fonts、glyphs 两个参数传进来（createSketch）
 
 const S = 2; // 缓冲倍率：推近两倍多时颗粒还是清楚的
 const MX = 80;
@@ -189,6 +190,8 @@ function along(P, d) {
 }
 /** 圆角矩形的一圈点：从右上角起顺时针 */
 export function rrect(x, y, w, h, r, n = 6) {
+  if (!(r > 0)) r = 0; // 没给圆角就是直角
+  r = Math.min(r, w / 2, h / 2); // 圆角比边还长时四个角会打结
   const P = [];
   const cs = [
     [x + w - r, y + r, -Math.PI / 2],
@@ -198,6 +201,24 @@ export function rrect(x, y, w, h, r, n = 6) {
   ];
   for (const [cx, cy, a0] of cs) for (let i = 0; i <= n; i++) P.push([cx + (Math.cos(a0 + ((Math.PI / 2) * i) / n)) * r, cy + (Math.sin(a0 + ((Math.PI / 2) * i) / n)) * r]);
   return P;
+}
+/** 一圈里长边紧挨着短弧（圆角方框就是这样）时，样条过了拐角会顺着长边甩出去一小截，边越长甩得越远。把长边切成和短弧差不多的段就不甩了；各段本来差不多长的（三角形、随手画的圈）不动 */
+function evenSegs(P, ratio = 8) {
+  let shortest = Infinity;
+  for (let i = 1; i < P.length; i++) {
+    const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    if (l > 0.75) shortest = Math.min(shortest, l);
+  }
+  const cap = shortest * ratio;
+  if (!(cap < 48)) return P;
+  const out = [P[0]];
+  for (let i = 1; i < P.length; i++) {
+    const a = P[i - 1];
+    const b = P[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / cap));
+    for (let j = 1; j <= n; j++) out.push([a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]);
+  }
+  return out;
 }
 /** 把一列点换个起点 */
 function rotList(P, k) {
@@ -467,8 +488,8 @@ export function textWidth(runs, size, o = {}) {
   }
   return w;
 }
-/** 手写的字：按字体的骨架一笔一笔写出来。runs 是几段字，每段可以换字体、上下挪、缩放（指数写在右上角） */
-function makeText(pg, x, y, size, runs, o) {
+/** 手写的字：按字体的骨架一笔一笔写出来。runs 是几段字，每段可以换字体、上下挪、缩放（指数写在右上角）；GL 是字形骨架 */
+function makeText(pg, x, y, size, runs, o, GL) {
   const lay = o.layer || 'graph';
   const jit = o.jit ?? 0.6;
   const rot = o.rot || 0;
@@ -482,7 +503,7 @@ function makeText(pg, x, y, size, runs, o) {
     const f = st.f || o.f || 'CB';
     const fs = size * (st.s || 1);
     const dy0 = (st.dy || 0) * size;
-    const G = GLYPHS[f];
+    const G = GL[f];
     for (const ch of [...txt]) {
       const adv = advance(f, fs, ch) * (o.sp ?? 1) + (o.track || 0);
       const dy = dy0 + rnd(-1, 1) * jit * size * 0.025;
@@ -807,9 +828,12 @@ class Page {
 /**
  * 建整支片的纸。pages 是每一段的画法 build(p)，p 是这一段的笔：pen、blob、text、chip、card、seq……
  * cam 是镜头的关键帧 [{ t, x, y, z, r, k }]（纸面坐标，z 是倍数，r 是度数，k 是这一下怎么动：g 手势、i 加速、p 顿一下）。
+ * fonts、glyphs 是这支片自己的中文字体和字形骨架（片目录里的 fonts.js、glyphs.js，由 sketch_fonts.py 生成），和风格包自带的合起来用。
  * 返回 { ready, render(t), canvas }；画面挂在一个 canvas 上，盖在共用舞台的最上面。
  */
-export function createSketch({ W, H, frame, pages: defs, cam: CAM }) {
+export function createSketch({ W, H, frame, pages: defs, cam: CAM, fonts = {}, glyphs = {} }) {
+  const FACES = { ...FONTS, ...fonts };
+  const GL = { ...GLYPHS, ...glyphs };
   BW = Math.round((W + 2 * MX) * S);
   BH = Math.round((H + 2 * MY) * S);
   const canvas = mk(W, H);
@@ -827,7 +851,7 @@ export function createSketch({ W, H, frame, pages: defs, cam: CAM }) {
   const rushed = [];
 
   const ready = (async () => {
-    for (const [name, b64] of Object.entries(FONTS)) {
+    for (const [name, b64] of Object.entries(FACES)) {
       const face = new FontFace(`SK-${name}`, `url(data:font/ttf;base64,${b64})`);
       await face.load();
       document.fonts.add(face);
@@ -858,7 +882,7 @@ export function createSketch({ W, H, frame, pages: defs, cam: CAM }) {
     const up = (P) => P.map(([x, y]) => [x, y + pg.y0]);
     const pen = (pts, o = {}) => makePen(pg, up(pts), o);
     const blob = (poly, col, o = {}) => makeBlob(pg, up(poly), col, o);
-    const text = (x, y, size, runs, o = {}) => makeText(pg, x, y + pg.y0, size, normRuns(runs), o);
+    const text = (x, y, size, runs, o = {}) => makeText(pg, x, y + pg.y0, size, normRuns(runs), o, GL);
     const erase = (poly, o = {}) => makeErase(pg, up(poly), o);
     /** 碎块：一块颜色被打散，小块往四周飞出去、往下落（消掉的一对因数） */
     const burst = (x, y, col, n = 16) => {
@@ -893,7 +917,7 @@ export function createSketch({ W, H, frame, pages: defs, cam: CAM }) {
     /** 起稿的细线：浅、快 */
     const light = (pts, o = {}) => pen(pts, { layer: 'light', w: 1.5, p: 0.9, ta: 0.05, tb: 0.1, wob: 0.6, ...o });
     /** 闭合的一圈：从起点画过去，收尾压一点 */
-    const loop = (poly, o = {}) => pen(poly.concat(poly.slice(0, Math.max(2, poly.length >> 3))), o);
+    const loop = (poly, o = {}) => pen(evenSegs(poly.concat(poly.slice(0, Math.max(2, poly.length >> 3)))), o);
     const circle = (cx, cy, r, o = {}) => {
       const a0 = o.a0 ?? rnd(0, TAU);
       const turn = o.turn ?? 1.07;
