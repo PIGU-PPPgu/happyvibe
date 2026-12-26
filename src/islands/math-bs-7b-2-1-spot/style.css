@@ -1,0 +1,246 @@
+/* 认一认。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和 1.4 的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-a-edge: #6c2068;
+  --isl-d-edge: #1f7a5c;
+  --isl-miss: #b3261e;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a-edge: #d3a8ec;
+  --isl-d-edge: #7fd6b6;
+  --isl-miss: #ff8a80;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.sp-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 480px;
+  padding: var(--pg-space-4);
+}
+
+/* ---------- 画面 ---------- */
+.sp-task {
+  margin: 0 0 var(--pg-space-3);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+.sp-svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
+  touch-action: manipulation;
+  user-select: none;
+}
+.sp-svg text {
+  fill: var(--isl-ink);
+  stroke: var(--isl-paper);
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-family: var(--isl-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+/* 图上的线和字都不接鼠标，点下去落在角和线段的范围上 */
+.sp-line,
+.sp-dash,
+.sp-arc,
+.sp-pt,
+.sp-ball,
+.sp-right,
+.sp-svg text {
+  pointer-events: none;
+}
+.sp-line {
+  stroke: var(--isl-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.sp-dash {
+  stroke: var(--isl-muted);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 6;
+}
+.sp-pt {
+  fill: var(--isl-ink);
+}
+.sp-ball {
+  fill: var(--isl-a-edge);
+}
+.sp-right {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sp-arc {
+  fill: none;
+  stroke: var(--isl-muted);
+  stroke-width: 1.4;
+}
+.sp-num {
+  font-size: 17px;
+}
+
+/* ---------- 能点的范围 ---------- */
+.sp-hit {
+  cursor: pointer;
+  transition: fill 160ms ease-out, stroke 160ms ease-out;
+}
+.sp-wedge {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+}
+.sp-seg {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  stroke-width: 18;
+}
+.sp-wedge.is-found {
+  fill: color-mix(in srgb, var(--isl-a-edge) 32%, transparent);
+  stroke: var(--isl-a-edge);
+}
+.sp-seg.is-found {
+  stroke: color-mix(in srgb, var(--isl-a-edge) 42%, transparent);
+}
+.sp-wedge.is-miss {
+  fill: color-mix(in srgb, var(--isl-miss) 30%, transparent);
+  stroke: var(--isl-miss);
+}
+.sp-seg.is-miss {
+  stroke: color-mix(in srgb, var(--isl-miss) 45%, transparent);
+}
+.sp-hit:focus-visible {
+  outline: 3px solid var(--isl-a-edge);
+  outline-offset: 2px;
+}
+.sp-note {
+  max-width: 440px;
+  margin: var(--pg-space-2) auto 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---------- 右边的控件 ---------- */
+.sp-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.sp-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sp-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sp-progress {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.sp-line {
+  min-height: 7.4em;
+  margin: 0;
+  padding: var(--pg-space-2) var(--pg-space-3);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--isl-ink) 7%, transparent);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.sp-line.is-ok {
+  background: color-mix(in srgb, var(--isl-d-edge) 15%, transparent);
+}
+.sp-dots {
+  display: flex;
+  gap: var(--pg-space-2);
+}
+.sp-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--isl-line);
+}
+.sp-dot.is-now {
+  background: var(--isl-ink);
+}
+.sp-dot.is-done {
+  background: var(--isl-d-edge);
+}
+.sp-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.sp-actions .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+}
+.sp-actions .pg-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+@media (max-width: 640px) {
+  .sp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .sp-task {
+    font-size: 18px;
+  }
+  .sp-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}
