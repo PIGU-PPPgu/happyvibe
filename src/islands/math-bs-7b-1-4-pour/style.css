@@ -1,0 +1,262 @@
+/* 倒一倒。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和 1.4 的另两个小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+@import "../../components/pigou/slider/slider.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-c: #efece7;
+  --isl-c-edge: #857b8c;
+  --isl-c-ink: #2b2330;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-d: #cfeee4;
+  --isl-d-edge: #1f7a5c;
+  --isl-d-ink: #0f3d2c;
+  --isl-w: #9fd3f2;
+  --isl-w-ink: #13557f;
+  --isl-wall: #efe6d2;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-c: #3d3549;
+  --isl-c-edge: #b0a4bf;
+  --isl-c-ink: #f6eefb;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-d: #1f5f4e;
+  --isl-d-edge: #7fd6b6;
+  --isl-d-ink: #dffaf0;
+  --isl-w: #3d8fc9;
+  --isl-w-ink: #bfe4fa;
+  --isl-wall: #5a4a72;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.cp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.cp-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 430px;
+  padding: var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 画面 ---------- */
+.cp-svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+}
+.cp-svg text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+.cp-svg .cp-lab {
+  fill: var(--isl-muted);
+  font-size: 14px;
+}
+.cp-svg .cp-dim {
+  stroke: var(--isl-muted);
+  stroke-width: 1.5;
+  fill: none;
+}
+.cp-svg .cp-head {
+  fill: var(--isl-muted);
+}
+.cp-svg .cp-ground {
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+}
+.cp-svg .cp-fill {
+  stroke: none;
+  fill: var(--isl-wall);
+}
+.cp-svg .cp-wall {
+  stroke: var(--isl-ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.cp-svg .cp-body {
+  stroke: var(--isl-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  fill: none;
+}
+.cp-svg .cp-top {
+  stroke: var(--isl-ink);
+  stroke-width: 2.5;
+  fill: var(--isl-c);
+}
+/* 满桶：桶口就是水面 */
+.cp-svg .cp-top-full {
+  fill: var(--isl-w);
+}
+.cp-svg .cp-water {
+  fill: var(--isl-w);
+}
+.cp-svg .cp-stream {
+  stroke: var(--isl-w);
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+}
+.cp-svg .cp-level {
+  stroke: var(--isl-w-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.cp-svg .cp-h {
+  fill: var(--isl-w-ink);
+}
+
+/* ---------- 式子和记录 ---------- */
+.cp-formula {
+  min-height: 2.4em;
+  margin: var(--pg-space-3) 0 0;
+  color: var(--isl-ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.cp-formula sup {
+  position: relative;
+  top: -0.45em;
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.cp-formula .cp-op {
+  margin: 0 0.3em;
+  color: var(--isl-muted);
+}
+.cp-qmark {
+  color: var(--isl-d-ink);
+}
+.cp-nw {
+  white-space: nowrap;
+}
+.cp-log {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  min-height: calc(3 * 1.7em + 16px);
+  margin: var(--pg-space-3) auto 0;
+  padding: var(--pg-space-2) var(--pg-space-4);
+  border: 1px solid var(--isl-line);
+  border-radius: 12px;
+  color: var(--isl-ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+  list-style: none;
+}
+.cp-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pg-space-2);
+}
+.cp-log .cp-empty {
+  color: var(--isl-muted);
+}
+
+/* ---------- 右边的控件 ---------- */
+.cp-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.cp-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.cp-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.cp-slider {
+  width: 100%;
+}
+/* 上游的滑杆只让滑块本身接指针，点轨道没有反应；大屏上手指点不准 18 像素的滑块，这里让整条轨道都能点 */
+.cp-slider input[type='range'] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.cp-slider .pg-slider__header {
+  font-size: 14px;
+}
+.cp-slider .pg-slider__header label {
+  color: var(--isl-ink);
+}
+.cp-line {
+  min-height: 6.6em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.cp-actions .pg-button {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cp-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .cp-formula {
+    font-size: 19px;
+  }
+  .cp-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}
