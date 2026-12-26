@@ -1,0 +1,28 @@
+<main class="cc">
+  <section class="cc-stage">
+    <div class="cc-wrap" id="wrap">
+      <div class="cc-board" id="board"></div>
+    </div>
+    <p class="cc-formula" id="formula"></p>
+    <p class="cc-real" id="real"></p>
+  </section>
+  <aside class="cc-side">
+    <div>
+      <h2 class="cc-title">约一约</h2>
+      <p class="cc-desc" id="desc"></p>
+    </div>
+    <div class="cc-field">
+      <span class="cc-label" id="dotsLabel">六道题</span>
+      <div class="cc-dots" id="dots" role="group" aria-labelledby="dotsLabel"></div>
+    </div>
+    <div class="pg-segmented-control cc-mode" id="mode" role="group" aria-label="用字母还是用数字">
+      <button type="button" data-mode="letter" aria-pressed="true">字母</button>
+      <button type="button" data-mode="number" aria-pressed="false">数字</button>
+    </div>
+    <p class="cc-line" id="line" aria-live="polite"></p>
+    <div class="cc-actions">
+      <button type="button" class="pg-button pg-button--outline" id="redo"><span>重新约</span></button>
+      <button type="button" class="pg-button pg-button--primary" id="next"><span>下一题</span></button>
+    </div>
+  </aside>
+</main>
