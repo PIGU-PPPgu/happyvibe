@@ -14,18 +14,21 @@
  *   ```fig rect w=2b,3a h=a,3b names=A,B,C,D   边长是代数式的长方形：w、h 是两条边分成的各段（名字:画出来的长度），
  *                                               names 给每格写名字，fill=序号或名字 涂色，hollow=1 只画线，all=1 标整条边的长（wtotal、htotal）
  *   ```fig row                                 下面每行一张图，排成一行
+ *   ```fig plane pts=A:-3,0;B:3,0;O:0,0,rb@22 lines=AB;CD angs=1:DOB:14;2:AOC:14   平面上的直线、线段、角、方格纸（相交线与平行线起用），
+ *                                               画法和写法在 src/islands/_shared/plane.js，和闯关小件里的题图是同一份
  *
  * 每张图的最后可以写 cap=图注，图注里可以有空格。
  *
  * 题目的选项也能带图，写 figA: solid name=cube 这样。
  * 几何体取自 src/islands/_shared/solids.js，和小件、开场视频是同一份模型。
  * 标记沿用 course.css 里线稿的类名：面 .sf、看得见的线 .se、看不见的线 .sh、字 .st；
- * 另加带边的面 .sq、涂色的面 .sm、截面 .ss、数字 .sn。
+ * 另加带边的面 .sq、涂色的面 .sm、截面 .ss、数字 .sn；平面图里的方格 .sl、角的弧和直角标记 .sa、点 .sd。
  */
 import * as THREE from 'three';
 import { SOLIDS, box, ring } from '../islands/_shared/solids.js';
 import { sectionLoop, tidyLoop } from '../islands/_shared/section.js';
 import { cubeNetClasses, cubeNets } from '../islands/_shared/nets.js';
+import { parsePlane, planeSvg } from '../islands/_shared/plane.js';
 // 展开图的算法和「展开与折叠」小件共用一份；这里转出去，自测（scripts/test_figs.mjs）要用
 export { cubeNetClasses, cubeNets, netFaces, netFolds } from '../islands/_shared/nets.js';
 
@@ -56,7 +59,7 @@ export function parseFig(text: string): Spec {
     body = body.slice(0, c.index).trim();
   }
   const [kind, ...rest] = body.split(/\s+/).filter(Boolean);
-  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect 或 row');
+  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect、plane 或 row');
   const p: Record<string, string> = {};
   // 参数写成「名字=值」；光写一个词的是开关，值当空串
   for (const t of rest) {
@@ -133,6 +136,12 @@ class Pen {
   /** 标一个部位的名字：点落在图的正中，字就写在图里；靠边的字写到图外，用一条细线指过去 */
   tag(at: Pt, text: string) {
     this.tags.push({ at, text });
+  }
+
+  /** 放进一段别处画好的线稿（平面图的 _shared/plane.js）：box 是它画到的范围 [x0, y0, x1, y1] */
+  place(box: [number, number, number, number], svg: string) {
+    this.box(box[0], box[1], box[2], box[3]);
+    this.out.push(svg);
   }
 
   svg(label?: string): string {
@@ -545,7 +554,10 @@ function draw(kind: string, p: Record<string, string>, label?: string): string {
     drawCubes(pen, stacks, p.view ?? 'iso', p.nums === '1');
   } else if (kind === 'shape') drawShape(pen, p);
   else if (kind === 'rect') drawRect(pen, p);
-  else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、rect、row`);
+  else if (kind === 'plane') {
+    const { svg, box } = planeSvg(parsePlane(p));
+    pen.place(box, svg);
+  } else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、rect、plane、row`);
   return pen.svg(label);
 }
 

@@ -483,6 +483,22 @@
   stroke: var(--pg-ink);
   stroke-width: 1;
 }
+/* 平面图里要强调的一条线（_shared/plane.js 的 * 前缀） */
+.co-fig-svg .sb {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 平面图里角的弧和直角标记（_shared/plane.js）：比线细、不填充 */
+.co-fig-svg .sa {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* ---------- 5 正文里的提示块（标记来自 Pigou UI 的卡片与状态标签） ---------- */
 .co-block {

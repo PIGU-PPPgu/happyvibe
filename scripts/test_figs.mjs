@@ -109,6 +109,12 @@ const specs = [
   'rect w=2b h=a names=A',
   'rect w=x:0.6,a−2x:3.6,x:0.6 h=x:0.6,b−2x:2.4,x:0.6 names=-,-,-,-,画面,-,-,-,- fill=4 hollow=1',
   'rect w=b−c,c h=a names=-,C hollow=1 all=1 wtotal=b',
+  'plane pts=A:-2,1;B:2,-1;C:0.3,2;D:-0.3,-2;O:0,0,lb@22 lines=AB;CD angs=1:DOB:14;2:AOC:14;3:COB:14;4:AOD:14 cap=两条直线相交',
+  'plane pts=A:-2,0;B:2,0;C:0,2;D:0,-2;O:0,0,rb lines=AB;CD rights=AOC',
+  'plane grid=6x4 pts=O:0,0;B:3,0;D:0,2;A:-2,1;C:1,3 segs=OB;OD;OA;OC',
+  'plane grid=6x4@0,-1 pts=P:1,1;A:2,0;B:0,0 lines=AB segs=~PB;PA rights=APB',
+  'plane pts=D:-2,0;C:2,0;O:0,0,rb@16;A:-1.3,-2;B:1.3,-2;N:0,-2 lines=DC;ON segs=OA;OB angs=1:DOA:12;2:BOC:12;3:AON:22;4:NOB:22 fill=1 txt=l:2.4,0.3;m:-2.4,-0.3',
+  'plane pts=O:0,0;D:0,-2;B:2,-1 segs=OD;OB angs=1:DOB:20:cw+fill hide=O',
 ];
 for (const s of specs) {
   let html = '';
@@ -121,6 +127,46 @@ for (const s of specs) {
   check(`画得出 ${s}`, !err && html.includes('<svg') && html.includes('viewBox=') && !/NaN|undefined|Infinity/.test(html), err);
 }
 const row = fig.figHtml('row', 'solid name=cube cap=正 方 体\nnet cube=1');
+
+// ---------- 平面图：相交线、垂线（_shared/plane.js，和闯关小件的题图是同一份画法）----------
+const cross = fig.figHtml('plane pts=A:-2,1;B:2,-1;C:0.3,2;D:-0.3,-2;O:0,0,lb@22 lines=AB;CD angs=1:DOB:14;2:AOC:14;3:COB:14;4:AOD:14');
+check(
+  'plane：两条直线、四段弧、五个点、角的名字和点的名字都画上了',
+  (cross.match(/class="se"/g) || []).length === 2 && (cross.match(/class="sa"/g) || []).length === 4 && (cross.match(/class="sd"/g) || []).length === 5 && ['>1<', '>2<', '>3<', '>4<', '>A<', '>B<', '>C<', '>D<', '>O<'].every((t) => cross.includes(t)),
+);
+const strokes = (html, cls) => [...html.matchAll(new RegExp(`<polyline points="([^"]+)" class="${cls}"/>`, 'g'))].map((m) => m[1].split(' ').map((pt) => pt.split(',').map(Number)));
+const low = strokes(fig.figHtml('plane pts=O:0,0;D:0,-2;B:2,-1 hide=O segs=OD;OB angs=1:DOB:20'), 'sa')[0];
+check('plane：角取小于 180° 的那一边（∠DOB 的弧全在 O 的右下方）', low.length >= 8 && low.every(([x, y]) => x >= -0.01 && y > 0), JSON.stringify(low.slice(0, 3)));
+// 从 OB 转到 OC，短的那一边是顺时针：弧不能绕一大圈
+const back = strokes(fig.figHtml('plane pts=O:0,0;C:0,-2;B:2,-1 hide=O segs=OC;OB angs=1:BOC:20'), 'sa')[0];
+check('plane：短的那一边是顺时针时也取短的那一边（∠BOC 的弧全在 O 的右下方、不到四分之一圈）', back.length >= 8 && back.length <= 16 && back.every(([x, y]) => x > -0.01 && y > -0.01), `${back.length} 个点`);
+const round = strokes(fig.figHtml('plane pts=O:0,0;D:0,-2;B:2,-1 hide=O segs=OD;OB angs=1:DOB:20:cw'), 'sa')[0];
+check('plane：写了 cw 就从 OD 起顺时针转一大圈到 OB', round.length > 40 && round.some(([, y]) => y < -10) && round.every(([x]) => x <= 20.01), `${round.length} 个点`);
+const marks = strokes(fig.figHtml('plane pts=A:-2,0;B:2,0;C:0,2;D:0,-2;O:0,0 hide=O lines=AB;CD rights=AOC;BOD'), 'sa');
+check(
+  'plane：直角标记是边长 9 的小正方形的一角，两条边互相垂直',
+  marks.length === 2 && marks.every(([p, q, r]) => near(Math.hypot(q[0] - p[0], q[1] - p[1]), 9) && near(Math.hypot(r[0] - q[0], r[1] - q[1]), 9) && near((p[0] - q[0]) * (r[0] - q[0]) + (p[1] - q[1]) * (r[1] - q[1]), 0)),
+);
+const label = (html, ch) => [...html.matchAll(new RegExp(`<text x="([-\\d.]+)" y="([-\\d.]+)" text-anchor="(\\w+)" class="st">${ch}</text>`, 'g'))].map((m) => m.slice(1).map((v, i) => (i < 2 ? Number(v) : v)));
+const sided = fig.figHtml('plane pts=O:0,0,lb@22;A:2,0;B:-2,0;C:0,2 hide= segs=OA;OB;OC');
+const [ox, oy, oa] = label(sided, 'O')[0];
+// 记的是字的起点，字宽 8.4、高 15：换回名字中心离点多远
+const od = Math.hypot(ox + (oa === 'end' ? 4.2 : 0), oy - 5.4);
+check('plane：点的名字按写的方向写（O 写在左下，离点 22）', ox < 0 && oy > 0 && near(od - 22, 0, 0.1), `${ox},${oy} 离点 ${od.toFixed(1)}`);
+const ends = fig.figHtml('plane pts=A:-2,0.5;B:2,-0.5;C:0,2;D:0,-2;O:0,0,rb lines=AB;CD');
+const [ax] = label(ends, 'A')[0];
+const [cx, cy] = label(ends, 'C')[0];
+check('plane：线头上的点，名字顺着线写到线头外头（A 在左端的外侧，C 在上端的外侧）', ax < -2 * 30 + 1 && cy < -2 * 30 + 1, `${ax},${cy}`);
+const paper = fig.figHtml('plane grid=6x4 pts=O:0,0;B:3,0;D:0,2 segs=OB;OD');
+check('plane：方格纸 6 列 4 行是 7 条竖线、5 条横线', (paper.match(/class="sl" opacity="0.55"/g) || []).length === 12 && (paper.match(/<line /g) || []).length === 12);
+const dash = fig.figHtml('plane pts=P:1,1;A:2,0;B:0,0 segs=AB;~PB;PA');
+check('plane：线段前加 ~ 画成虚线', (dash.match(/class="sh"/g) || []).length === 1 && (dash.match(/class="se"/g) || []).length === 2);
+const bare = fig.figHtml('plane pts=U:-2,0;V:2,0 hide=U,V lines=UV txt=l:2.3,0.25');
+check('plane：只被直线用到的点不写名字时连点也不画，直线上没有多余的点', !bare.includes('class="sd"') && bare.includes('>l<'));
+const thick = fig.figHtml('plane pts=T:0,0;R:0,1 segs=*TR;~TR');
+check('plane：线段前加 * 画成粗线，加 ~ 画成虚线', (thick.match(/class="sb"/g) || []).length === 1 && (thick.match(/class="sh"/g) || []).length === 1);
+const painted = fig.figHtml('plane pts=O:0,0;D:0,-2;B:2,-1 hide=O segs=OD;OB angs=1:DOB:20:fill');
+check('plane：fill 把角涂上色，弧照样画', (painted.match(/class="sm"/g) || []).length === 1 && (painted.match(/class="sa"/g) || []).length === 1);
 check('row 每行一张图，图注里可以有空格', (row.match(/co-fig-item/g) || []).length === 2 && row.includes('正 方 体'));
 
 // ---------- 边长是代数式的长方形 ----------
@@ -137,7 +183,13 @@ const cut = fig.figHtml('rect w=b−c,c h=a names=-,C hollow=1 all=1 wtotal=b');
 check('rect：边上有带减号的段时，整条边的长按 wtotal 写', cut.includes('>b<') && cut.includes('>b−c<') && !cut.includes('b−c+c'));
 
 // ---------- 写错了要报错，不能悄悄画出一张错图 ----------
-for (const bad of ['net cube=12', 'net cube=abc', 'net rows=012', 'net', 'solid name=ball', 'solid name=cube cut=ellipse', 'solid', 'cubes stacks=2x', 'cubes', 'shape', 'shape rows=1a0', 'fig', 'solid cube', 'row', 'rect', 'rect w=2b', 'rect w=2b h=a names=A,B', 'rect w=2b,3a h=a names=A', 'rect w=2b:0 h=a', 'rect w=2b:x h=a', 'rect w= h=a', 'rect w=b−c,c h=a all=1']) {
+for (const bad of [
+  'net cube=12', 'net cube=abc', 'net rows=012', 'net', 'solid name=ball', 'solid name=cube cut=ellipse', 'solid', 'cubes stacks=2x', 'cubes', 'shape', 'shape rows=1a0', 'fig', 'solid cube', 'row', 'rect', 'rect w=2b', 'rect w=2b h=a names=A,B', 'rect w=2b,3a h=a names=A', 'rect w=2b:0 h=a', 'rect w=2b:x h=a', 'rect w= h=a', 'rect w=b−c,c h=a all=1',
+  'plane', 'plane lines=AB', 'plane pts=A:0,0;B:1,0 lines=AC', 'plane pts=A:0,0;B:1,0 lines=ABB', 'plane pts=A:0,0;B:1,0 lines=AB segs=ABA', 'plane pts=A:0,0;B:1,0 rights=OAB',
+  // 直角标记的两边不垂直、角的两边重合：图画出来就是错的，要报错
+  'plane pts=O:0,0;A:1,0;B:1,1 rights=AOB', 'plane pts=O:0,0;A:1,0;B:2,0 angs=1:AOB:14', 'plane pts=O:0,0;A:1,0;B:2,0 angs=1:AB:14',
+  'plane pts=A:0,0;B:x,0', 'plane pts=A:0,0;A:1,0', 'plane pts=AA:0,0', 'plane grid=ax4 pts=A:0,0', 'plane grid=6x4', 'plane pts=A:0,0;B:1,0 angs=1:AOB:14:diag', 'plane pts=A:0,0;B:1,0 angs=1:AOB:x', 'plane pts=A:0,0;B:1,0 txt=a:x,1', 'plane pts=A:0,0;B:1,0 txt=a:1,1:left', 'plane pts=A:0,0;B:1,0 segs=~~AB', 'plane pts=A:0,0,cc@2;B:1,0', 'plane pts=A:0,0;B:1,0 U=0',
+]) {
   let threw = false;
   try {
     fig.figHtml(bad);
