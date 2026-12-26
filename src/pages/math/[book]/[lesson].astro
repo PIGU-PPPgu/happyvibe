@@ -52,7 +52,12 @@ for (const h of headings) {
     outline.push({ id: h.slug, text: h.text, sub: true });
   }
 }
-const ready = new Set((await getCollection('courses')).filter((e) => e.data.status === 'ready').map((e) => `${e.data.chapter}-${e.data.lesson}`));
+// 只认本册的：两册的章、节号会重名，七下的 2.1 上线不能让七上的 2.1 看着像有页面
+const ready = new Set(
+  (await getCollection('courses'))
+    .filter((e) => e.data.status === 'ready' && e.data.book === d.book)
+    .map((e) => `${e.data.chapter}-${e.data.lesson}`)
+);
 const href = (id: string) => withBase(`/math/${book.slug}/${id}/`);
 const bookHref = withBase(`/math/${book.slug}/`);
 const key = lessonKey(book.slug, lessonId);
