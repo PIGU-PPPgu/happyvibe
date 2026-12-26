@@ -19,12 +19,16 @@
     "q34": {"kind": "solve", "lhs": "…", "rhs": "…", "sym": "m"}   lhs = rhs 关于 sym 的解，写在 answer 那一项里
     "q8": {"kind": "value", "expr": "x^{2m}", "given": {"x^m": "3"}}   按已知条件求值，等于 answer 那一项的数
     "q38": {"kind": "approx", "expr": "…", "tol": "0.01"}            四舍五入以后的近似值，相对误差不超过 tol
+    "q5": {"kind": "deg", "expr": "142"}                               选项是「∠2 = 142°」这样的句子或「142°」，只有 answer 那一项写的度数等于 expr
     "_inputs": {"t1": "(−2a²b³)·3ab"}       填空题：accepts 里的每种写法都要等于 expr 的结果
     "_allow": ["2x³·(−3x^m) = −6x^{10}"]    式子链里只在特定条件下成立的等式（题目给的已知条件）
     "_identities": ["(x+3)(x−7) = x²−4x−21"]  课文里靠「M = …」这类定义推出来的等式，单独列出来验
   }
 式子和 expr 都按课文里的写法：−、·、×、÷、^ 和上标数字，字母连写表示相乘。要装 sympy。
-"""
+
+角（相交线与平行线起用）：「∠2 = 180° − 38° = 142°」这样的链里，纯数字的几节照常验等（180 − 38 = 142）；
+有一边是角的名目（∠2 = 142°、∠AOC + ∠BOC = 180°）的几节是图形给的条件或由图形得出的结论，数字上验不了，另列一栏不算对错。
+度数的「°」只是单位，比较时去掉。"""
 import glob
 import json
 import os
@@ -40,7 +44,7 @@ except ImportError:
 
 SUP = {'⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9'}
 # 式子里会出现的字符。全角括号里是中文说明，不算
-MATH = set('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZπ +-−×·÷/^()[]{}=.' + ''.join(SUP))
+MATH = set('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZπ +-−×·÷/^()[]{}=.°∠' + ''.join(SUP))
 ALNUM = re.compile(r'[0-9a-zA-Z]')
 
 
@@ -80,10 +84,18 @@ def div_groups(s):
 
 
 def to_expr(s):
-    """课文里的写法 → sympy 表达式。带汉字的（「无法确定」这种选项）不是式子，报错。"""
+    """课文里的写法 → sympy 表达式。带汉字的（「无法确定」这种选项）不是式子，报错。
+    角的名目 ∠1、∠AOC 各当一个符号；度数的 ° 去掉。"""
     s = s.strip().strip('。；，、:：')
     if re.search(r'[\u4e00-\u9fff]', s):
         raise ValueError(f'不是式子：{s}')
+    # 角的名目换成 α1、α2 这样的占位（首字母后面只能跟数字，不然会被当成连乘），最后再换成叫「∠AOC」的符号
+    angles = {}
+
+    def ang(m):
+        return angles.setdefault(m.group(1), f'α{len(angles) + 1}')
+
+    s = re.sub(r'∠(\d+|[A-Za-z]+)', ang, s.replace('°', ''))
     s = (s.replace('−', '-').replace('·', '*').replace('×', '*').replace('÷', '/').replace(' ', '')
          .replace('[', '(').replace(']', ')'))
     s = re.sub('[⁰¹²³⁴⁵⁶⁷⁸⁹]+', lambda m: '**(' + ''.join(SUP[c] for c in m.group(0)) + ')', s)
@@ -100,7 +112,9 @@ def to_expr(s):
     t = ''.join(out)
     # 小数按分数算：按浮点算，3.5×10^−5 和 0.000035 会对不上
     t = re.sub(r'(?<![0-9^*.])([0-9]+)\.([0-9]+)(?![0-9.])', lambda m: f'Rational({int(m.group(1) + m.group(2))}, 10**{len(m.group(2))})', t)
-    return sp.sympify(t.replace('π', 'pi'), locals={c: sp.Symbol(c) for c in set(s) if c.isalpha() and c != 'π'})
+    local = {c: sp.Symbol(c) for c in set(s) if c.isalpha() and c not in 'πα'}
+    local.update({ph: sp.Symbol('∠' + name) for name, ph in angles.items()})
+    return sp.sympify(t.replace('π', 'pi'), locals=local)
 
 
 def to_answer(s):
@@ -192,6 +206,10 @@ def check_chain(run, subs=None):
             continue
         if ok:
             continue
+        # 有一边带着角的名目（∠2 = 142°、∠AOC + ∠BOC = 180°）：是图形给的条件或由图形得出的结论，数字上验不了
+        if any(str(v).startswith('∠') for e in (ea, eb) for v in e.free_symbols):
+            look.append(f'{a} = {b}　（角的条件或结论）')
+            continue
         # 一边是单个字母、另一边是式子：是给这个字母起的定义或赋的值，不是要验的等式
         if len(a) == 1 or len(b) == 1:
             look.append(f'{a} = {b}　（定义或赋值）')
@@ -250,6 +268,13 @@ def check_quiz(qid, f, want):
         want_parts = [to_expr(p) for p in want['expr'].split('，')]
         hit = sorted(k for k, v in opts.items() if len(v.split('，')) == len(want_parts) and all(equal(to_expr(a), b) for a, b in zip(v.split('，'), want_parts)))
         what = f'逐个等于「{want["expr"]}」'
+    elif kind == 'deg':
+        val = to_expr(want['expr'])
+        def deg(v):
+            m = re.search(r'(-?[0-9]+(?:\.[0-9]+)?)\s*°', v)
+            return sp.Rational(m.group(1)) if m else None
+        hit = sorted(k for k, v in opts.items() if (d := deg(v)) is not None and equal(d, val))
+        what = f'写的度数等于 {want["expr"]}°'
     elif kind == 'sci':
         val = to_expr(want['expr'])
         sci_form = re.compile(r'\s*([0-9.]+)×10\^?\{?[-−0-9]+\}?\s*')
