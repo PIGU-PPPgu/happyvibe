@@ -179,9 +179,10 @@ function pour() {
     return;
   }
   if (INSTANT || STILL) return done();
+  // 起止都用 performance.now()：iframe 里 rAF 回调的时间戳和它不是一个起点，混着用进度会是负数，倒水停在起点不动
   const t0 = performance.now();
-  const tick = (now) => {
-    S.p = Math.min(1, (now - t0) / DUR);
+  const tick = () => {
+    S.p = Math.min(1, (performance.now() - t0) / DUR);
     if (S.p < 1) {
       render();
       S.raf = requestAnimationFrame(tick);
@@ -251,6 +252,11 @@ selfTest(() => {
   const go = () => goEl.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
   // ---------- 起手 ----------
+  // 计时只能用 performance.now()：嵌在课页的 iframe 里时，回调带的时间戳和它起点不同，进度算成负数，倒水停在起点。
+  // 自测是顶层页面又走 INSTANT，动画本身在这里跑不出来，所以只查写法：pour 里不该有带参数的箭头函数（打包会改变量名，不能按名字找）。
+  // 2026-12-27 嵌进课页点才发现，单独打开和原来的自测都看不出来
+  const pourSrc = pour.toString();
+  check('倒水的进度只用 performance.now() 算，不用回调带的时间戳', !/(?:\(\s*[\w$]+\s*\)|[\w$]+)\s*=>/.test(pourSrc), (pourSrc.match(/.{0,20}(?:\(\s*[\w$]+\s*\)|[\w$]+)\s*=>.{0,40}/) || [''])[0]);
   S.mode = 'letter';
   S.a = 4;
   S.b = 6;
