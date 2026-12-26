@@ -44,6 +44,41 @@ MATH = set('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZπ +-�
 ALNUM = re.compile(r'[0-9a-zA-Z]')
 
 
+def split_top(s, chars):
+    """按括号外面的某几个字符把式子切成 (分隔符, 段)，第一段的分隔符是空串。乘方的 ** 不算乘号；
+    紧跟在运算符或左括号后面的减号是一元的，不当减法。"""
+    out, cur, op, depth, i = [], [], '', 0, 0
+    while i < len(s):
+        ch = s[i]
+        if ch == '*' and s[i + 1:i + 2] == '*':
+            cur.append('**')
+            i += 2
+            continue
+        if ch in '([':
+            depth += 1
+        elif ch in ')]':
+            depth -= 1
+        binary = depth == 0 and ch in chars and not (ch == '-' and (not cur or cur[-1] in '+-*/('))
+        if binary:
+            out.append((op, ''.join(cur)))
+            cur, op = [], ch
+        else:
+            cur.append(ch)
+        i += 1
+    out.append((op, ''.join(cur)))
+    return out
+
+
+def div_groups(s):
+    """÷ 后面挨着写的因式连成一个除式：8m²n²÷2m²n 是 (8m²n²)÷(2m²n)，教材就这么写（七下 1.4 的脚注）。
+    写成 · 或 × 的乘法会把除式截断：8a⁴b³c÷2a²b³·(…) 是先除、再乘。先按 + − · 切成段，段内再按 ÷ 切。"""
+    out = []
+    for op, g in split_top(s, '+-*'):
+        parts = split_top(g, '/')
+        out.append(op + ('(' + ')/('.join(p for _, p in parts) + ')' if len(parts) > 1 else g))
+    return ''.join(out)
+
+
 def to_expr(s):
     """课文里的写法 → sympy 表达式。带汉字的（「无法确定」这种选项）不是式子，报错。"""
     s = s.strip().strip('。；，、:：')
@@ -54,6 +89,7 @@ def to_expr(s):
     s = re.sub('[⁰¹²³⁴⁵⁶⁷⁸⁹]+', lambda m: '**(' + ''.join(SUP[c] for c in m.group(0)) + ')', s)
     s = re.sub(r'\^\{([^}]*)\}', r'**(\1)', s)
     s = re.sub(r'\^([0-9a-zA-Z])', r'**\1', s)
+    s = div_groups(s)
     out, prev = [], ''
     for ch in s:
         # 字母、数字、右括号后面紧跟字母或左括号，中间是相乘：2ab、x**2y、3(x+1)、(1/2)a、)(1/2)
