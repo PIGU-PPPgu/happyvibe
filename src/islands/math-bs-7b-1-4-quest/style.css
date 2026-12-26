@@ -1,0 +1,806 @@
+/* 整式除法闯关。控件样式来自 Pigou UI；场景配色是 --isl-*，深浅各一组。
+   给教室触控大屏做的：根字号跟着屏宽放大，界面上的尺寸全用 rem，按钮都比手指大。 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  font-size: clamp(15px, 1.3vw, 26px);
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --isl-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-hi: #a9770a;
+  --isl-ok: #1f7a4a;
+  --isl-bad: #b3261e;
+  --isl-a: #ecdcf6;
+  --isl-a-edge: #6c2068;
+  --isl-a-ink: #3a1540;
+  --isl-b: #f9e08c;
+  --isl-b-edge: #a9770a;
+  --isl-b-ink: #4a3405;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-hi: #e9b321;
+  --isl-ok: #86dcab;
+  --isl-bad: #ff9b90;
+  --isl-a: #46326a;
+  --isl-a-edge: #c79be0;
+  --isl-a-ink: #f6eefb;
+  --isl-b: #e9b321;
+  --isl-b-edge: #f0c04a;
+  --isl-b-ink: #170f22;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+/* 大屏上按住拖的时候不要选字、不要弹长按菜单 */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 版面：上头是题和得分，中间是台面，下头是卡片和按钮 ---------- */
+.gq {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 40rem;
+  overflow: hidden;
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+/* 全屏打开时占满整个窗口。嵌在课页里时不给 html、body 定高：
+   课页按小件报上去的文档高度定 iframe 的高度，定了高量出来的就是 iframe 自己。 */
+:root[data-mode='full'],
+:root[data-mode='full'] body {
+  height: 100%;
+}
+:root[data-mode='full'] .gq {
+  height: 100vh;
+  min-height: 40rem;
+}
+.gq-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gq-board {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 12rem;
+  padding: 0.3rem 1rem;
+  pointer-events: none;
+}
+
+/* ---------- 上头：关、进度、得分 ---------- */
+.gq-bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  min-height: 3.4rem;
+  padding: 0.35rem 1rem;
+  border-bottom: 1px solid var(--isl-line);
+  background: var(--isl-paper);
+}
+.gq-rounds {
+  display: flex;
+  gap: 0.35rem;
+}
+.gq-round {
+  padding: 0.12rem 0.75rem;
+  border: 1px solid var(--isl-line);
+  border-radius: var(--pg-radius-pill);
+  color: var(--isl-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gq-round.is-now {
+  border-color: var(--pg-brand-primary);
+  color: var(--isl-ink);
+  font-weight: 650;
+}
+.gq-round.is-done {
+  border-color: transparent;
+  color: var(--pg-brand-primary);
+}
+.gq-dots {
+  display: flex;
+  gap: 0.32rem;
+}
+.gq-dot {
+  width: 0.62rem;
+  height: 0.62rem;
+  border: 1.5px solid var(--isl-line);
+  border-radius: 50%;
+}
+.gq-dot.is-full {
+  border-color: var(--isl-hi);
+  background: var(--isl-hi);
+}
+.gq-dot.is-part {
+  border-color: var(--isl-hi);
+  background: color-mix(in srgb, var(--isl-hi) 40%, var(--isl-paper));
+}
+.gq-dot.is-now {
+  border-color: var(--isl-ink);
+}
+.gq-score {
+  margin: 0 0 0 auto;
+  color: var(--isl-muted);
+  font-size: 1.05rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gq-score b {
+  margin-left: 0.3rem;
+  color: var(--isl-ink);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+}
+/* 「音效：开」不许在按钮里折成两行：第一排放不下就整个挪到第二排 */
+:root .gq .gq-mini.pg-button {
+  min-height: 3rem;
+  padding: 0 0.9rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+/* ---------- 题目和反馈 ---------- */
+.gq-prompt {
+  position: relative;
+  z-index: 3;
+  padding: 0.7rem 1.2rem 0.6rem;
+  background: var(--isl-paper);
+}
+.gq-ask {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.gq-say {
+  margin: 0.2rem 0 0;
+  min-height: 2.6rem;
+  color: var(--isl-muted);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+.gq-prompt[data-tone='ok'] .gq-say {
+  color: var(--isl-ok);
+}
+.gq-prompt[data-tone='bad'] .gq-say {
+  color: var(--isl-bad);
+}
+.gq-say sup,
+.gq-exp sup,
+.gq-eqline sup,
+.gq-opt sup,
+.gq-log sup,
+.gq-fill sup,
+.gq-fcard sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+/* ---------- 台面：式子、方片、数字 ---------- */
+.gq-exp {
+  color: var(--isl-ink);
+  font-size: 2.6rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+.gq-eq {
+  color: var(--isl-muted);
+  font-weight: 400;
+}
+/* 找错那一关：式子下面一行写着算成了什么 */
+.gq-was {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--isl-bad);
+  font-size: 0.72em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.gq-eqline {
+  color: var(--isl-ink);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  transition: color 0.2s;
+}
+.gq-eqline.is-hit {
+  color: var(--isl-ok);
+}
+.gq-aim {
+  margin-left: 0.9rem;
+  color: var(--isl-muted);
+  font-size: 0.78em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+p.gq-aim {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+
+
+
+
+/* ---------- 下头：卡片、滑杆、按钮 ---------- */
+.gq-actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 7.2rem;
+  padding: 0.6rem 1rem 0.9rem;
+}
+:root .gq .gq-lg.pg-button {
+  min-height: 4.4rem;
+  padding: 0 1.8rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1.3rem;
+}
+.gq-choices {
+  display: flex;
+  flex: 1;
+  gap: 0.9rem;
+  min-width: 0;
+}
+.gq-choices .pg-button {
+  flex: 1 1 0;
+  font-size: 2rem;
+  white-space: nowrap;
+}
+/* 卡片上是字不是式子（找错那一关的四种错），字小一点，四张放得下一排 */
+.gq-choices.is-text .pg-button {
+  font-size: 1.6rem;
+}
+/* 四张卡片一排放不下（式子长、窗口窄）：两排两列 */
+.gq-choices.is-wide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  width: 100%;
+}
+.gq-choices.is-wide .pg-button {
+  font-size: 1.7rem;
+}
+.gq-choices .pg-button.is-reveal {
+  border-color: var(--isl-hi);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--isl-hi) 45%, transparent);
+  animation: gq-pulse 1.1s ease-in-out infinite;
+}
+.gq-choices .pg-button.is-ok {
+  border-color: var(--isl-ok);
+  color: var(--isl-ok);
+}
+.gq-choices .pg-button.is-bad {
+  border-color: var(--isl-bad);
+  color: var(--isl-bad);
+  animation: gq-shake 0.36s var(--pg-motion-ease);
+}
+.gq-choices .pg-button.is-bad:not(.is-reveal) {
+  opacity: 0.5;
+}
+@keyframes gq-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-0.5rem); }
+  40% { transform: translateX(0.5rem); }
+  60% { transform: translateX(-0.3rem); }
+  80% { transform: translateX(0.3rem); }
+}
+@keyframes gq-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--isl-hi) 55%, transparent); }
+  50% { box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--isl-hi) 0%, transparent); }
+}
+.gq-slot {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem 1.1rem;
+}
+.gq-actions .pg-button:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- 加分 ---------- */
+.gq-pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--isl-ok);
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 0.4rem var(--isl-paper);
+  animation: gq-pop 0.95s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes gq-pop {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -2.6rem; }
+}
+
+/* ---------- 开始、过关心、成绩单 ---------- */
+.gq-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column; /* 内容多了，卡片在这一格里收缩、在卡片里滚，不会伸出台面 */
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--isl-paper) 80%, transparent);
+}
+.gq-modal[hidden] {
+  display: none;
+}
+.gq-card {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  width: min(42rem, 100%);
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: 1.5rem 2rem 1.7rem;
+  border: 1px solid var(--isl-line);
+  border-radius: var(--pg-radius-card);
+  background: var(--isl-paper);
+  box-shadow: var(--pg-shadow-2);
+}
+.gq-card > * {
+  flex: none;
+}
+/* 只有这一块（答错过的题）地方不够时自己滚 */
+.gq-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem;
+  overflow: auto;
+}
+.gq-card h1,
+.gq-card h2 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.gq-card h3 {
+  margin: 1.2rem 0 0.4rem;
+  color: var(--isl-muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.gq-lead {
+  margin: 0.4rem 0 0;
+  color: var(--isl-muted);
+  font-size: 1.2rem;
+}
+.gq-intro {
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gq-intro li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--isl-line);
+  font-size: 1.15rem;
+}
+.gq-intro li:first-child {
+  border-top: 0;
+}
+.gq-intro b {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.gq-intro span {
+  color: var(--isl-muted);
+}
+.gq-rule {
+  margin: 0.6rem 0 0;
+  padding: 0.7rem 1rem;
+  border-radius: var(--pg-radius-control);
+  background: var(--pg-soft);
+  color: var(--pg-text);
+  font-size: 1.1rem;
+}
+.gq-cta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.3rem;
+}
+.gq-points {
+  margin: 0.6rem 0 0;
+  color: var(--isl-ink);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.gq-points b {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.gq-total {
+  margin: 0.5rem 0 1rem;
+  color: var(--isl-muted);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.gq-total b {
+  margin-right: 0.3rem;
+  color: var(--isl-ink);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.gq-sum {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.gq-sum li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--isl-line);
+}
+.gq-sum li:first-child {
+  border-top: 0;
+}
+.gq-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gq-log li {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 0.7rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--isl-line);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.gq-log li:first-child {
+  border-top: 0;
+}
+.gq-log b {
+  font-weight: 650;
+}
+.gq-log span {
+  color: var(--isl-muted);
+}
+/* ---------- 第二关 补全式：式子里留两个空，从卡片里点出缺的项 ---------- */
+.gq-fill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--isl-ink);
+  font-size: 2.1rem;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+}
+/* 等号左边是一组，「符号 + 项」是一组：换行只在组和组之间 */
+.gq-unit {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.6rem;
+  align-items: center;
+  white-space: nowrap;
+}
+.gq-op {
+  color: var(--isl-muted);
+  font-weight: 400;
+}
+/* 式子里的空：空着时是虚线框，填上卡片以后是实线；点填好的空，卡片退回去 */
+/* 下面几条状态也要带上 :root .gq：少了压不过上面那一条，填好的空就一直是虚线框 */
+:root .gq .gq-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 6.4rem;
+  min-height: 3.8rem;
+  padding: 0.2rem 0.9rem;
+  border: 0.14rem dashed var(--isl-muted);
+  border-radius: var(--pg-radius-control);
+  background: color-mix(in srgb, var(--isl-ink) 5%, transparent);
+  color: var(--isl-ink);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.2s, background 0.2s;
+}
+.gq-blank.is-empty::before {
+  content: '？';
+  color: var(--isl-muted);
+  font-weight: 400;
+}
+:root .gq .gq-blank.is-filled {
+  border-style: solid;
+  border-color: var(--isl-a-edge);
+  background: var(--isl-a);
+  color: var(--isl-a-ink);
+}
+:root .gq .gq-blank.is-filled:disabled {
+  cursor: default;
+}
+:root .gq .gq-blank.is-bad {
+  border-color: var(--isl-bad);
+  color: var(--isl-bad);
+  animation: gq-shake 0.36s var(--pg-motion-ease);
+}
+:root .gq .gq-blank.is-reveal {
+  border-color: var(--isl-hi);
+  animation: gq-pulse 1.1s ease-in-out infinite;
+}
+:root .gq .gq-blank.is-ok {
+  border-color: var(--isl-ok);
+}
+.gq-cards-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.gq-cards {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: center;
+}
+/* 一行最多三张（每张至少占三分之一），剩下的一行居中 */
+.gq-cards .pg-button {
+  flex: 1 1 calc((100% - 1.4rem) / 3);
+  max-width: calc((100% - 1.4rem) / 3);
+  min-height: 3.8rem; /* 和台面上的空一样高，手指好点 */
+  padding: 0 0.7rem;
+  font-size: 1.6rem;
+  white-space: nowrap;
+  /* 卡片按钮和成绩单那张卡都叫 gq-card，下面几条成绩单的样式也落到了按钮上：按钮里的字要排成一行，上标不能掉到下一行 */
+  flex-direction: row;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+}
+/* 填进空里的卡片留在原位，变淡 */
+/* 只有一个空的题：四张卡片排一行 */
+.gq-cards.is-four .pg-button {
+  flex-basis: calc((100% - 2.1rem) / 4);
+  max-width: calc((100% - 2.1rem) / 4);
+}
+.gq-cards .pg-button.is-used {
+  opacity: 0.22;
+}
+.gq-cards .pg-button.is-bad {
+  border-color: var(--isl-bad);
+  color: var(--isl-bad);
+  opacity: 0.5;
+}
+.gq-cards .pg-button.is-bad:not(:disabled) {
+  animation: gq-shake 0.36s var(--pg-motion-ease);
+}
+.gq-lockrow {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- 第三关 选面积：长方形的两条边上写着多项式 ---------- */
+.gq-fig {
+  display: block;
+  width: min(100%, 17rem);
+  height: auto;
+  overflow: visible;
+}
+.gq-fig line {
+  stroke: var(--isl-ink);
+}
+.gq-fig text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+.gq-fig .gq-fig-edge {
+  fill: color-mix(in srgb, var(--isl-a) 55%, transparent);
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.gq-fig .gq-fig-div {
+  stroke-width: 1.2;
+}
+.gq-fig .gq-fig-dim {
+  stroke-width: 0.8;
+}
+.gq-fig .gq-fig-in {
+  fill: color-mix(in srgb, var(--isl-a) 85%, transparent);
+  stroke: var(--isl-ink);
+  stroke-width: 1.2;
+}
+.gq-fig .gq-fig-name {
+  fill: var(--isl-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+/* 图下面的一行说明 */
+.gq-cap {
+  margin: 0.7rem 0 0;
+  color: var(--isl-muted);
+  font-size: 1.2rem;
+  line-height: 1.4;
+  text-align: center;
+}
+/* 第三关的卡片里是一张小图 */
+:root .gq .gq-choices .gq-fcard.pg-button {
+  padding: 0.5rem 0.4rem;
+}
+.gq-fcard .gq-fig {
+  width: min(100%, 10.5rem);
+}
+
+@media (max-width: 640px) {
+  .gq-round-name {
+    display: none;
+  }
+  :root .gq .gq-mini.pg-button {
+    padding: 0 0.6rem;
+    font-size: 0.9rem;
+  }
+  .gq-bar {
+    gap: 0.4rem 0.6rem;
+    padding: 0.3rem 0.7rem;
+  }
+  .gq-prompt {
+    padding: 0.6rem 0.8rem 0.5rem;
+  }
+  .gq-actions {
+    padding: 0.5rem 0.6rem 0.7rem;
+  }
+  /* 手机窄屏：四张卡片排成两行，字放大 */
+  .gq-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    width: 100%;
+  }
+  .gq-choices .pg-button {
+    min-height: 3.6rem;
+    font-size: 1.7rem;
+    padding: 0 0.6rem;
+  }
+  .gq-exp {
+    font-size: 2.4rem;
+  }
+  .gq-fill {
+    font-size: 1.5rem;
+  }
+  .gq-choices.is-wide .pg-button {
+    padding: 0.4rem 0.5rem;
+    font-size: 1.15rem;
+  }
+  :root .gq .gq-blank {
+    min-width: 4.6rem;
+    min-height: 3rem;
+    padding: 0.15rem 0.6rem;
+  }
+  .gq-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .gq-cards .pg-button {
+    min-height: 3.6rem;
+    padding: 0 0.3rem;
+    font-size: 0.95rem;
+  }
+  /* 补一项的四张卡片：手机上排成两行两列，不再按一行四张限宽 */
+  .gq-cards.is-four {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gq-cards.is-four .pg-button {
+    max-width: none;
+  }
+  .gq-fcard .gq-fig {
+    width: min(100%, 10rem);
+  }
+  .gq-cards .pg-button {
+    max-width: none;
+  }
+  .gq-aim {
+    display: block;
+    margin: 0.2rem 0 0;
+  }
+  .gq-card {
+    padding: 1.1rem 1.1rem 1.3rem;
+  }
+  .gq-intro li {
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    gap: 0.5rem;
+    font-size: 1.05rem;
+  }
+  .gq-log li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  :root .gq .gq-lg.pg-button {
+    min-height: 3.9rem;
+    padding: 0 1.2rem;
+    font-size: 1.15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gq-pop,
+  .gq-choices .pg-button.is-reveal,
+  .gq-choices .pg-button.is-bad,
+  .gq-blank.is-reveal,
+  .gq-blank.is-bad,
+  .gq-cards .pg-button.is-bad {
+    animation: none;
+  }
+}
