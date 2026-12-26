@@ -1,0 +1,237 @@
+/* 量一量。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和 1.4 的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-grid: #e6dfd3;
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-a-edge: #6c2068;
+  --isl-a-soft: rgba(108, 32, 104, 0.16);
+  --isl-d-edge: #1f7a5c;
+  --isl-d-soft: rgba(31, 122, 92, 0.16);
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-grid: #3a2a48;
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a-edge: #d3a8ec;
+  --isl-a-soft: rgba(211, 168, 236, 0.2);
+  --isl-d-edge: #7fd6b6;
+  --isl-d-soft: rgba(127, 214, 182, 0.2);
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.dp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.dp-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 480px;
+  padding: var(--pg-space-4);
+}
+
+/* ---------- 画面 ---------- */
+.dp-svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+  /* 手机上拖点的时候不要滚动页面 */
+  touch-action: none;
+  user-select: none;
+}
+.dp-svg text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+.dp-g {
+  stroke: var(--isl-grid);
+  stroke-width: 1;
+}
+.dp-l {
+  stroke: var(--isl-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.dp-pq,
+.dp-po {
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.dp-pq {
+  stroke: var(--isl-a-edge);
+}
+.dp-po {
+  stroke: var(--isl-d-edge);
+}
+/* Q 落在垂足上：这条线段既是 PQ 也是 PO，按 PQ 的颜色画，表示它是 PQ 里最短的 */
+.dp-po.is-shortest {
+  stroke: var(--isl-a-edge);
+}
+.dp-right {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dp-p,
+.dp-o {
+  fill: var(--isl-ink);
+}
+.dp-q {
+  fill: var(--isl-paper);
+  stroke: var(--isl-a-edge);
+  stroke-width: 3;
+  cursor: grab;
+}
+.dp-q:active {
+  cursor: grabbing;
+}
+.dp-lab {
+  fill: var(--isl-muted);
+  font-size: 16px;
+}
+.dp-num {
+  font-size: 15px;
+  paint-order: stroke;
+  stroke: var(--isl-paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.dp-ck {
+  color: var(--isl-a-edge);
+}
+.dp-ok {
+  color: var(--isl-d-edge);
+}
+.dp-read {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pg-space-2) var(--pg-space-5);
+  width: 100%;
+  max-width: 520px;
+  margin: var(--pg-space-4) auto 0;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+/* ---------- 右边的控件 ---------- */
+.dp-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-4);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.dp-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.dp-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.dp-bars {
+  display: grid;
+  gap: var(--pg-space-2);
+}
+.dp-bar-row {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) 2.4em;
+  align-items: center;
+  gap: var(--pg-space-2);
+  font-size: 15px;
+  font-weight: 650;
+}
+.dp-bar {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--isl-grid);
+  overflow: hidden;
+}
+.dp-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 7px;
+}
+.dp-fq {
+  background: var(--isl-a-edge);
+}
+.dp-fo {
+  background: var(--isl-d-edge);
+}
+.dp-bar-val {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dp-line {
+  min-height: 6.6em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.dp-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.dp-actions .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .dp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dp-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .dp-read {
+    font-size: 18px;
+  }
+  .dp-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}
