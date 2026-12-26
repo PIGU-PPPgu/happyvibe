@@ -1,0 +1,27 @@
+<main class="ct">
+  <section class="ct-stage">
+    <div class="ct-wrap" id="wrap">
+      <div class="ct-board" id="board">
+        <div class="ct-grid" id="grid"></div>
+      </div>
+    </div>
+    <p class="ct-formula" id="formula"></p>
+    <div class="ct-check" id="check" hidden></div>
+  </section>
+  <aside class="ct-side">
+    <div>
+      <h2 class="ct-title">逐项除</h2>
+      <p class="ct-desc" id="desc">多项式除以单项式，多项式的每一项分别除以这个单项式，再把所得的商相加。点上面的一项，它的商落到下面的格子里。除完按「乘回去」，看每一项对不对得上。</p>
+    </div>
+    <div class="ct-field">
+      <span class="ct-label" id="dotsLabel">五道题</span>
+      <div class="ct-dots" id="dots" role="group" aria-labelledby="dotsLabel"></div>
+    </div>
+    <p class="ct-line" id="line" aria-live="polite"></p>
+    <div class="ct-actions">
+      <button type="button" class="pg-button pg-button--primary" id="checkBtn" aria-pressed="false" disabled><span>乘回去</span></button>
+      <button type="button" class="pg-button pg-button--outline" id="redo"><span>重做</span></button>
+      <button type="button" class="pg-button pg-button--outline" id="next"><span>下一题</span></button>
+    </div>
+  </aside>
+</main>

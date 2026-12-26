@@ -62,7 +62,7 @@ const coefHtml = (c) => {
 /** 单项式的写法：系数是 1 且后面有字母时不写，是 −1 时只写负号。整块不拆行。 */
 const monoHtml = (m) => {
   let out = '';
-  if (m.l.length === 0 || !isOne(m.c)) out += coefHtml(m.c);
+  if (m.l.length === 0 || !isOne([Math.abs(m.c[0]), den(m.c)])) out += coefHtml(m.c);
   else if (m.c[0] < 0) out += M;
   for (const [ch, e] of m.l) out += e === 1 ? ch : `${ch}<sup>${e}</sup>`;
   return `<span class="cc-nw">${out}</span>`;
