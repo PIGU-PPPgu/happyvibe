@@ -1,0 +1,64 @@
+{
+  "_lesson": "src/content/courses/math-bs-7b/2-1.md",
+  "_inputs": {
+    "t1": "65",
+    "t2": "3",
+    "t3": "75"
+  },
+  "q5": {
+    "kind": "deg",
+    "expr": "38"
+  },
+  "q6": {
+    "kind": "deg",
+    "expr": "142"
+  },
+  "q12": {
+    "kind": "deg",
+    "expr": "55"
+  },
+  "q13": {
+    "kind": "deg",
+    "expr": "145"
+  },
+  "q24": {
+    "kind": "result",
+    "expr": "3"
+  },
+  "q26": {
+    "kind": "deg",
+    "expr": "50"
+  },
+  "q32": {
+    "kind": "deg",
+    "expr": "30"
+  },
+  "q33": {
+    "kind": "deg",
+    "expr": "150"
+  },
+  "q35": {
+    "kind": "deg",
+    "expr": "125"
+  },
+  "q36": {
+    "kind": "deg",
+    "expr": "52"
+  },
+  "q40": {
+    "kind": "deg",
+    "expr": "180"
+  },
+  "q43": {
+    "kind": "deg",
+    "expr": "130"
+  },
+  "q45": {
+    "kind": "deg",
+    "expr": "70"
+  },
+  "q47": {
+    "kind": "deg",
+    "expr": "120"
+  }
+}
