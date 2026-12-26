@@ -1,0 +1,23 @@
+<main class="tn">
+  <section class="tn-stage">
+    <svg class="tn-svg" id="fig" viewBox="0 0 420 340" aria-hidden="true"></svg>
+    <div class="tn-legend" id="legend" aria-live="polite"></div>
+  </section>
+  <aside class="tn-side">
+    <div>
+      <h2 class="tn-title">转一转</h2>
+      <p class="tn-desc" id="desc">直线 a 不动，拖动直线 b 上的圆点，b 绕交点 O 转。相对的两个角是 ∠1 和 ∠3、∠2 和 ∠4，相邻的两个角拼成一个平角。</p>
+    </div>
+    <div class="pg-segmented-control tn-mode" id="mode" role="group" aria-label="显示度数还是先猜">
+      <button type="button" data-mode="show" aria-pressed="true">显示度数</button>
+      <button type="button" data-mode="hide" aria-pressed="false">先猜</button>
+    </div>
+    <div class="tn-presets" id="presets" role="group" aria-label="转到指定的度数">
+      <button type="button" class="pg-button pg-button--outline" data-deg="30" aria-pressed="false"><span>30°</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-deg="45" aria-pressed="false"><span>45°</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-deg="60" aria-pressed="false"><span>60°</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-deg="90" aria-pressed="false"><span>90°</span></button>
+    </div>
+    <p class="tn-line" id="line"></p>
+  </aside>
+</main>
