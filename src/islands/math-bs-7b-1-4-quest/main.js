@@ -409,13 +409,15 @@ function pop(el, text) {
   fx.append(d);
   setTimeout(() => d.remove(), 1000);
 }
-/** 括号里面的空格换成不断开的：窄屏上式子要换行，只在括号外面断，加号减号不会孤零零留在行尾 */
+/** 括号里面的空格换成不断开的：窄屏上式子要换行，只在括号外面断，加号减号不会孤零零留在行尾。
+ *  括号外面的加、减、乘、除号也跟着后面的项走：断在符号前面，符号不吊在行尾（2026-12-27 手机宽上看到「…c² ÷」断在除号后面） */
 const tight = (html) => {
   let d = 0;
-  return [...html].map((ch) => {
+  return [...html].map((ch, i, a) => {
     if (ch === '(') d++;
     else if (ch === ')') d--;
-    return ch === ' ' && d > 0 ? '&nbsp;' : ch;
+    if (ch !== ' ') return ch;
+    return d > 0 || '+−·÷'.includes(a[i - 1] || '') ? '&nbsp;' : ch;
   }).join('');
 };
 /** 台面上是算式（找错那一关还带着算错的结果），下面是一排四张卡片 */
@@ -919,6 +921,7 @@ selfTest(() => {
   // ---------- 第一关 ----------
   startGame();
   let minH = buttonHeights();
+  check('式子里括号外面的除号跟着后面的因式走：窄屏折行时断在除号前面，符号不吊在行尾', /÷&nbsp;/.test(board.querySelector('.gq-exp')?.innerHTML || ''), (board.querySelector('.gq-exp')?.innerHTML || '').slice(0, 70));
   check('一开局是第一关第一题，台面上是除法加「= ？」，下面四张卡片', G.screen === 'play' && G.round === 0 && G.idx === 0 && actionsEl.querySelectorAll('.gq-opt').length === 4 && board.querySelector('.gq-exp') && board.querySelector('.gq-eq') && !board.querySelector('.gq-was') && askEl.textContent === '商是哪一个？' && board.getAttribute('aria-hidden') === 'true', askEl.textContent);
   let it = cur();
   check('四张卡片各不相同，对的那张和原式相等', new Set(it.opts.map((o) => o.html)).size === 4 && same(poly(it.opts[it.ok].html), poly(it.q)), it.opts.map((o) => o.html).join(' '));

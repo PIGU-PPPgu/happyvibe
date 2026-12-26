@@ -228,10 +228,12 @@ body {
   font-weight: 650;
   line-height: 1.4;
   text-align: center;
+  text-wrap: balance; /* 手机宽上折成两行时两头匀开，不把尾巴甩下去 */
 }
 .gq-eq {
   color: var(--isl-muted);
   font-weight: 400;
+  white-space: nowrap; /* 「= ?」整体走，不让问号单独占一行 */
 }
 /* 找错那一关：式子下面一行写着算成了什么 */
 .gq-was {
