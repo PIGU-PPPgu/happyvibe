@@ -1,0 +1,492 @@
+/* 作平行线（尺规过一点作平行线）。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和前面几节的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-a-edge: #6c2068;
+  --isl-d-edge: #1f7a5c;
+  --isl-bad: #b3261e;
+  --isl-wood: #c98b4a;
+  --isl-gold: #b8860b;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a-edge: #d3a8ec;
+  --isl-d-edge: #7fd6b6;
+  --isl-bad: #ff8a80;
+  --isl-wood: #e0a868;
+  --isl-gold: #ffd166;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.cp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.pp-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 620px; /* 侧栏比作一作多一行作法切换 */
+  padding: var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 画面 ---------- */
+.pp-svg {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  /* 手机上拖点 B 时不要滚动页面 */
+  touch-action: none;
+  user-select: none;
+}
+.pp-svg text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+/* 已知的角是墨色，作出来的边是紫色：一眼看得出哪一个是新作的 */
+.pp-given,
+.pp-new {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.pp-new {
+  stroke: var(--isl-a-edge);
+}
+.pp-drag {
+  cursor: grab;
+}
+.pp-drag:active {
+  cursor: grabbing;
+}
+/* 作图的弧细而圆 */
+.pp-arc,
+.pp-trail {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.pp-wrong {
+  fill: none;
+  stroke: var(--isl-bad);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.pp-mark {
+  fill: none;
+  stroke: var(--isl-muted);
+  stroke-width: 1.4;
+}
+.pp-mark--new {
+  stroke: var(--isl-a-edge);
+}
+.pp-deg {
+  fill: var(--isl-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pp-fill {
+  fill: color-mix(in srgb, var(--isl-a-edge) 14%, transparent);
+  stroke: none;
+  pointer-events: none;
+}
+.pp-dash {
+  stroke: var(--isl-a-edge);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+.pp-rad {
+  stroke: var(--isl-gold);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.pp-dot {
+  fill: var(--isl-ink);
+}
+.pp-knob {
+  fill: var(--isl-paper);
+  stroke: var(--isl-a-edge);
+  stroke-width: 3;
+  cursor: grab;
+}
+.pp-knob:active {
+  cursor: grabbing;
+}
+/* 该点的点：一圈亮环，外面一圈一闪一闪 */
+.pp-ring {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+  opacity: 0.85;
+}
+.pp-ring.is-hint {
+  stroke: var(--isl-gold);
+  stroke-width: 3;
+}
+.pp-halo {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pp-pulse 1.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes pp-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-halo {
+    animation: none;
+    opacity: 0;
+  }
+}
+.pp-hit {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+.pp-hit:focus {
+  outline: none;
+}
+.pp-hit:focus-visible {
+  stroke: var(--pg-brand-primary);
+  stroke-width: 2;
+}
+/* 圆规（_shared/compass.js 画的，类名是 cv-）：针一脚细，铅笔一脚粗；铰链和把手在头顶上 */
+.cv-leg {
+  stroke: var(--isl-muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.cv-pencil {
+  stroke: var(--isl-wood);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.cv-tip {
+  stroke: var(--isl-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.cv-handle {
+  stroke: var(--isl-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.cv-hinge {
+  fill: var(--isl-paper);
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+}
+/* 尺子：半透明的一条，下边就是靠着画线的那条边 */
+.pp-ruler rect {
+  fill: color-mix(in srgb, var(--isl-paper) 55%, var(--isl-a-edge));
+  stroke: var(--isl-a-edge);
+  stroke-width: 1;
+}
+.pp-ruler line {
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+}
+.pp-pen {
+  fill: var(--isl-a-edge);
+}
+/* 直线 l、角号、平行记号 */
+.pp-l {
+  stroke: var(--isl-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+/* 直线 l 的名字：前面几节的小件都是正体的 l，这里也一样（斜体的 l 看着像一撇） */
+.pp-lname {
+  fill: var(--isl-muted);
+  font-size: 16px;
+}
+.pp-num {
+  fill: var(--isl-a-edge);
+  font-size: 14px;
+}
+.pp-mark {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 1.5;
+}
+.pp-mark--new {
+  stroke: var(--isl-d-edge);
+}
+.pp-arrow {
+  fill: none;
+  stroke: var(--isl-d-edge);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pp-given {
+  stroke: var(--isl-ink);
+  opacity: 0.55;
+}
+
+/* ---------- 图下面：这一步的作法、点错了的话 ---------- */
+.pp-legend {
+  width: 100%;
+  max-width: 500px;
+  min-height: 5.2em;
+  margin: var(--pg-space-4) auto 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.pp-step {
+  margin: 0;
+}
+.pp-step b {
+  color: var(--isl-a-edge);
+  font-weight: 650;
+}
+.pp-hint {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-bad);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.pp-rows {
+  display: grid;
+  gap: var(--pg-space-1);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---------- 右边的控件 ---------- */
+.pp-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.pp-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.pp-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.pp-steps {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pp-steps li {
+  display: flex;
+  gap: var(--pg-space-2);
+  align-items: baseline;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--isl-muted);
+}
+.pp-steps li b {
+  min-width: 1.1em;
+  font-weight: 650;
+}
+.pp-steps li.is-done {
+  color: var(--isl-ink);
+  opacity: 0.6;
+}
+.pp-steps li.is-done span {
+  text-decoration: line-through;
+  text-decoration-color: var(--isl-muted);
+}
+.pp-steps li.is-now {
+  background: color-mix(in srgb, var(--isl-a-edge) 12%, transparent);
+  color: var(--isl-ink);
+  font-weight: 650;
+}
+.pp-steps li.is-now b {
+  color: var(--isl-a-edge);
+}
+.pp-ask {
+  min-height: 3.6em;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.pp-ask p {
+  margin: 0;
+}
+.pp-q {
+  font-weight: 650;
+}
+.pp-tip,
+.pp-wait,
+.pp-done {
+  color: var(--isl-muted);
+}
+.pp-go {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.pp-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.pp-presets[hidden] {
+  display: none;
+}
+.pp-mode {
+  display: flex;
+  width: 100%;
+}
+/* 站内 pigou.css 用 :root .pg-segmented-control button 把这类按钮压到 36 像素，手指点太小；同样带上 :root 才压得过去 */
+:root .pp-mode button {
+  flex: 1;
+  min-height: 44px;
+  padding-inline: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.pp-presets .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+.pp-presets .pg-button[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  color: var(--pg-brand-primary);
+  background: color-mix(in srgb, var(--pg-brand-primary) 12%, transparent);
+}
+.pp-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.pp-btns .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#why[aria-pressed='true'] {
+  border-color: var(--isl-a-edge);
+  color: var(--isl-a-edge);
+  background: color-mix(in srgb, var(--isl-a-edge) 12%, transparent);
+}
+#why:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pp-line {
+  min-height: 7em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+/* 从课页图题上「全屏打开」时独占整个窗口（教室大屏）：图放大，图下面和右边的字也大一点 */
+:root[data-mode='full'] .cp {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+:root[data-mode='full'] .pp-svg,
+:root[data-mode='full'] .pp-legend {
+  max-width: min(960px, 100vw - 320px - 64px);
+}
+:root[data-mode='full'] .pp-legend {
+  font-size: 1.3rem;
+}
+:root[data-mode='full'] .pp-side {
+  font-size: 1.1rem;
+}
+@media (max-width: 640px) {
+  :root[data-mode='full'] .cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-mode='full'] .pp-svg,
+  :root[data-mode='full'] .pp-legend {
+    max-width: 500px;
+  }
+  :root[data-mode='full'] .pp-legend {
+    font-size: 16px;
+  }
+  .cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .pp-legend {
+    font-size: 16px;
+  }
+  .pp-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}
+
+/* 推理的记号「∵」「∴」：正文的字体把它们画得很小，换数学字体、放大加粗，大屏上也看得清 */
+.rs {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+.rs-thr {
+  color: var(--isl-a-edge);
+}

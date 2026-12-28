@@ -342,6 +342,18 @@ selfTest(() => {
     return m ? { s: [Number(m[1]), Number(m[2])], r: Number(m[3]), e: [Number(m[4]), Number(m[5])] } : null;
   };
   const go = () => askEl.querySelector('[data-act="go"]');
+  // 画出来的弧是不是真的以 c 为圆心：路径字串里两头和半径对还不够（两头一样时方向写反，SVG 会画成另一侧圆心的弧），
+  // 把路径交给浏览器沿着取 9 个点，每个点到圆心的距离都是半径
+  const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const trueArc = (d, c, r) => {
+    probe.setAttribute('d', d);
+    const len = probe.getTotalLength();
+    for (let i = 0; i <= 8; i++) {
+      const q = probe.getPointAtLength((len * i) / 8);
+      if (Math.abs(dist([q.x, q.y], c) - r) > 0.05) return false;
+    }
+    return true;
+  };
   const set = (th, step) => {
     player.cancel();
     Object.assign(S, { th, step, phase: step >= 5 ? 'done' : 'ask', sub: 0, miss: 0, wrong: null, hint: '', why: false, drag: false, anim: null });
@@ -371,6 +383,7 @@ selfTest(() => {
     const on = (arc, c, r, ...ps) => arc && Math.abs(arc.r - r) < 0.01 && [arc.s, arc.e, ...ps].every((q) => Math.abs(dist(q, c) - r) < 0.02);
     // 三条弧：圆心、半径对，弧过 C、D（C′、D′）
     if (!on(a1, O, R, P.C, P.D) || !on(a2, O2, R, P.C2, P.D2) || !on(a3, P.C2, dist(P.C, P.D), P.D2)) bad.push(`${th}°:弧`);
+    if (!arcsIn().every((d, i) => trueArc(d, [O, O2, P.C2][i], [R, R, dist(P.C, P.D)][i]))) bad.push(`${th}°:弧心`);
     // 弧的范围盖住两条边：起点在 OA 下面、终点在 OB 上面
     const cover = (arc, c, th) => arc && angOf(c, arc.s) > 0 && angOf(c, arc.e) < -th && angOf(c, arc.e) < angOf(c, arc.s);
     if (!cover(a1, O, th) || !cover(a2, O2, th)) bad.push(`${th}°:范围`);

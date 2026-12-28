@@ -1,0 +1,28 @@
+<main class="pp">
+  <section class="pp-stage">
+    <svg class="pp-svg" id="fig" viewBox="0 0 470 290" role="group" aria-label="尺规作平行线的图"></svg>
+    <div class="pp-legend" id="legend" aria-live="polite"></div>
+  </section>
+  <aside class="pp-side">
+    <div>
+      <h2 class="pp-title">作平行线</h2>
+      <p class="pp-desc">过直线 l 外的一点 P，作 l 的平行线。画弧之前先想一想：针尖落在哪个点？点一点图上亮着的点。</p>
+    </div>
+    <div class="pg-segmented-control pp-mode" id="mode" role="group" aria-label="哪种作法">
+      <button type="button" data-mode="A" aria-pressed="true">照着 ∠1 作 ∠2</button>
+      <button type="button" data-mode="B" aria-pressed="false">三弧法</button>
+    </div>
+    <ol class="pp-steps" id="steps" aria-label="作法的几步"></ol>
+    <div class="pp-ask" id="ask"></div>
+    <div class="pp-presets" id="presets" role="group" aria-label="换一个已知角">
+      <button type="button" class="pg-button pg-button--outline" data-th="50" aria-pressed="false"><span>50°</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-th="62" aria-pressed="true"><span>62°</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-th="70" aria-pressed="false"><span>70°</span></button>
+    </div>
+    <div class="pp-btns">
+      <button type="button" class="pg-button pg-button--ghost" id="reset"><span>重新作一遍</span></button>
+      <button type="button" class="pg-button pg-button--outline" id="why" aria-pressed="false" disabled><span>看道理</span></button>
+    </div>
+    <p class="pp-line" id="line"></p>
+  </aside>
+</main>
