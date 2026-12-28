@@ -1,0 +1,27 @@
+<main class="tn">
+  <section class="tn-stage">
+    <svg class="tn-svg" id="fig" viewBox="0 0 500 340" aria-hidden="true"></svg>
+    <div class="tn-legend" id="legend" aria-live="polite"></div>
+  </section>
+  <aside class="tn-side">
+    <div>
+      <h2 class="tn-title">转一转</h2>
+      <p class="tn-desc" id="desc">直线 b、c 不动，拖动直线 a 上的圆点，a 绕它和 c 的交点转。换着看同位角、内错角、同旁内角：两个角相等，或者同旁内角互补时，a 与 b 平行。</p>
+    </div>
+    <div class="pg-segmented-control tn-mode" id="pair" role="group" aria-label="看哪一对角">
+      <button type="button" data-pair="corr" aria-pressed="true">同位角</button>
+      <button type="button" data-pair="alt" aria-pressed="false">内错角</button>
+      <button type="button" data-pair="co" aria-pressed="false">同旁内角</button>
+    </div>
+    <div class="pg-segmented-control tn-mode" id="mode" role="group" aria-label="显示度数还是先猜">
+      <button type="button" data-mode="show" aria-pressed="true">显示度数</button>
+      <button type="button" data-mode="hide" aria-pressed="false">先猜</button>
+    </div>
+    <div class="tn-presets" id="presets" role="group" aria-label="转到指定的位置">
+      <button type="button" class="pg-button pg-button--outline" data-deg="0" aria-pressed="false"><span>平行</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-deg="9" aria-pressed="false"><span>差一点</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-deg="-28" aria-pressed="false"><span>差得多</span></button>
+    </div>
+    <p class="tn-line" id="line"></p>
+  </aside>
+</main>

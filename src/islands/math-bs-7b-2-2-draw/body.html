@@ -1,0 +1,21 @@
+<main class="dr">
+  <section class="dr-stage">
+    <svg class="dr-svg" id="fig" viewBox="0 0 520 400" aria-hidden="true"></svg>
+    <div class="dr-legend" id="legend" aria-live="polite"></div>
+  </section>
+  <aside class="dr-side">
+    <div>
+      <h2 class="dr-title">画一画</h2>
+      <p class="dr-desc" id="desc">三角尺的一条直角边贴着直尺，沿着直尺上下拖。开始时沿着斜边画了一条虚线 l，拖到别的位置，斜边又在一条直线 m 上。直尺的边是截线，∠1 和 ∠2 是同位角。</p>
+    </div>
+    <div class="pg-segmented-control dr-mode" id="tilt" role="group" aria-label="三角尺贴正还是歪一点">
+      <button type="button" data-tilt="0" aria-pressed="true">贴着直尺</button>
+      <button type="button" data-tilt="14" aria-pressed="false">歪一点</button>
+    </div>
+    <div class="dr-actions">
+      <button type="button" class="pg-button pg-button--outline" id="p" aria-pressed="false"><span>亮出点 P</span></button>
+      <button type="button" class="pg-button pg-button--outline" id="home"><span>回到虚线</span></button>
+    </div>
+    <p class="dr-line" id="line"></p>
+  </aside>
+</main>

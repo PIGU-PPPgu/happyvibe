@@ -1,0 +1,271 @@
+/* 画一画。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和前面几节的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-a-edge: #6c2068;
+  --isl-d-edge: #1f7a5c;
+  --isl-miss: #b3261e;
+  --isl-tri: rgba(56, 132, 190, 0.2);
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a-edge: #d3a8ec;
+  --isl-d-edge: #7fd6b6;
+  --isl-miss: #ff8a80;
+  --isl-tri: rgba(125, 211, 252, 0.16);
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.dr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.dr-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 520px;
+  padding: var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 画面 ---------- */
+.dr-svg {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  margin: 0 auto;
+  /* 手机上拖三角尺时不要滚动页面 */
+  touch-action: none;
+  user-select: none;
+}
+.dr-svg text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+/* 只有三角尺接鼠标，别的都点穿 */
+.dr-svg * {
+  pointer-events: none;
+}
+.dr-svg .dr-tri,
+.dr-svg .dr-hole {
+  pointer-events: auto;
+}
+.dr-ruler {
+  fill: color-mix(in srgb, var(--isl-ink) 7%, transparent);
+  stroke: var(--isl-ink);
+  stroke-width: 1.6;
+}
+.dr-tick {
+  stroke: var(--isl-muted);
+  stroke-width: 1;
+}
+.dr-tick5 {
+  stroke-width: 1.6;
+}
+.dr-dash,
+.dr-m {
+  stroke: var(--isl-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.dr-dash {
+  stroke-dasharray: 7 7;
+}
+.dr-dash.is-par,
+.dr-m.is-par {
+  stroke: var(--isl-d-edge);
+}
+.dr-arrow {
+  fill: none;
+  stroke: var(--isl-d-edge);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dr-tri {
+  fill: var(--isl-tri);
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  cursor: grab;
+}
+.dr-tri:active {
+  cursor: grabbing;
+}
+.dr-hole {
+  fill: var(--isl-paper);
+  stroke: var(--isl-ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.dr-p {
+  fill: var(--isl-a-edge);
+  stroke: var(--isl-paper);
+  stroke-width: 2;
+}
+.dr-p.is-hit {
+  stroke: var(--isl-d-edge);
+  stroke-width: 4;
+}
+.dr-arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.dr-lab {
+  fill: var(--isl-muted);
+  font-size: 16px;
+}
+.dr-plab-on {
+  fill: var(--isl-d-edge);
+}
+.dr-num {
+  font-size: 15px;
+}
+.dr-ca {
+  color: var(--isl-a-edge);
+}
+.dr-cb {
+  color: var(--isl-d-edge);
+}
+.dr-cm {
+  color: var(--isl-miss);
+}
+
+/* ---------- 读数 ---------- */
+.dr-legend {
+  display: grid;
+  gap: var(--pg-space-2);
+  width: 100%;
+  max-width: 540px;
+  margin: var(--pg-space-4) auto 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.dr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--pg-space-4);
+}
+.dr-row b {
+  font-weight: 650;
+}
+.dr-chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.dr-verdict {
+  color: var(--isl-muted);
+}
+.dr-verdict.dr-ok {
+  color: var(--isl-d-edge);
+  font-weight: 650;
+}
+.dr-verdict.dr-no {
+  color: var(--isl-miss);
+}
+
+/* ---------- 右边的控件 ---------- */
+.dr-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.dr-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.dr-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.dr-mode {
+  display: flex;
+  width: 100%;
+}
+.dr-mode button {
+  flex: 1;
+  min-height: 38px;
+  padding-inline: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.dr-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.dr-actions .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+}
+.dr-actions .pg-button[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  color: var(--pg-brand-primary);
+  background: color-mix(in srgb, var(--pg-brand-primary) 12%, transparent);
+}
+.dr-line {
+  min-height: 7em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+@media (max-width: 640px) {
+  .dr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dr-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .dr-legend {
+    font-size: 16px;
+  }
+  .dr-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}
