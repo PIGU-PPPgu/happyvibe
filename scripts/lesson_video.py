@@ -104,16 +104,19 @@ def cmd_tts(a):
         shown = next(ln['text'] for sc in video['scenes'] for ln in sc['lines'] if ln['id'] == ln_id)
         print(f"{ln_id}  {'沿用' if fresh else '新配'}  {dur:5.2f}s  {shown}" + (f"   （念：{text}）" if text != shown else ''))
     total = 0.0  # 和 src/videos/_shared/lib.js 的 timeline 是同一个式子
+    starts = {}  # 每一场从几秒到几秒：课页的板块按它停下，也在这里算，免得两处各算一遍对不上
     for sc in video['scenes']:
+        starts[sc['id']] = {'t0': round(total, 3)}
         total += video.get('lead', 0.5)
         for i, ln in enumerate(sc['lines']):
             total += out[ln['id']]['dur']
             if i < len(sc['lines']) - 1:
                 total += video.get('gap', 0.2)
         total += sc.get('hold', 0.6)
+        starts[sc['id']]['t1'] = round(total, 3)
     total += video.get('tail', 0.5)
     (SRC / slug / 'timing.json').write_text(
-        json.dumps({'voice': voice, 'rate': rate, 'total': round(total, 3), 'lines': out}, ensure_ascii=False, indent=2) + '\n',
+        json.dumps({'voice': voice, 'rate': rate, 'total': round(total, 3), 'lines': out, 'scenes': starts}, ensure_ascii=False, indent=2) + '\n',
         encoding='utf-8',
     )
     print(f'timing.json 已更新：{len(out)} 句，净说话 {said:.0f} 秒，全片 {total:.1f} 秒')

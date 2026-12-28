@@ -902,6 +902,214 @@
   font-size: 15px;
   line-height: 1.8;
 }
+.co-video-script .co-video-script__task {
+  color: var(--pg-brand-primary);
+  font-weight: 600;
+}
+
+/* 带板块的开场视频：讲完一块停一下，画面定住，任务卡出来；做完才解锁下一块 */
+.co-video--chapters {
+  scroll-margin-top: calc(var(--header-h) + 92px);
+}
+.co-vplayer {
+  position: relative;
+}
+.co-vspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.co-vspot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: max(calc(var(--r) * 2), 28px); /* 手机上图小，圈最小 28 像素，手指才点得到 */
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px dashed var(--pg-brand-primary);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pg-brand-primary) 14%, transparent);
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: co-vspot 1.6s ease-in-out infinite;
+}
+@keyframes co-vspot {
+  50% {
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+}
+.co-vspot.is-right {
+  border-style: solid;
+  border-color: var(--co-ok);
+  background: color-mix(in srgb, var(--co-ok) 32%, transparent);
+  animation: none;
+}
+.co-vspot.is-wrong {
+  border-color: var(--co-no);
+  animation: none;
+  opacity: 0.45;
+}
+.co-vspot:disabled {
+  cursor: default;
+}
+.co-vch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+  margin: 0;
+  padding: var(--pg-space-3) var(--pg-space-4) 0;
+  list-style: none;
+}
+.co-vch__item {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.co-vch__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--pg-space-1) var(--pg-space-3);
+  border: 1px solid var(--pg-line);
+  border-radius: var(--pg-radius-control);
+  background: transparent;
+  color: var(--pg-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.co-vch__n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--pg-line);
+  border-radius: 50%;
+  color: var(--pg-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.co-vch__t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.co-vch__item.is-now .co-vch__btn {
+  border-color: var(--pg-brand-primary);
+  background: var(--pg-soft);
+}
+.co-vch__item.is-now .co-vch__n {
+  border-color: var(--pg-brand-primary);
+  background: var(--pg-brand-primary);
+  color: #fff;
+}
+.co-vch__item.is-done .co-vch__n {
+  border-color: var(--co-ok);
+  background: var(--co-ok);
+  color: #fff;
+}
+.co-vch__item.is-locked .co-vch__btn {
+  opacity: 0.5;
+}
+.co-vtask-slot {
+  margin: var(--pg-space-4) var(--pg-space-4) 0;
+  padding: var(--pg-space-4);
+  border: 1px solid var(--pg-brand-primary);
+  border-radius: var(--pg-radius-card);
+  background: var(--pg-soft);
+  outline: none;
+  animation: co-rise var(--pg-motion-normal) var(--pg-motion-ease);
+}
+.co-vtask-head {
+  margin: 0 0 var(--pg-space-3);
+  color: var(--pg-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.co-vtask-kicker {
+  display: inline-block;
+  margin-right: var(--pg-space-2);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--pg-brand-primary);
+  color: #fff;
+  font-size: 13px;
+  vertical-align: 1px;
+}
+.co-vtask-body .co-quiz {
+  margin: 0;
+  padding: var(--pg-space-4);
+  box-shadow: none;
+}
+.co-vtask-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--pg-space-3);
+}
+.co-vtap-hint {
+  margin: 0;
+  color: var(--pg-muted);
+  font-size: 14px;
+}
+.co-vfield {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+}
+.co-vunit {
+  color: var(--pg-muted);
+  font-size: 18px;
+}
+.co-vctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pg-space-2) var(--pg-space-4);
+  padding: var(--pg-space-3) var(--pg-space-4) 0;
+  color: var(--pg-muted);
+  font-size: 14px;
+}
+.co-vctl .co-vstate {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.co-vlinear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+  cursor: pointer;
+}
+.co-vlinear input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--pg-brand-primary);
+}
+.co-vresume {
+  min-height: 36px;
+}
+@media (max-width: 640px) {
+  .co-vch__item {
+    flex: 1 1 0;
+  }
+  .co-vch__t {
+    display: none;
+  }
+  .co-vch__btn {
+    justify-content: center;
+    padding: var(--pg-space-1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .co-vspot,
+  .co-vtask-slot {
+    animation: none;
+  }
+}
 
 /* ---------- 9 课尾 ---------- */
 .co-design {

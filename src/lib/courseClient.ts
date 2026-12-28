@@ -211,6 +211,11 @@ export function initCoursePage() {
   const fbOf = (quiz: HTMLElement) => quiz.querySelector<HTMLElement>('.co-quiz-fb');
 
   const finish = (quiz: HTMLElement, right: boolean) => {
+    // 开场视频里的任务卡：做没做完由播放器记（见 initChaptersVideo），不记进课页答对的题里
+    if (quiz.classList.contains('co-quiz--task')) {
+      quiz.dispatchEvent(new CustomEvent('co:taskanswer', { bubbles: true, detail: { right } }));
+      return;
+    }
     const store = read();
     const prev = store[key];
     if (!right) {
@@ -242,7 +247,7 @@ export function initCoursePage() {
     fb.querySelector('.co-verdict')!.textContent = right ? '答对了' : '答错了';
     const miss = d.miss[String(chosen)];
     // 解析是成段的 HTML，诊断不能再包进 <p>（段落里套段落会被浏览器拆开），用 div
-    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<div class="co-miss">${miss || `<p>正确答案是 ${LETTERS[d.answer]}。</p>`}</div>${d.why}`;
+    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<div class="co-miss">${miss || `<p>正确答案是 ${LETTERS[d.answer]}。</p>`}</div>${quiz.classList.contains('co-quiz--task') ? '' : d.why}`;
     return right;
   };
 
@@ -256,7 +261,11 @@ export function initCoursePage() {
     fb.hidden = false;
     fb.querySelector('.co-verdict')!.textContent = right ? '答对了' : '答错了';
     // 答案的写法是课文里写的原样（a^5），提示里按课页的上标记法显示出来
-    fb.querySelector('.co-quiz-why')!.innerHTML = right ? d.why : `<div class="co-miss"><p>一种正确的写法是 ${supText(d.accepts[0].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))}。</p></div>${d.why}`;
+    fb.querySelector('.co-quiz-why')!.innerHTML = right
+      ? d.why
+      : quiz.classList.contains('co-quiz--task')
+        ? '<div class="co-miss"><p>还不对，再算一算。</p></div>'
+        : `<div class="co-miss"><p>一种正确的写法是 ${supText(d.accepts[0].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))}。</p></div>${d.why}`;
     return right;
   };
 
@@ -375,9 +384,276 @@ export function initCoursePage() {
   paintList();
 }
 
+/* ---------- 开场视频的板块：讲完一块停一下，做完任务才接着看 ---------- */
+interface VideoData {
+  slug: string;
+  total: number;
+  /** stop 是这一块停下让学生动手的时刻（下一场开始前一点，画面还定在这一块最后一张图上） */
+  chapters: { id: string; title: string; t0: number; stop: number }[];
+  tasks: { c: string; type: 'choice' | 'input' | 'tap' }[];
+}
+interface VideoSpot {
+  x: number;
+  y: number;
+  r: number;
+  ok?: boolean;
+  say: string;
+}
+const VKEY = 'hv-video:v1';
+type VideoStore = Record<string, { done: string[]; t: number }>;
+function readVideos(): VideoStore {
+  try {
+    return JSON.parse(localStorage.getItem(VKEY) || '{}') as VideoStore;
+  } catch {
+    return {};
+  }
+}
+const escText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function initChaptersVideo(page: ParentNode) {
+  for (const fig of page.querySelectorAll<HTMLElement>('.co-video--chapters')) {
+    const video = fig.querySelector<HTMLVideoElement>('video');
+    const data: VideoData = JSON.parse(fig.querySelector('.co-video-data')?.textContent || '{}');
+    if (!video || !data.chapters?.length) continue;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const items = [...fig.querySelectorAll<HTMLElement>('.co-vch__item')];
+    const slot = fig.querySelector<HTMLElement>('.co-vtask-slot')!;
+    const slotTitle = slot.querySelector<HTMLElement>('.co-vtask-title')!;
+    const body = slot.querySelector<HTMLElement>('.co-vtask-body')!;
+    const go = slot.querySelector<HTMLButtonElement>('.co-vgo')!;
+    const park = fig.querySelector<HTMLElement>('.co-vtasks')!;
+    const spots = fig.querySelector<HTMLElement>('.co-vspots')!;
+    const linearBox = fig.querySelector<HTMLInputElement>('.co-vlinear input')!;
+    const stateLine = fig.querySelector<HTMLElement>('.co-vstate')!;
+    const resume = fig.querySelector<HTMLButtonElement>('.co-vresume')!;
+    const chapters = data.chapters;
+    const taskOf = new Map(data.tasks.map((t) => [t.c, t]));
+    const quizOf = new Map([...fig.querySelectorAll<HTMLElement>('.co-quiz--task')].map((q) => [q.dataset.ch as string, q]));
+    const saved = readVideos()[data.slug];
+    const done = new Set((saved?.done ?? []).filter((id) => chapters.some((c) => c.id === id)));
+    let linear = false;
+    let active = ''; // 现在停在哪个板块的任务上，空串是没停
+    let lastSave = 0;
+
+    const save = (t = video.currentTime) => {
+      try {
+        localStorage.setItem(VKEY, JSON.stringify({ ...readVideos(), [data.slug]: { done: [...done], t } }));
+      } catch {
+        /* 存不下来就不记进度，不影响看 */
+      }
+      lastSave = video.currentTime;
+    };
+    const indexOf = (id: string) => chapters.findIndex((c) => c.id === id);
+    // 第一个有任务又没做完的板块：片子只放到它的结尾
+    const pending = () => chapters.find((c) => taskOf.has(c.id) && !done.has(c.id)) ?? null;
+    const current = () => chapters[Math.max(0, chapters.findIndex((c) => video.currentTime < c.stop))] ?? chapters[chapters.length - 1];
+    const say = (text: string) => (stateLine.textContent = text);
+    const idleText = () => (linear ? '整片连播，中途不停。' : '每块讲完会停一下，做完下面的任务再接着看。');
+
+    const paint = () => {
+      const pend = pending();
+      const cur = active || current().id;
+      items.forEach((li) => {
+        const id = li.dataset.ch as string;
+        const ok = done.has(id);
+        const locked = !linear && pend !== null && indexOf(id) > indexOf(pend.id) && !ok;
+        li.classList.toggle('is-done', ok);
+        li.classList.toggle('is-now', id === cur);
+        li.classList.toggle('is-locked', locked);
+        li.querySelector('.co-vch__n')!.textContent = ok ? '✓' : String(indexOf(id) + 1);
+        const btn = li.querySelector('button')!;
+        if (id === cur) btn.setAttribute('aria-current', 'step');
+        else btn.removeAttribute('aria-current');
+        if (locked) btn.setAttribute('aria-disabled', 'true');
+        else btn.removeAttribute('aria-disabled');
+      });
+    };
+
+    const hideTask = () => {
+      if (!active) return;
+      const quiz = quizOf.get(active);
+      if (quiz) park.appendChild(quiz); // 收回一边，再停到这块时挪出来，作答过的样子还在
+      spots.hidden = true;
+      spots.innerHTML = '';
+      slot.hidden = true;
+      go.hidden = true;
+      active = '';
+      paint();
+    };
+    const showTask = (c: VideoData['chapters'][number]) => {
+      hideTask();
+      active = c.id;
+      const quiz = quizOf.get(c.id)!;
+      slotTitle.textContent = `第 ${indexOf(c.id) + 1} 块「${c.title}」`;
+      body.appendChild(quiz);
+      if (quiz.dataset.task === 'tap') {
+        const d = JSON.parse(quiz.querySelector('.co-quiz-data')?.textContent || '{}') as { spots: VideoSpot[] };
+        d.spots.forEach((s, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'co-vspot';
+          b.dataset.spot = String(i);
+          b.style.setProperty('--x', `${s.x}%`);
+          b.style.setProperty('--y', `${s.y}%`);
+          b.style.setProperty('--r', `${s.r}%`);
+          b.setAttribute('aria-label', `画面上的第 ${i + 1} 处`);
+          spots.appendChild(b);
+        });
+        spots.hidden = false;
+      }
+      slot.hidden = false;
+      // 把整个播放器挪到吸顶的步骤条下面：答题时看得见图，点一点的热点也不会被盖住；任务卡的题目紧跟在视频下面，选项放不下就往下滚一点
+      (fig as HTMLElement).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      say('这一块讲完了，先做下面的任务。');
+      paint();
+    };
+    // 停在关卡上：画面定在这一块的最后一张图，任务卡出来
+    const stop = (c: VideoData['chapters'][number]) => {
+      video.pause();
+      if (Math.abs(video.currentTime - c.stop) > 0.05) video.currentTime = c.stop;
+      save(c.stop);
+      showTask(c);
+    };
+    const solved = (c: VideoData['chapters'][number]) => {
+      done.add(c.id);
+      save();
+      go.hidden = false;
+      say(`第 ${indexOf(c.id) + 1} 块做完了。`);
+      go.focus({ preventScroll: true });
+      paint();
+    };
+
+    video.addEventListener('play', () => {
+      if (linear) return;
+      const p = pending();
+      // 停在关卡上又按了播放：还是先做任务
+      if (p && video.currentTime >= p.stop - 0.05) {
+        stop(p);
+        return;
+      }
+      hideTask();
+    });
+    video.addEventListener('timeupdate', () => {
+      if (!linear) {
+        const p = pending();
+        if (p && video.currentTime >= p.stop - 0.05) stop(p);
+      }
+      paint(); // 板块条上亮着哪一块跟着播放走
+      if (Math.abs(video.currentTime - lastSave) > 5) save();
+    });
+    video.addEventListener('seeked', () => {
+      if (linear) return;
+      const p = pending();
+      // 往后拖过了头：拉回关卡，照常停下
+      if (p && video.currentTime > p.stop + 0.3) {
+        stop(p);
+        return;
+      }
+      if (active && (!p || Math.abs(video.currentTime - p.stop) > 0.3)) hideTask();
+    });
+    video.addEventListener('pause', () => save());
+    video.addEventListener('ended', () => {
+      done.add(chapters[chapters.length - 1].id);
+      save(0);
+      hideTask();
+      say('看完了。想再看哪一块，点上面它的名字。');
+      paint();
+    });
+
+    go.addEventListener('click', () => {
+      const c = chapters[indexOf(active)];
+      hideTask();
+      say('');
+      video.currentTime = c.stop;
+      void video.play().catch(() => {});
+    });
+    linearBox.addEventListener('change', () => {
+      linear = linearBox.checked;
+      if (linear) hideTask();
+      say(idleText());
+      paint();
+    });
+    resume.addEventListener('click', () => {
+      resume.hidden = true;
+      hideTask();
+      say('');
+      video.currentTime = saved.t;
+      void video.play().catch(() => {});
+    });
+    // 板块条：做过的和正在看的能回头看；后面的要先做完前面的任务
+    fig.querySelector('.co-vch')!.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('.co-vch__btn');
+      const li = btn?.closest<HTMLElement>('.co-vch__item');
+      if (!li) return;
+      const i = indexOf(li.dataset.ch as string);
+      const prev = chapters[i - 1];
+      const allowed = linear || !prev || done.has(prev.id);
+      if (!allowed) {
+        const p = pending()!;
+        if (active !== p.id) showTask(p);
+        say(`先做完第 ${indexOf(p.id) + 1} 块的任务，才看得了这块。`);
+        return;
+      }
+      hideTask();
+      say('');
+      video.currentTime = chapters[i].t0;
+      void video.play().catch(() => {});
+    });
+    // 点一点：热点在画面上，任务卡本身只有题干和回话
+    spots.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.co-vspot');
+      const quiz = active ? quizOf.get(active) : undefined;
+      if (!b || !quiz || quiz.classList.contains('is-answered')) return;
+      const d = JSON.parse(quiz.querySelector('.co-quiz-data')?.textContent || '{}') as { spots: VideoSpot[] };
+      const s = d.spots[Number(b.dataset.spot)];
+      const fb = quiz.querySelector<HTMLElement>('.co-quiz-fb')!;
+      fb.hidden = false;
+      if (s.ok) {
+        b.classList.add('is-right');
+        spots.querySelectorAll<HTMLButtonElement>('.co-vspot').forEach((x) => (x.disabled = true));
+        quiz.classList.add('is-answered', 'is-right');
+        fb.classList.add('is-right');
+        fb.classList.remove('is-wrong');
+        fb.querySelector('.co-verdict')!.textContent = '点对了';
+        fb.querySelector('.co-quiz-why')!.innerHTML = `<p>${escText(s.say)}</p>`;
+        quiz.dispatchEvent(new CustomEvent('co:taskanswer', { bubbles: true, detail: { right: true } }));
+      } else {
+        b.classList.add('is-wrong');
+        b.disabled = true;
+        fb.classList.add('is-wrong');
+        fb.classList.remove('is-right');
+        fb.querySelector('.co-verdict')!.textContent = '这里不对，再点一点';
+        fb.querySelector('.co-quiz-why')!.innerHTML = `<div class="co-miss"><p>${escText(s.say)}</p></div>`;
+      }
+    });
+    fig.addEventListener('co:taskanswer', (e) => {
+      const quiz = (e.target as HTMLElement).closest<HTMLElement>('.co-quiz--task');
+      if (quiz && (e as CustomEvent<{ right: boolean }>).detail.right && quiz.dataset.ch === active) solved(chapters[indexOf(active)]);
+    });
+    // 点一点的任务按了重做：热点上点过、点对的记号一并擦掉
+    fig.addEventListener('click', (e) => {
+      const redo = (e.target as HTMLElement).closest<HTMLElement>('.co-quiz--tap .co-quiz-redo');
+      if (!redo) return;
+      spots.querySelectorAll<HTMLButtonElement>('.co-vspot').forEach((x) => {
+        x.disabled = false;
+        x.classList.remove('is-right', 'is-wrong');
+      });
+    });
+
+    paint();
+    if (saved && saved.t > 2 && saved.t < data.total - 1) {
+      resume.hidden = false;
+      const at = chapters.findIndex((c) => saved.t < c.stop);
+      say(`上次看到第 ${at < 0 ? chapters.length : at + 1} 块。`);
+    } else if (pending() === null && saved && saved.t <= 2) say('这块片子看过了。想再看哪一块，点它的名字。');
+    else say(idleText());
+  }
+}
+
 // 只在浏览器里执行：课页和册首页各认各的标记
 function boot() {
   initCoursePage();
+  initChaptersVideo(document);
   initCourseBookPage();
   // 目录在宽屏常驻展开，窄屏叠起来只留标题
   if (window.matchMedia('(max-width: 980px)').matches) {

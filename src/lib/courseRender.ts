@@ -181,9 +181,121 @@ function clock(sec: number): string {
   return s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分 ${s % 60} 秒`;
 }
 
+/** 开场视频分镜里的板块：片子切成几块，每块讲一个知识点，块末停一下让学生动手（tasks）。 */
+export interface VideoChapter {
+  id: string;
+  title: string;
+  /** 这一块从哪几场组成，按先后 */
+  scenes: string[];
+}
+/** 点一点的热点：在画面上的位置和半径都按画面宽高的百分比 */
+export interface VideoSpot {
+  x: number;
+  y: number;
+  r: number;
+  /** 对的就是它；一块里只有一个 */
+  ok?: boolean;
+  /** 点了它以后说的话 */
+  say: string;
+}
+export interface VideoTask {
+  /** 挂在哪个板块末尾 */
+  c: string;
+  /** 选一选、填一个数、在画面上点一点 */
+  type: 'choice' | 'input' | 'tap';
+  q: string;
+  opts?: string[];
+  answer?: number;
+  miss?: Record<string, string>;
+  why: string;
+  accepts?: string[];
+  /** 填空题输入框右边的单位，像 ° */
+  unit?: string;
+  spots?: VideoSpot[];
+}
+type VideoScript = { scenes: { id: string; lines: { text: string }[] }[]; chapters?: VideoChapter[]; tasks?: VideoTask[] };
+type VideoTiming = { total: number; scenes?: Record<string, { t0: number; t1: number }> };
+
+/** 分镜里的板块和任务写得不对就在构建时报出来，别等片子上了线才发现停错了地方。 */
+function checkChapters(name: string, sc: VideoScript): void {
+  const where = `开场视频 ${name}`;
+  const ids = sc.scenes.map((s) => s.id);
+  const flat = (sc.chapters ?? []).flatMap((c) => c.scenes);
+  if (flat.join() !== ids.join()) throw new Error(`${where} 的 chapters 要按先后把每一场都分进板块里（现在是 ${flat.join(', ')}，分镜是 ${ids.join(', ')}）`);
+  if (new Set((sc.chapters ?? []).map((c) => c.id)).size !== sc.chapters!.length) throw new Error(`${where} 的板块 id 重复`);
+  sc.chapters!.forEach((c, i) => {
+    if (!c.id || !c.title.trim()) throw new Error(`${where} 第 ${i + 1} 块要有 id 和标题`);
+    const t = (sc.tasks ?? []).filter((x) => x.c === c.id);
+    if (t.length > 1) throw new Error(`${where} 的板块「${c.title}」挂了 ${t.length} 个任务，一块只能有一个`);
+    if (!t.length && i < sc.chapters!.length - 1) throw new Error(`${where} 的板块「${c.title}」没有任务：只有最后一块可以不停`);
+  });
+  for (const t of sc.tasks ?? []) {
+    const c = sc.chapters!.find((x) => x.id === t.c);
+    if (!c) throw new Error(`${where} 的任务挂在没出现的板块「${t.c}」上`);
+    const at = `${where} 板块「${c.title}」的任务`;
+    if (!t.q?.trim()) throw new Error(`${at} 缺题干（q）`);
+    if (t.type === 'choice') {
+      if (!t.opts || t.opts.length < 2) throw new Error(`${at} 选项不足两个`);
+      if (!(t.answer! >= 0 && t.answer! < t.opts.length)) throw new Error(`${at} 的 answer 超出选项范围`);
+      if (!t.why?.trim()) throw new Error(`${at} 缺解析（why）`);
+    } else if (t.type === 'input') {
+      if (!t.accepts?.length) throw new Error(`${at} 缺 accepts（算对的写法）`);
+      if (!t.why?.trim()) throw new Error(`${at} 缺解析（why）`);
+    } else if (t.type === 'tap') {
+      const spots = t.spots ?? [];
+      if (spots.length < 2) throw new Error(`${at} 至少要两个热点`);
+      if (spots.filter((s) => s.ok).length !== 1) throw new Error(`${at} 要正好有一个热点是 ok`);
+      spots.forEach((s, i) => {
+        if (!(s.x >= 0 && s.x <= 100 && s.y >= 0 && s.y <= 80)) throw new Error(`${at} 第 ${i + 1} 个热点要在画面里（y 最多到 80，下面是播放条）`);
+        if (!(s.r > 0 && s.r <= 20)) throw new Error(`${at} 第 ${i + 1} 个热点的半径不对`);
+        if (!s.say?.trim()) throw new Error(`${at} 第 ${i + 1} 个热点缺点了以后说的话（say）`);
+      });
+    } else throw new Error(`${at} 的 type 只能是 choice、input 或 tap`);
+  }
+}
+
+const taskFb = (data: string) => `<div class="co-quiz-fb" hidden><p class="co-verdict" aria-live="polite"></p><div class="co-quiz-why"></div><button type="button" class="pg-button pg-button--ghost co-quiz-redo"><span>重做</span></button><script type="application/json" class="co-quiz-data">${data}</script></div>`;
+
+/** 板块末尾的任务卡，和课页里的题目同一副样子（作答也走同一段脚本），只是答错时先不亮整段解析。 */
+function taskHtml(name: string, t: VideoTask): string {
+  const id = `v-${name}-${t.c}`;
+  const data = JSON.stringify({ type: t.type, answer: t.answer ?? -1, why: prose(t.why ?? ''), miss: Object.fromEntries(Object.entries(t.miss ?? {}).map(([k, v]) => [k, prose(v)])), accepts: t.accepts ?? [], spots: t.spots ?? [] }).replace(/</g, '\\u003c');
+  const head = `<p class="co-quiz-q">${inline(t.q)}</p>`;
+  const open = `data-quiz="${esc(id)}" data-ch="${esc(t.c)}" data-task="${t.type}"`;
+  if (t.type === 'choice') return `<div class="co-quiz co-quiz--task" ${open}>${head}<div class="co-opts" role="group" aria-label="选项">${t.opts!.map((x, i) => optBtn(i, x)).join('')}</div>${taskFb(data)}</div>`;
+  if (t.type === 'input')
+    return `<div class="co-quiz co-quiz--task co-quiz--input" ${open}>${head}<form class="co-quiz-form"><div class="co-vfield"><label class="pg-input co-quiz-field"><span class="co-sr-only">填写答案，只填数</span><input class="co-quiz-input" type="text" inputmode="${t.unit === '°' ? 'numeric' : 'text'}" autocomplete="off" spellcheck="false" />${t.unit ? `<span class="co-vunit" aria-hidden="true">${esc(t.unit)}</span>` : ''}</label></div><button type="submit" class="pg-button pg-button--primary co-quiz-submit"><span>判定</span></button></form>${taskFb(data)}</div>`;
+  return `<div class="co-quiz co-quiz--task co-quiz--tap" ${open}>${head}<p class="co-vtap-hint">在画面里点一点</p>${taskFb(data)}</div>`;
+}
+
+/** 带板块的开场视频：视频、板块条、任务卡（先都收在一边，讲完一块再挪出来）、连播开关。 */
+function chaptersHtml(name: string, title: string, sc: VideoScript, timing: VideoTiming, src: string): string {
+  checkChapters(name, sc);
+  const starts = timing.scenes;
+  if (!starts) throw new Error(`开场视频 ${name} 的 timing.json 里没有每一场的起止时刻（scenes），先跑 npm run video -- tts ${name}`);
+  const chapters = sc.chapters!.map((c) => ({ ...c, t0: starts[c.scenes[0]].t0, t1: starts[c.scenes[c.scenes.length - 1]].t1 }));
+  const tasks = new Map((sc.tasks ?? []).map((t) => [t.c, t]));
+  const stateIcon = (i: number) => `<span class="co-vch__n" aria-hidden="true">${i + 1}</span>`;
+  const strip = chapters
+    .map((c, i) => `<li class="co-vch__item" data-ch="${esc(c.id)}"><button type="button" class="co-vch__btn"${i === 0 ? ' aria-current="step"' : ' aria-disabled="true"'}>${stateIcon(i)}<span class="co-vch__t">${esc(c.title)}</span></button></li>`)
+    .join('');
+  // 讲解词里把每块末尾的任务也列出来，读文字的人知道片子会在哪儿停
+  const transcript: string[] = [];
+  sc.scenes.forEach((s) => {
+    s.lines.forEach((l) => transcript.push(`<li>${inline(l.text)}</li>`));
+    const t = tasks.get(chapters.find((c) => c.scenes[c.scenes.length - 1] === s.id)?.id ?? '');
+    if (t) transcript.push(`<li class="co-video-script__task">轮到你了：${inline(t.q)}</li>`);
+  });
+  // 每块停在下一场开始前 0.35 秒：镜头从下一场前 0.2 秒起就往下一页挪，停得再晚画面已经在动了
+  const STOP_BEFORE = 0.35;
+  const data = JSON.stringify({ slug: name, total: timing.total, chapters: chapters.map((c, i) => ({ id: c.id, title: c.title, t0: c.t0, stop: i < chapters.length - 1 ? c.t1 - STOP_BEFORE : timing.total })), tasks: [...tasks.values()].map((t) => ({ c: t.c, type: t.type })) }).replace(/</g, '\\u003c');
+  return `<figure class="co-video co-video--chapters" data-video="${esc(name)}"><div class="co-vplayer"><video controls playsinline preload="metadata" poster="${withBase(`/videos/${name}.jpg`)}" aria-label="${esc(title)}"><source src="${src}" type="video/mp4" />你的浏览器放不了这个视频，可以<a href="${src}" download>下载</a>以后看。</video><div class="co-vspots" hidden></div></div><ol class="co-vch" aria-label="板块">${strip}</ol><div class="co-vtask-slot" tabindex="-1" hidden><p class="co-vtask-head"><span class="co-vtask-kicker">轮到你了</span><span class="co-vtask-title"></span></p><div class="co-vtask-body"></div><div class="co-vtask-actions"><button type="button" class="pg-button pg-button--primary co-vgo" hidden><span>继续看</span></button></div></div><div class="co-vctl"><label class="co-vlinear"><input type="checkbox" /><span>整片连播</span></label><p class="co-vstate" aria-live="polite"></p><button type="button" class="pg-button pg-button--ghost co-vresume" hidden><span>接着上次看</span></button></div><figcaption><span>${esc(title)} · ${clock(timing.total)}</span><a href="${src}" download>下载视频</a></figcaption><div class="co-vtasks" hidden>${[...tasks.values()].map((t) => taskHtml(name, t)).join('')}</div><details class="co-video-script"><summary>讲解词</summary><ol>${transcript.join('')}</ol></details><script type="application/json" class="co-video-data">${data}</script></figure>`;
+}
+
 /**
  * 开场视频的外壳，和小件同一副样子。视频不进仓库，放在 public/videos/（渲染见 scripts/lesson_video.py）；
  * 讲解词从分镜里抄一份放在视频下面（默认收起），搜得到，听不了的人也能读。
+ * 分镜里写了 chapters 的，出来的是带板块的播放器：讲完一块停一下，做完任务才接着看。
  * 视频文件不在时构建报错；镜像站那样只拿源码去构建的地方设 COURSE_VIDEO_MISSING=skip，这一块就不出。
  */
 export function videoHtml(file: string, title: string): string {
@@ -194,10 +306,11 @@ export function videoHtml(file: string, title: string): string {
     if (process.env.COURSE_VIDEO_MISSING === 'skip') return `<!-- 缺 public/videos/${file}.mp4，出片：${how} -->`;
     throw new Error(`开场视频 public/videos/${file}.mp4（或封面 .jpg）不存在，先跑 ${how}`);
   }
-  const script = JSON.parse(readFileSync(`src/videos/${file}/video.json`, 'utf8')) as { scenes: { lines: { text: string }[] }[] };
-  const timing = JSON.parse(readFileSync(`src/videos/${file}/timing.json`, 'utf8')) as { total: number };
+  const script = JSON.parse(readFileSync(`src/videos/${file}/video.json`, 'utf8')) as VideoScript;
+  const timing = JSON.parse(readFileSync(`src/videos/${file}/timing.json`, 'utf8')) as VideoTiming;
   const src = withBase(`/videos/${file}.mp4`);
   const lines = script.scenes.flatMap((s) => s.lines.map((l) => l.text));
+  if (script.chapters?.length) return chaptersHtml(file, title, script, timing, src);
   return `<figure class="co-video"><video controls playsinline preload="metadata" poster="${withBase(`/videos/${file}.jpg`)}" aria-label="${esc(title)}"><source src="${src}" type="video/mp4" />你的浏览器放不了这个视频，可以<a href="${src}" download>下载</a>以后看。</video><figcaption><span>${esc(title)} · ${clock(timing.total)}</span><a href="${src}" download>下载视频</a></figcaption><details class="co-video-script"><summary>讲解词</summary><ol>${lines.map((t) => `<li>${inline(t)}</li>`).join('')}</ol></details></figure>`;
 }
 
