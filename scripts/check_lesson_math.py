@@ -96,6 +96,9 @@ def to_expr(s):
         return angles.setdefault(m.group(1), f'α{len(angles) + 1}')
 
     s = re.sub(r'∠(\d+|[A-Za-z]+)', ang, s.replace('°', ''))
+    # 线段的名目 AB、O′C′（尺规作图起用）：两个以上大写字母连写当一个符号，不然会被当成 A*B 连乘
+    segs = {}
+    s = re.sub(r'(?<![A-Za-zα-ω])([A-Z]{2,})(?![A-Za-z])', lambda m: segs.setdefault(m.group(1), f'β{len(segs) + 1}'), s)
     s = (s.replace('−', '-').replace('·', '*').replace('×', '*').replace('÷', '/').replace(' ', '')
          .replace('[', '(').replace(']', ')'))
     s = re.sub('[⁰¹²³⁴⁵⁶⁷⁸⁹]+', lambda m: '**(' + ''.join(SUP[c] for c in m.group(0)) + ')', s)
@@ -114,6 +117,7 @@ def to_expr(s):
     t = re.sub(r'(?<![0-9^*.])([0-9]+)\.([0-9]+)(?![0-9.])', lambda m: f'Rational({int(m.group(1) + m.group(2))}, 10**{len(m.group(2))})', t)
     local = {c: sp.Symbol(c) for c in set(s) if c.isalpha() and c not in 'πα'}
     local.update({ph: sp.Symbol('∠' + name) for name, ph in angles.items()})
+    local.update({ph: sp.Symbol(name) for name, ph in segs.items()})
     return sp.sympify(t.replace('π', 'pi'), locals=local)
 
 
@@ -209,6 +213,10 @@ def check_chain(run, subs=None):
         # 有一边带着角的名目（∠2 = 142°、∠AOC + ∠BOC = 180°）：是图形给的条件或由图形得出的结论，数字上验不了
         if any(str(v).startswith('∠') for e in (ea, eb) for v in e.free_symbols):
             look.append(f'{a} = {b}　（角的条件或结论）')
+            continue
+        # 带着线段的名目（AB = AP、BP = AC）：是作图给的条件或由图形得出的结论，数字上验不了
+        if any(len(v.name) >= 2 and v.name.isupper() for e in (ea, eb) for v in e.free_symbols):
+            look.append(f'{a} = {b}　（线段的条件或结论）')
             continue
         # 一边是单个字母、另一边是式子：是给这个字母起的定义或赋的值，不是要验的等式
         if len(a) == 1 or len(b) == 1:

@@ -31,8 +31,20 @@ def ang_measure(a, o, b):
     return math.degrees(math.acos(max(-1.0, min(1.0, c))))
 
 
+NAME = re.compile(r"[A-Za-zα-ω][′'″]{0,2}")
+
+
+def names(s, what='点名', count=None):
+    """把 OC′ 这类写法拆成点名（一个字母，后面可以带撇），和 _shared/plane.js 的规矩一样。"""
+    out = NAME.findall(s)
+    if ''.join(out) != s or (count is not None and len(out) != count):
+        raise ValueError(f'{what}要写点名（一个字母，后面可以带撇），现在是「{s}」')
+    return out
+
+
 def line_angle(pts, a, b):
     """两条线 a、b（各两个点名）的夹角：取 0° 到 90° 之间的那一个。平行是 0°，垂直是 90°。"""
+    a, b = names(a, '平行、垂直的线', 2), names(b, '平行、垂直的线', 2)
     u = (pts[a[1]][0] - pts[a[0]][0], pts[a[1]][1] - pts[a[0]][1])
     v = (pts[b[1]][0] - pts[b[0]][0], pts[b[1]][1] - pts[b[0]][1])
     m = ang_measure((u[0], u[1]), (0, 0), (v[0], v[1]))
@@ -175,7 +187,7 @@ def parse_spec(spec):
         raise ValueError('不是 plane 线稿')
     p = {}
     for t in toks[1:]:
-        m = re.match(r'^([A-Za-z]+)=(.*)$', t)
+        m = re.match(r'^([A-Za-z][A-Za-z0-9]*)=(.*)$', t)
         if not m:
             raise ValueError(f'参数要写成「名字=值」，现在是「{t}」')
         p[m.group(1)] = m.group(2)
@@ -189,7 +201,7 @@ def parse_spec(spec):
     for s in p.get('angs', '').split(';'):
         if s:
             label, abc = s.split(':')[:2]
-            angs.append((label, abc))
+            angs.append((label, names(abc, '角的三个字母', 3) if label else None))
     return pts, angs
 
 
@@ -213,6 +225,8 @@ def check(md_path, facts_path=None, tol=0.6):
         pts, angs = parse_spec(spec)
         f = facts[key]
         for label, abc in angs:
+            if not label:
+                continue  # 尺规作图里的弧不写名字，只画弧，不核度数
             if label not in f.get('angles', {}):
                 bad.append(f'{key}：角「{label}」在事实文件里没写')
                 continue

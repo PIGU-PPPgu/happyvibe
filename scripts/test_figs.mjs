@@ -182,6 +182,31 @@ check(
 );
 check('row 每行一张图，图注里可以有空格', (row.match(/co-fig-item/g) || []).length === 2 && row.includes('正 方 体'));
 
+// ---------- 尺规作图用的：带撇的点名、过两点的弧、等长的记号（一个单位 40 像素，弧的半径写 40，正好经过离圆心一个单位的点） ----------
+const compass = fig.figHtml('plane pts=O:0,0;A:2.4,0;B:1.4,1.667;C:1,0;D:0.6428,0.766;O′:3.6,0;A′:6,0;C′:4.6,0;E:4.2428,0.766 U=40 hide=E segs=OA;OB;O′A′ angs=:COD:40;:C′O′E:40 ticks=OC;O′C′ ticks2=CD');
+const compassArcs = strokes(compass, 'sa');
+const ticksOf = (html) => [...html.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)" class="sa"\/>/g)].map((m) => m.slice(1).map(Number));
+const compassTicks = ticksOf(compass);
+check('plane：点名可以带撇（O′、C′），名字照写', compass.includes('>O′<') && compass.includes('>C′<') && label(compass, 'O′').length === 1);
+check(
+  'plane：不写名字的弧只画弧、不写度数；半径 40 的弧经过离圆心一个单位的点',
+  compassArcs.length === 2 && !compass.includes('class="sn"') && compassArcs[0].every(([x, y]) => near(Math.hypot(x, y), 40, 0.05)) && compassArcs[1].every(([x, y]) => near(Math.hypot(x - 144, y), 40, 0.05)),
+  JSON.stringify(compassArcs[0].slice(0, 2)),
+);
+const tickMid = (t) => [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2];
+const cdMid = [(40 + 25.712) / 2, -15.32];
+check(
+  'plane：ticks 一道短横、ticks2 两道，都在线段中点、和线段垂直',
+  compassTicks.length === 4 &&
+    near(compassTicks[0][0], 20, 0.05) &&
+    near(compassTicks[0][1] + compassTicks[0][3], 0) &&
+    near(compassTicks[0][2] - compassTicks[0][0], 0) &&
+    near(Math.hypot(tickMid(compassTicks[2])[0] - tickMid(compassTicks[3])[0], tickMid(compassTicks[2])[1] - tickMid(compassTicks[3])[1]), 6, 0.05) &&
+    near((tickMid(compassTicks[2])[0] + tickMid(compassTicks[3])[0]) / 2, cdMid[0], 0.05) &&
+    near((tickMid(compassTicks[2])[1] + tickMid(compassTicks[3])[1]) / 2, cdMid[1], 0.05),
+  JSON.stringify(compassTicks.map(tickMid)),
+);
+
 // ---------- 边长是代数式的长方形 ----------
 const yard = fig.figHtml('rect w=2b,3a h=a,3b names=A,B,C,D all=1 cap=操场');
 check(
@@ -204,6 +229,8 @@ for (const bad of [
   'plane pts=A:0,0;B:x,0', 'plane pts=A:0,0;A:1,0', 'plane pts=AA:0,0', 'plane grid=ax4 pts=A:0,0', 'plane grid=6x4', 'plane pts=A:0,0;B:1,0 angs=1:AOB:14:diag', 'plane pts=A:0,0;B:1,0 angs=1:AOB:x', 'plane pts=A:0,0;B:1,0 txt=a:x,1', 'plane pts=A:0,0;B:1,0 txt=a:1,1:left', 'plane pts=A:0,0;B:1,0 segs=~~AB', 'plane pts=A:0,0,cc@2;B:1,0', 'plane pts=A:0,0;B:1,0 U=0',
   // 点阵的行列、平行记号的位置和点名写错了都要报错
   'plane pts=A:0,0;B:1,0 dots=6x', 'plane pts=A:0,0;B:1,0 dots=ax4', 'plane pts=A:0,0;B:1,0 dots=0x4', 'plane pts=A:0,0;B:1,0 pars=AB@1', 'plane pts=A:0,0;B:1,0 pars=AB@1.2', 'plane pts=A:0,0;B:1,0 pars=ABC', 'plane pts=A:0,0;B:1,0 pars=AA', 'plane pts=A:0,0;B:1,0 pars=AC', 'plane pts=A:0,0;B:1,0 pard=AB@x',
+  // 带撇的点名只认「一个字母加撇」；等长记号的位置、点名写错了都要报错
+  'plane pts=OA:0,0', 'plane pts=O′′′:0,0', 'plane pts=A:0,0;B:1,0;C:0,1 ticks=AB@1.2', 'plane pts=A:0,0;B:1,0;C:0,1 ticks=ABC', 'plane pts=A:0,0;B:1,0;C:0,1 ticks=AD', 'plane pts=A:0,0;B:1,0;C:0,1 ticks2=AA',
 ]) {
   let threw = false;
   try {

@@ -18,6 +18,7 @@
 //   rights  ['AOC']                 直角标记：和角一样顶点写在中间，两边朝着 A、C；两边不垂直就报错
 //   pars    ['AB@0.5']              平行线的记号：在线段 AB 上（@后面是从 A 到 B 的位置，不写是中点）画一个小箭头，尖端指着从 A 到 B 的方向
 //   pard   ['AB']                  同上，画两个小箭头（另一组平行线用）
+//   ticks  ['AB', 'CD@0.4']          等长的记号：线段 AB 中间一道和线段垂直的短横（@后面是从 A 到 B 的位置）；ticks2 画两道
 //   txt     [{ at: [x, y], s, anchor }]  另写的字
 // 返回 { svg, box }：box 是 [x0, y0, x1, y1]（像素，y 向下），svg 是片段，没有 <svg> 外壳。
 
@@ -36,6 +37,15 @@ const norm = (a) => {
 const textW = (s, size) => [...s].reduce((w, ch) => w + (ch.codePointAt(0) > 0x2e7f ? size : size * 0.56), 0);
 const finite = (s) => typeof s === 'number' && Number.isFinite(s);
 const isNum = (s) => /^-?\d+(\.\d+)?$/.test(s);
+// 点名：一个字母，后面最多带两个撇（O′、C″）：尺规作图里新作的点和原来的点同名加撇
+const NAME_SRC = "[A-Za-z\\u03b1-\\u03c9][′'″]{0,2}";
+const NAME_RE = new RegExp(`^${NAME_SRC}$`);
+const NAMES_RE = new RegExp(NAME_SRC, 'g');
+const toNames = (s, what, count) => {
+  const list = s.match(NAMES_RE) || [];
+  if (list.length !== count || list.join('') !== s) throw new Error(`plane 的${what}要写 ${count} 个点名（一个字母，后面可以带撇），现在是「${s}」`);
+  return list;
+};
 
 export function planeSvg(spec) {
   const pts = spec.pts || {};
@@ -116,10 +126,9 @@ export function planeSvg(spec) {
   ]) {
     for (const item of spec[key] || []) {
       const marks = item.replace(/^[~*]+/, '');
-      const name = marks;
       const kind = item.slice(0, item.length - marks.length);
       if (kind.length > 2 || /([~*])\1/.test(kind)) throw new Error(`plane 的 ${key} 里每一项前面最多加一个 ~ 和一个 *，现在是「${item}」`);
-      if (name.length !== 2) throw new Error(`plane 的 ${key} 里每一项写两个点名，比如 AB，现在是「${item}」`);
+      const name = toNames(marks, key, 2);
       // 只有直线才用到的点，画出来是线的两个端点，不是图里真有的点：不画点
       if (key === 'segs') for (const n of name) solid.add(n);
       const a = px(P(name[0], key));
@@ -140,10 +149,10 @@ export function planeSvg(spec) {
 
   // 直角标记
   for (const r of spec.rights || []) {
-    if (r.length !== 3) throw new Error(`plane 的直角标记写三个字母、顶点在中间，比如 AOC，现在是「${r}」`);
-    const o = px(P(r[1], '直角标记'));
-    const a = px(P(r[0], '直角标记'));
-    const c = px(P(r[2], '直角标记'));
+    const abc = toNames(r, '直角标记', 3);
+    const o = px(P(abc[1], '直角标记'));
+    const a = px(P(abc[0], '直角标记'));
+    const c = px(P(abc[2], '直角标记'));
     const u = unit(a.x - o.x, a.y - o.y);
     const v = unit(c.x - o.x, c.y - o.y);
     if (Math.abs(u[0] * v[0] + u[1] * v[1]) > 0.03) throw new Error(`plane 的直角标记 ${r} 的两边不垂直`);
@@ -155,18 +164,19 @@ export function planeSvg(spec) {
     ];
     front.push(`<polyline points="${q.map((p) => `${num(p[0])},${num(p[1])}`).join(' ')}" class="sa"/>`);
     box(Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[0])), Math.max(...q.map((p) => p[1])));
-    touch(r[1], null, 0);
-    touch(r[1], null, 0);
-    solid.add(r[1]);
+    touch(abc[1], null, 0);
+    touch(abc[1], null, 0);
+    solid.add(abc[1]);
   }
 
   // 平行线的记号：小箭头，尖端指着从第一个点到第二个点的方向；两个箭头的从位置往前挪 10 像素
+  const PAIR_RE = (what) => new RegExp(`^(${NAME_SRC})(${NAME_SRC})(?:@(\\d+(?:\\.\\d+)?))?$`);
   for (const [key, count] of [
     ['pars', 1],
     ['pard', 2],
   ]) {
     for (const item of spec[key] || []) {
-      const m = /^([^\s@;])([^\s@;])(?:@(\d+(?:\.\d+)?))?$/.exec(item);
+      const m = PAIR_RE(key).exec(item);
       if (!m) throw new Error(`plane 的 ${key} 每一项写成 两个点，后面可以跟@位置，比如 AB@0.5，现在是「${item}」`);
       const a = px(P(m[1], '平行记号'));
       const b = px(P(m[2], '平行记号'));
@@ -185,11 +195,36 @@ export function planeSvg(spec) {
     }
   }
 
+  // 等长的记号：线段中点上一道（ticks）或两道（ticks2）短横，和线段垂直；@后面是从第一个点到第二个点的位置
+  for (const [key, count] of [
+    ['ticks', 1],
+    ['ticks2', 2],
+  ]) {
+    for (const item of spec[key] || []) {
+      const m = PAIR_RE(key).exec(item);
+      if (!m) throw new Error(`plane 的 ${key} 每一项写成 两个点，后面可以跟@位置，比如 AB@0.5，现在是「${item}」`);
+      const a = px(P(m[1], '等长记号'));
+      const b = px(P(m[2], '等长记号'));
+      const t = m[3] != null ? Number(m[3]) : 0.5;
+      if (!(t > 0 && t < 1)) throw new Error(`plane 的 ${key} ${item} 的位置要在 0 和 1 之间`);
+      const u = unit(b.x - a.x, b.y - a.y);
+      if (!u[0] && !u[1]) throw new Error(`plane 的 ${key} ${item} 的两个点是同一个点`);
+      for (let k = 0; k < count; k++) {
+        const c = { x: a.x + (b.x - a.x) * t + u[0] * (k - (count - 1) / 2) * 6, y: a.y + (b.y - a.y) * t + u[1] * (k - (count - 1) / 2) * 6 };
+        const p = { x: c.x - u[1] * 5, y: c.y + u[0] * 5 };
+        const q = { x: c.x + u[1] * 5, y: c.y - u[0] * 5 };
+        front.push(`<line x1="${num(p.x)}" y1="${num(p.y)}" x2="${num(q.x)}" y2="${num(q.y)}" class="sa"/>`);
+        box(Math.min(p.x, q.x), Math.min(p.y, q.y), Math.max(p.x, q.x), Math.max(p.y, q.y));
+      }
+    }
+  }
+
   // 角：弧、度数、涂色
   for (const g of spec.angs || []) {
-    const o = px(P(g.o, '角'));
-    const a = px(P(g.a, '角'));
-    const b = px(P(g.b, '角'));
+    const abc = toNames(`${g.a}${g.o}${g.b}`, 'angs', 3);
+    const o = px(P(abc[1], '角'));
+    const a = px(P(abc[0], '角'));
+    const b = px(P(abc[2], '角'));
     // 画布的 y 向下，这里按数学的角算：逆时针是正的
     const a0 = Math.atan2(-(a.y - o.y), a.x - o.x);
     const a1 = Math.atan2(-(b.y - o.y), b.x - o.x);
@@ -273,10 +308,10 @@ export function planeSvg(spec) {
 }
 
 /** 课文里的写法 → 一份说明。各项用分号隔开：
- *   pts=A:-3,1;B:3,-2;O:0,0,lb@22     点：名字:横坐标,纵坐标,名字的方向
+ *   pts=A:-3,1;B:3,-2;O:0,0,lb@22     点：名字:横坐标,纵坐标,名字的方向（名字是一个字母，后面可以带撇：O′、C″）
  *   grid=6x4 或 grid=6x4@0,-1         方格纸：列x行，@后面是中心
  *   dots=6x4 或 dots=6x4@0,-1         点阵：列x行，@后面是中心
- *   lines=AB;CD  segs=OA;~PB;*TR  rights=AOC  pars=AB@0.3;CD  pard=EF
+ *   lines=AB;CD  segs=OA;~PB;*TR  rights=AOC  pars=AB@0.3;CD  pard=EF  ticks=OC;O′C′  ticks2=CD;C′D′
  *   angs=1:AOC:14;2:COB:14:fill;30°:ABC:16:ccw+fill    角：名字:三个字母:半径:记号（fill 涂色，ccw、cw 强制方向）
  *   txt=a:-3.6,0.4;l:4.2,-0.4         另写的字：字:横坐标,纵坐标；hide=N,M 只画点不写名字；nodots=N,M 连点也不画；U=24 一个单位画成多少像素
  */
@@ -298,19 +333,19 @@ export function parsePlane(p) {
     const i = head.indexOf(':');
     const name = head.slice(0, i);
     const x = head.slice(i + 1);
-    if (i < 0 || name.length !== 1 || !isNum(x) || !isNum(y)) throw new Error(`plane 的点写成 名字:横坐标,纵坐标，名字是一个字符，现在是「${item}」`);
+    if (i < 0 || !NAME_RE.test(name) || !isNum(x) || !isNum(y)) throw new Error(`plane 的点写成 名字:横坐标,纵坐标，名字是一个字母（后面可以带撇），现在是「${item}」`);
     if (spec.pts[name]) throw new Error(`plane 里点 ${name} 写了两次`);
     spec.pts[name] = [Number(x), Number(y)];
     if (dir) spec.labels[name] = dir;
   }
-  for (const key of ['lines', 'segs', 'pars', 'pard']) {
+  for (const key of ['lines', 'segs', 'pars', 'pard', 'ticks', 'ticks2']) {
     spec[key] = (p[key] || '').split(';').filter(Boolean);
   }
   spec.rights = (p.rights || '')
     .split(';')
     .filter(Boolean)
     .map((s) => {
-      if (s.length !== 3) throw new Error(`plane 的 rights 每一项写三个字母、顶点在中间，比如 AOC，现在是「${s}」`);
+      toNames(s, 'rights', 3);
       return s;
     });
   spec.angs = (p.angs || '')
@@ -318,8 +353,9 @@ export function parsePlane(p) {
     .filter(Boolean)
     .map((s) => {
       const [label, abc, r, flags] = s.split(':');
-      if (!abc || abc.length !== 3) throw new Error(`plane 的 angs 每一项写成 名字:三个字母:半径:记号，顶点在中间，比如 1:AOC:14，现在是「${s}」`);
-      const g = { label, a: abc[0], o: abc[1], b: abc[2] };
+      if (!abc) throw new Error(`plane 的 angs 每一项写成 名字:三个字母:半径:记号，顶点在中间，比如 1:AOC:14，现在是「${s}」`);
+      const abc3 = toNames(abc, 'angs', 3);
+      const g = { label, a: abc3[0], o: abc3[1], b: abc3[2] };
       if (r && !isNum(r)) throw new Error(`plane 的角 ${abc} 的半径要是数字，现在是「${r}」`);
       if (r) g.r = Number(r);
       for (const f of (flags || '').split('+').filter(Boolean)) {

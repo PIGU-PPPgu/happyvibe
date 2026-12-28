@@ -61,11 +61,11 @@ export function parseFig(text: string): Spec {
   const [kind, ...rest] = body.split(/\s+/).filter(Boolean);
   if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect、plane 或 row');
   const p: Record<string, string> = {};
-  // 参数写成「名字=值」；光写一个词的是开关，值当空串
+  // 参数写成「名字=值」；光写一个词的是开关，值当空串。名字里可以带数字（ticks2）
   for (const t of rest) {
-    const m = t.match(/^([A-Za-z]+)=(.*)$/);
+    const m = t.match(/^([A-Za-z][A-Za-z0-9]*)=(.*)$/);
     if (m) p[m[1]] = m[2];
-    else if (/^[A-Za-z]+$/.test(t)) p[t] = '';
+    else if (/^[A-Za-z][A-Za-z0-9]*$/.test(t)) p[t] = '';
     else throw new Error(`fig 的参数要写成「名字=值」，现在是「${t}」`);
   }
   if (cap) p.cap = cap;

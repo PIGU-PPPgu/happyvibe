@@ -1,0 +1,24 @@
+{
+ "_lesson": "src/content/courses/math-bs-7b/2-4.md",
+ "q6": {
+  "kind": "deg",
+  "expr": "50"
+ },
+ "q39": {
+  "kind": "deg",
+  "expr": "140"
+ },
+ "q40": {
+  "kind": "deg",
+  "expr": "60"
+ },
+ "q43": {
+  "kind": "deg",
+  "expr": "60"
+ },
+ "_inputs": {
+  "t1": "38",
+  "t2": "55",
+  "t3": "72"
+ }
+}
