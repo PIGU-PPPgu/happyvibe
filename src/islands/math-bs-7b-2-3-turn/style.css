@@ -1,0 +1,244 @@
+/* 转一转（平行线的性质）。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和前面几节的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+@import "../../components/pigou/segmented-control/segmented-control.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-a-edge: #6c2068;
+  --isl-d-edge: #1f7a5c;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a-edge: #d3a8ec;
+  --isl-d-edge: #7fd6b6;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.tn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.tn-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 500px;
+  padding: var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 画面 ---------- */
+.tn-svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+  /* 手机上拖圆点时不要滚动页面 */
+  touch-action: none;
+  user-select: none;
+}
+.tn-svg text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+.tn-a,
+.tn-b,
+.tn-c {
+  stroke: var(--isl-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.tn-a {
+  cursor: grab;
+}
+.tn-a:active {
+  cursor: grabbing;
+}
+.tn-a.is-par,
+.tn-b.is-par {
+  stroke: var(--isl-d-edge);
+}
+.tn-arrow {
+  fill: none;
+  stroke: var(--isl-d-edge);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tn-arc {
+  fill: color-mix(in srgb, currentColor 18%, transparent);
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.tn-knob {
+  fill: var(--isl-paper);
+  stroke: var(--isl-a-edge);
+  stroke-width: 3;
+  cursor: grab;
+}
+.tn-knob:active {
+  cursor: grabbing;
+}
+.tn-lab {
+  fill: var(--isl-muted);
+  font-size: 16px;
+}
+.tn-num {
+  font-size: 15px;
+}
+.tn-num.tn-mute {
+  fill: var(--isl-muted);
+  color: var(--isl-muted);
+}
+.tn-ca {
+  color: var(--isl-a-edge);
+}
+.tn-cb {
+  color: var(--isl-d-edge);
+}
+
+/* ---------- 读数 ---------- */
+.tn-legend {
+  display: grid;
+  gap: var(--pg-space-2);
+  width: 100%;
+  max-width: 520px;
+  margin: var(--pg-space-4) auto 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.tn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--pg-space-4);
+}
+.tn-row b {
+  font-weight: 650;
+}
+.tn-chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.tn-verdict {
+  color: var(--isl-muted);
+}
+.tn-verdict.tn-ok {
+  color: var(--isl-d-edge);
+  font-weight: 650;
+}
+.tn-last {
+  font-size: 16px;
+}
+
+/* ---------- 右边的控件 ---------- */
+.tn-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.tn-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.tn-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.tn-mode {
+  display: flex;
+  width: 100%;
+}
+.tn-mode button {
+  flex: 1;
+  min-height: 38px;
+  padding-inline: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tn-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.tn-presets .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+.tn-presets .pg-button[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  color: var(--pg-brand-primary);
+  background: color-mix(in srgb, var(--pg-brand-primary) 12%, transparent);
+}
+.tn-tilt {
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+.tn-tilt[aria-pressed='true'] {
+  border-color: var(--isl-a-edge);
+  color: var(--isl-a-edge);
+  background: color-mix(in srgb, var(--isl-a-edge) 12%, transparent);
+}
+.tn-line {
+  min-height: 7em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+@media (max-width: 640px) {
+  .tn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tn-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .tn-legend {
+    font-size: 16px;
+  }
+  .tn-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}

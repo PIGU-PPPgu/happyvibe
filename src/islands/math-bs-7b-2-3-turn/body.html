@@ -1,0 +1,28 @@
+<main class="tn">
+  <section class="tn-stage">
+    <svg class="tn-svg" id="fig" viewBox="0 0 500 340" aria-hidden="true"></svg>
+    <div class="tn-legend" id="legend" aria-live="polite"></div>
+  </section>
+  <aside class="tn-side">
+    <div>
+      <h2 class="tn-title">转一转</h2>
+      <p class="tn-desc" id="desc">直线 a 不动。拖动截线 c 上的圆点，c 绕它和 b 的交点转，看三类角的度数怎么跟着变；按一下把 b 转歪，再看一遍。</p>
+    </div>
+    <div class="pg-segmented-control tn-mode" id="pair" role="group" aria-label="看哪一类角">
+      <button type="button" data-pair="corr" aria-pressed="true">同位角</button>
+      <button type="button" data-pair="alt" aria-pressed="false">内错角</button>
+      <button type="button" data-pair="co" aria-pressed="false">同旁内角</button>
+    </div>
+    <div class="pg-segmented-control tn-mode" id="mode" role="group" aria-label="显示度数还是先猜">
+      <button type="button" data-mode="show" aria-pressed="true">显示度数</button>
+      <button type="button" data-mode="hide" aria-pressed="false">先猜</button>
+    </div>
+    <div class="tn-presets" id="presets" role="group" aria-label="把截线转到指定的位置">
+      <button type="button" class="pg-button pg-button--outline" data-deg="132" aria-pressed="true"><span>课本那样</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-deg="112" aria-pressed="false"><span>竖一点</span></button>
+      <button type="button" class="pg-button pg-button--outline" data-deg="140" aria-pressed="false"><span>斜一点</span></button>
+    </div>
+    <button type="button" class="pg-button pg-button--outline tn-tilt" id="tilt" aria-pressed="false"><span>把 b 转歪</span></button>
+    <p class="tn-line" id="line"></p>
+  </aside>
+</main>

@@ -1,0 +1,22 @@
+<main class="sh">
+  <section class="sh-stage">
+    <svg class="sh-svg" id="chart" viewBox="0 0 480 340" aria-hidden="true"></svg>
+  </section>
+  <aside class="sh-side">
+    <div>
+      <h2 class="sh-title">照一照</h2>
+      <p class="sh-desc" id="desc">船长在雾里看不到灯，来电报说灯塔在他的北偏西多少度。算出灯该从正南向东转多少度，拖滑杆，按「照一照」。</p>
+    </div>
+    <div class="sh-paper" id="telegram" aria-live="polite"></div>
+    <label class="sh-slider">
+      <span class="sh-lamplab" id="lamplab">灯从正南向东转 <b>0°</b></span>
+      <input type="range" id="lamp" min="0" max="180" step="1" value="0" aria-label="灯从正南向东转多少度" />
+    </label>
+    <button type="button" class="pg-button sh-go" id="go"><span>照一照</span></button>
+    <p class="sh-say" id="say" data-tone="" aria-live="polite"></p>
+    <p class="sh-tally" id="tally">第 1 局，共 5 局</p>
+  </aside>
+  <div class="sh-modal" id="modal" hidden>
+    <div class="sh-card" id="card"></div>
+  </div>
+</main>

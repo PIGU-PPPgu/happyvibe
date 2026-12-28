@@ -1,0 +1,96 @@
+{
+ "_lesson": "src/content/courses/math-bs-7b/2-3.md",
+ "q3": {
+  "kind": "deg",
+  "expr": "48"
+ },
+ "q5": {
+  "kind": "result",
+  "expr": "4"
+ },
+ "q6": {
+  "kind": "result",
+  "expr": "2"
+ },
+ "q7": {
+  "kind": "deg",
+  "expr": "48"
+ },
+ "q9": {
+  "kind": "deg",
+  "expr": "132"
+ },
+ "q10": {
+  "kind": "deg",
+  "expr": "110"
+ },
+ "q11": {
+  "kind": "deg",
+  "expr": "48"
+ },
+ "q12": {
+  "kind": "deg",
+  "expr": "132"
+ },
+ "q22": {
+  "kind": "deg",
+  "expr": "107"
+ },
+ "q23": {
+  "kind": "deg",
+  "expr": "73"
+ },
+ "q25": {
+  "kind": "deg",
+  "expr": "45"
+ },
+ "q26": {
+  "kind": "deg",
+  "expr": "135"
+ },
+ "q27": {
+  "kind": "deg",
+  "expr": "60"
+ },
+ "q28": {
+  "kind": "deg",
+  "expr": "110"
+ },
+ "q29": {
+  "kind": "deg",
+  "expr": "70"
+ },
+ "q30": {
+  "kind": "deg",
+  "expr": "115"
+ },
+ "q31": {
+  "kind": "deg",
+  "expr": "65"
+ },
+ "q32": {
+  "kind": "deg",
+  "expr": "55"
+ },
+ "q35": {
+  "kind": "deg",
+  "expr": "110"
+ },
+ "q40": {
+  "kind": "deg",
+  "expr": "35"
+ },
+ "q41": {
+  "kind": "deg",
+  "expr": "65"
+ },
+ "q43": {
+  "kind": "result",
+  "expr": "25000"
+ },
+ "_inputs": {
+  "t1": "64",
+  "t2": "104",
+  "t3": "40"
+ }
+}
