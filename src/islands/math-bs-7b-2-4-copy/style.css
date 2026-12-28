@@ -1,0 +1,442 @@
+/* 作一作（尺规作一个角等于已知角）。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组，和前面几节的小件同一套 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --isl-paper: #fbf7ee;
+  --isl-dot: rgba(43, 35, 48, 0.16);
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-a-edge: #6c2068;
+  --isl-d-edge: #1f7a5c;
+  --isl-bad: #b3261e;
+  --isl-wood: #c98b4a;
+  --isl-gold: #b8860b;
+}
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --isl-paper: #170f22;
+  --isl-dot: rgba(246, 238, 251, 0.11);
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a-edge: #d3a8ec;
+  --isl-d-edge: #7fd6b6;
+  --isl-bad: #ff8a80;
+  --isl-wood: #e0a868;
+  --isl-gold: #ffd166;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.cp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+}
+.cp-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 500px;
+  padding: var(--pg-space-4);
+  background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ---------- 画面 ---------- */
+.cp-svg {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  /* 手机上拖点 B 时不要滚动页面 */
+  touch-action: none;
+  user-select: none;
+}
+.cp-svg text {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 16px;
+  font-weight: 600;
+}
+/* 已知的角是墨色，作出来的边是紫色：一眼看得出哪一个是新作的 */
+.cp-given,
+.cp-new {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.cp-new {
+  stroke: var(--isl-a-edge);
+}
+.cp-drag {
+  cursor: grab;
+}
+.cp-drag:active {
+  cursor: grabbing;
+}
+/* 作图的弧细而圆 */
+.cp-arc,
+.cp-trail {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.cp-wrong {
+  fill: none;
+  stroke: var(--isl-bad);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.cp-mark {
+  fill: none;
+  stroke: var(--isl-muted);
+  stroke-width: 1.4;
+}
+.cp-mark--new {
+  stroke: var(--isl-a-edge);
+}
+.cp-deg {
+  fill: var(--isl-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.cp-fill {
+  fill: color-mix(in srgb, var(--isl-a-edge) 14%, transparent);
+  stroke: none;
+  pointer-events: none;
+}
+.cp-dash {
+  stroke: var(--isl-a-edge);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+.cp-rad {
+  stroke: var(--isl-gold);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.cp-dot {
+  fill: var(--isl-ink);
+}
+.cp-knob {
+  fill: var(--isl-paper);
+  stroke: var(--isl-a-edge);
+  stroke-width: 3;
+  cursor: grab;
+}
+.cp-knob:active {
+  cursor: grabbing;
+}
+/* 该点的点：一圈亮环，外面一圈一闪一闪 */
+.cp-ring {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+  opacity: 0.85;
+}
+.cp-ring.is-hint {
+  stroke: var(--isl-gold);
+  stroke-width: 3;
+}
+.cp-halo {
+  fill: none;
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cp-pulse 1.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes cp-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-halo {
+    animation: none;
+    opacity: 0;
+  }
+}
+.cp-hit {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+.cp-hit:focus {
+  outline: none;
+}
+.cp-hit:focus-visible {
+  stroke: var(--pg-brand-primary);
+  stroke-width: 2;
+}
+/* 圆规（_shared/compass.js 画的，类名是 cv-）：针一脚细，铅笔一脚粗；铰链和把手在头顶上 */
+.cv-leg {
+  stroke: var(--isl-muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.cv-pencil {
+  stroke: var(--isl-wood);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.cv-tip {
+  stroke: var(--isl-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.cv-handle {
+  stroke: var(--isl-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.cv-hinge {
+  fill: var(--isl-paper);
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+}
+/* 尺子：半透明的一条，下边就是靠着画线的那条边 */
+.cp-ruler rect {
+  fill: color-mix(in srgb, var(--isl-paper) 55%, var(--isl-a-edge));
+  stroke: var(--isl-a-edge);
+  stroke-width: 1;
+}
+.cp-ruler line {
+  stroke: var(--isl-a-edge);
+  stroke-width: 2;
+}
+.cp-pen {
+  fill: var(--isl-a-edge);
+}
+
+/* ---------- 图下面：这一步的作法、点错了的话 ---------- */
+.cp-legend {
+  width: 100%;
+  max-width: 500px;
+  min-height: 5.2em;
+  margin: var(--pg-space-4) auto 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.cp-step {
+  margin: 0;
+}
+.cp-step b {
+  color: var(--isl-a-edge);
+  font-weight: 650;
+}
+.cp-hint {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-bad);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.cp-rows {
+  display: grid;
+  gap: var(--pg-space-1);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---------- 右边的控件 ---------- */
+.cp-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-4);
+  border-left: 1px solid var(--isl-line);
+}
+.cp-title {
+  margin: 0;
+  color: var(--isl-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.cp-desc {
+  margin: var(--pg-space-1) 0 0;
+  color: var(--isl-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.cp-steps {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cp-steps li {
+  display: flex;
+  gap: var(--pg-space-2);
+  align-items: baseline;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--isl-muted);
+}
+.cp-steps li b {
+  min-width: 1.1em;
+  font-weight: 650;
+}
+.cp-steps li.is-done {
+  color: var(--isl-ink);
+  opacity: 0.6;
+}
+.cp-steps li.is-done span {
+  text-decoration: line-through;
+  text-decoration-color: var(--isl-muted);
+}
+.cp-steps li.is-now {
+  background: color-mix(in srgb, var(--isl-a-edge) 12%, transparent);
+  color: var(--isl-ink);
+  font-weight: 650;
+}
+.cp-steps li.is-now b {
+  color: var(--isl-a-edge);
+}
+.cp-ask {
+  min-height: 3.6em;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.cp-ask p {
+  margin: 0;
+}
+.cp-q {
+  font-weight: 650;
+}
+.cp-tip,
+.cp-wait,
+.cp-done {
+  color: var(--isl-muted);
+}
+.cp-go {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.cp-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.cp-presets .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+.cp-presets .pg-button[aria-pressed='true'] {
+  border-color: var(--pg-brand-primary);
+  color: var(--pg-brand-primary);
+  background: color-mix(in srgb, var(--pg-brand-primary) 12%, transparent);
+}
+.cp-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pg-space-2);
+}
+.cp-btns .pg-button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#why[aria-pressed='true'] {
+  border-color: var(--isl-a-edge);
+  color: var(--isl-a-edge);
+  background: color-mix(in srgb, var(--isl-a-edge) 12%, transparent);
+}
+#why:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.cp-line {
+  min-height: 7em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+/* 从课页图题上「全屏打开」时独占整个窗口（教室大屏）：图放大，图下面和右边的字也大一点 */
+:root[data-mode='full'] .cp {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+:root[data-mode='full'] .cp-svg,
+:root[data-mode='full'] .cp-legend {
+  max-width: min(960px, 100vw - 320px - 64px);
+}
+:root[data-mode='full'] .cp-legend {
+  font-size: 1.3rem;
+}
+:root[data-mode='full'] .cp-side {
+  font-size: 1.1rem;
+}
+@media (max-width: 640px) {
+  :root[data-mode='full'] .cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-mode='full'] .cp-svg,
+  :root[data-mode='full'] .cp-legend {
+    max-width: 500px;
+  }
+  :root[data-mode='full'] .cp-legend {
+    font-size: 16px;
+  }
+  .cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cp-stage {
+    min-height: 0;
+    padding: var(--pg-space-4) var(--pg-space-2);
+  }
+  .cp-legend {
+    font-size: 16px;
+  }
+  .cp-side {
+    border-top: 1px solid var(--isl-line);
+    border-left: 0;
+  }
+}
+
+/* 推理的记号「∵」「∴」：正文的字体把它们画得很小，换数学字体、放大加粗，大屏上也看得清 */
+.rs {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+.rs-thr {
+  color: var(--isl-a-edge);
+}
