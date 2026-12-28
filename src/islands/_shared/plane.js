@@ -5,15 +5,19 @@
 // 一份说明（单位坐标，y 向上）：
 //   U       一个单位画成多少像素；不写按点和方格铺开的范围定
 //   grid    { cols, rows, cx, cy }  方格纸：cols 列、rows 行，中心在 (cx, cy)
+//   dots    { cols, rows, cx, cy }  点阵：cols 列、rows 行小方格的顶点，中心在 (cx, cy)
 //   pts     { 名: [x, y] }          点。名字是一个字符
 //   labels  { 名: 方向 }            点的名字写在哪边：l r t b 或两个字母（lt rt lb rb），后面可以跟 @距离（像素）；
 //                                   不写的：线头上的点顺着线写到线头外头，别的点背离图的中心
 //   hide    [名]                    不写名字；只被直线用到、没别的用处的点连点也不画
+//   nodots  [名]                    不画点（木条的两头、三角尺中间的洞这些地方不该有圆点）
 //   lines   ['AB']                  过两点的直线，两头各延长一点
 //   segs    ['OA', '~PB', '*TR']     线段，前面加 ~ 是虚线，加 * 是粗线（两个都加也行）
 //   angs    [{ a, o, b, r, label, dir, fill }]  角 AOB：顶点 o 在中间，取小于 180° 的那一边；dir 写 'ccw' 或 'cw' 强制方向；
 //                                   r 是弧的半径（像素），label 写在角的平分线上，fill 把角涂上色
 //   rights  ['AOC']                 直角标记：和角一样顶点写在中间，两边朝着 A、C；两边不垂直就报错
+//   pars    ['AB@0.5']              平行线的记号：在线段 AB 上（@后面是从 A 到 B 的位置，不写是中点）画一个小箭头，尖端指着从 A 到 B 的方向
+//   pard   ['AB']                  同上，画两个小箭头（另一组平行线用）
 //   txt     [{ at: [x, y], s, anchor }]  另写的字
 // 返回 { svg, box }：box 是 [x0, y0, x1, y1]（像素，y 向下），svg 是片段，没有 <svg> 外壳。
 
@@ -58,6 +62,10 @@ export function planeSvg(spec) {
     if (!(Number.isInteger(spec.grid.cols) && spec.grid.cols > 0 && Number.isInteger(spec.grid.rows) && spec.grid.rows > 0)) throw new Error('plane 的方格纸要写正整数行列');
     span = Math.max(span, spec.grid.cols, spec.grid.rows);
   }
+  if (spec.dots) {
+    if (!(Number.isInteger(spec.dots.cols) && spec.dots.cols > 0 && Number.isInteger(spec.dots.rows) && spec.dots.rows > 0)) throw new Error('plane 的点阵要写正整数行列');
+    span = Math.max(span, spec.dots.cols, spec.dots.rows);
+  }
   const U = spec.U || Math.min(30, 170 / Math.max(span, 0.5));
   const P = (n, what) => {
     if (!pts[n]) throw new Error(`plane 的${what}里没有叫 ${n} 的点`);
@@ -88,6 +96,17 @@ export function planeSvg(spec) {
     for (let i = 0; i <= cols; i++) back.push(`<line x1="${num(left + i * U)}" y1="${num(top)}" x2="${num(left + i * U)}" y2="${num(top + rows * U)}" class="sl" opacity="0.55"/>`);
     for (let j = 0; j <= rows; j++) back.push(`<line x1="${num(left)}" y1="${num(top + j * U)}" x2="${num(left + cols * U)}" y2="${num(top + j * U)}" class="sl" opacity="0.55"/>`);
     box(left, top, left + cols * U, top + rows * U);
+  }
+
+  // 点阵：每个小方格的顶点上画一个点
+  if (spec.dots) {
+    const { cols, rows } = spec.dots;
+    const cx = spec.dots.cx ?? 0;
+    const cy = spec.dots.cy ?? 0;
+    for (let i = 0; i <= cols; i++) {
+      for (let j = 0; j <= rows; j++) back.push(`<circle cx="${num((cx - cols / 2 + i) * U)}" cy="${num(-(cy - rows / 2 + j) * U)}" r="2.4" class="sd" opacity="0.65"/>`);
+    }
+    box((cx - cols / 2) * U, -(cy + rows / 2) * U, (cx + cols / 2) * U, -(cy - rows / 2) * U);
   }
 
   // 直线和线段
@@ -141,6 +160,31 @@ export function planeSvg(spec) {
     solid.add(r[1]);
   }
 
+  // 平行线的记号：小箭头，尖端指着从第一个点到第二个点的方向；两个箭头的从位置往前挪 10 像素
+  for (const [key, count] of [
+    ['pars', 1],
+    ['pard', 2],
+  ]) {
+    for (const item of spec[key] || []) {
+      const m = /^([^\s@;])([^\s@;])(?:@(\d+(?:\.\d+)?))?$/.exec(item);
+      if (!m) throw new Error(`plane 的 ${key} 每一项写成 两个点，后面可以跟@位置，比如 AB@0.5，现在是「${item}」`);
+      const a = px(P(m[1], '平行记号'));
+      const b = px(P(m[2], '平行记号'));
+      const t = m[3] != null ? Number(m[3]) : 0.5;
+      if (!(t > 0 && t < 1)) throw new Error(`plane 的 ${key} ${item} 的位置要在 0 和 1 之间`);
+      const u = unit(b.x - a.x, b.y - a.y);
+      if (!u[0] && !u[1]) throw new Error(`plane 的 ${key} ${item} 的两个点是同一个点`);
+      for (let k = 0; k < count; k++) {
+        const c = { x: a.x + (b.x - a.x) * t - u[0] * k * 10, y: a.y + (b.y - a.y) * t - u[1] * k * 10 };
+        const wing = (s) => ({ x: num(c.x - u[0] * 9 - u[1] * 5.5 * s), y: num(c.y - u[1] * 9 + u[0] * 5.5 * s) });
+        const p = wing(1);
+        const q = wing(-1);
+        front.push(`<polyline points="${p.x},${p.y} ${num(c.x)},${num(c.y)} ${q.x},${q.y}" class="sa"/>`);
+        box(Math.min(p.x, q.x, c.x), Math.min(p.y, q.y, c.y), Math.max(p.x, q.x, c.x), Math.max(p.y, q.y, c.y));
+      }
+    }
+  }
+
   // 角：弧、度数、涂色
   for (const g of spec.angs || []) {
     const o = px(P(g.o, '角'));
@@ -189,11 +233,12 @@ export function planeSvg(spec) {
 
   // 点和点的名字
   const hide = spec.hide || [];
+  const nodots = spec.nodots || [];
   const gx = names.reduce((s, n) => s + pts[n][0], 0) / names.length;
   const gy = names.reduce((s, n) => s + pts[n][1], 0) / names.length;
   for (const n of names) {
     const c = px(pts[n]);
-    if (!hide.includes(n) || solid.has(n)) {
+    if ((!hide.includes(n) || solid.has(n)) && !nodots.includes(n)) {
       front.push(`<circle cx="${num(c.x)}" cy="${num(c.y)}" r="2.7" class="sd"/>`);
       box(c.x - 2.7, c.y - 2.7, c.x + 2.7, c.y + 2.7);
     }
@@ -230,9 +275,10 @@ export function planeSvg(spec) {
 /** 课文里的写法 → 一份说明。各项用分号隔开：
  *   pts=A:-3,1;B:3,-2;O:0,0,lb@22     点：名字:横坐标,纵坐标,名字的方向
  *   grid=6x4 或 grid=6x4@0,-1         方格纸：列x行，@后面是中心
- *   lines=AB;CD  segs=OA;~PB;*TR  rights=AOC
+ *   dots=6x4 或 dots=6x4@0,-1         点阵：列x行，@后面是中心
+ *   lines=AB;CD  segs=OA;~PB;*TR  rights=AOC  pars=AB@0.3;CD  pard=EF
  *   angs=1:AOC:14;2:COB:14:fill;30°:ABC:16:ccw+fill    角：名字:三个字母:半径:记号（fill 涂色，ccw、cw 强制方向）
- *   txt=a:-3.6,0.4;l:4.2,-0.4         另写的字：字:横坐标,纵坐标；hide=N,M 只画点不写名字；U=24 一个单位画成多少像素
+ *   txt=a:-3.6,0.4;l:4.2,-0.4         另写的字：字:横坐标,纵坐标；hide=N,M 只画点不写名字；nodots=N,M 连点也不画；U=24 一个单位画成多少像素
  */
 export function parsePlane(p) {
   const spec = { pts: {}, labels: {} };
@@ -240,6 +286,11 @@ export function parsePlane(p) {
     const m = /^(\d+)x(\d+)(?:@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?))?$/.exec(p.grid);
     if (!m) throw new Error(`plane 的 grid 写成 列x行，比如 grid=6x4，现在是「${p.grid}」`);
     spec.grid = { cols: Number(m[1]), rows: Number(m[2]), cx: m[3] ? Number(m[3]) : 0, cy: m[4] ? Number(m[4]) : 0 };
+  }
+  if (p.dots) {
+    const m = /^(\d+)x(\d+)(?:@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?))?$/.exec(p.dots);
+    if (!m) throw new Error(`plane 的 dots 写成 列x行，比如 dots=6x4，现在是「${p.dots}」`);
+    spec.dots = { cols: Number(m[1]), rows: Number(m[2]), cx: m[3] ? Number(m[3]) : 0, cy: m[4] ? Number(m[4]) : 0 };
   }
   if (!p.pts) throw new Error('plane 要写 pts=名字:横坐标,纵坐标，比如 pts=A:-3,0;B:3,0;O:0,0');
   for (const item of p.pts.split(';')) {
@@ -252,7 +303,7 @@ export function parsePlane(p) {
     spec.pts[name] = [Number(x), Number(y)];
     if (dir) spec.labels[name] = dir;
   }
-  for (const key of ['lines', 'segs']) {
+  for (const key of ['lines', 'segs', 'pars', 'pard']) {
     spec[key] = (p[key] || '').split(';').filter(Boolean);
   }
   spec.rights = (p.rights || '')
@@ -289,6 +340,7 @@ export function parsePlane(p) {
       return { at: [Number(x), Number(y)], s: t, anchor };
     });
   spec.hide = (p.hide || '').split(',').filter(Boolean);
+  spec.nodots = (p.nodots || '').split(',').filter(Boolean);
   if (p.U) {
     if (!isNum(p.U) || Number(p.U) <= 0) throw new Error(`plane 的 U 是一个单位画成多少像素，要是正数，现在是「${p.U}」`);
     spec.U = Number(p.U);

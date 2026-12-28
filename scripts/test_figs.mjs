@@ -115,6 +115,8 @@ const specs = [
   'plane grid=6x4@0,-1 pts=P:1,1;A:2,0;B:0,0 lines=AB segs=~PB;PA rights=APB',
   'plane pts=D:-2,0;C:2,0;O:0,0,rb@16;A:-1.3,-2;B:1.3,-2;N:0,-2 lines=DC;ON segs=OA;OB angs=1:DOA:12;2:BOC:12;3:AON:22;4:NOB:22 fill=1 txt=l:2.4,0.3;m:-2.4,-0.3',
   'plane pts=O:0,0;D:0,-2;B:2,-1 segs=OD;OB angs=1:DOB:20:cw+fill hide=O',
+  'plane dots=6x4 pts=A:-3,1;B:-1,-1;C:3,-1;D:1,1;E:-2,2;F:-2,-2;G:2,2;H:2,-2 hide=A,B,C,D,E,F,G,H segs=*AB;*CD;EF;GH;EH pars=AB;CD pard=EH;GH cap=点阵里互相平行的线段',
+  'plane pts=A:-2,0;B:2,0;C:-2,1;D:2,1;E:-2,-1;F:2,-1 hide=A,B,C,D,E,F lines=AB;CD;EF pars=AB@0.25;CD pard=EF',
 ];
 for (const s of specs) {
   let html = '';
@@ -167,6 +169,17 @@ const thick = fig.figHtml('plane pts=T:0,0;R:0,1 segs=*TR;~TR');
 check('plane：线段前加 * 画成粗线，加 ~ 画成虚线', (thick.match(/class="sb"/g) || []).length === 1 && (thick.match(/class="sh"/g) || []).length === 1);
 const painted = fig.figHtml('plane pts=O:0,0;D:0,-2;B:2,-1 hide=O segs=OD;OB angs=1:DOB:20:fill');
 check('plane：fill 把角涂上色，弧照样画', (painted.match(/class="sm"/g) || []).length === 1 && (painted.match(/class="sa"/g) || []).length === 1);
+const lattice = fig.figHtml('plane dots=6x4 pts=O:0,0;B:3,0;D:0,2 segs=OB;OD');
+check('plane：点阵 6 列 4 行是 7×5 = 35 个点', (lattice.match(/<circle [^>]*class="sd" opacity="0.65"\/>/g) || []).length === 35);
+const unmarked = fig.figHtml('plane pts=O:0,0;A:1,0;B:0,1 hide=O segs=OA;OB angs=1:AOB:14 nodots=O,A,B');
+check('plane：nodots 里的点连点也不画，线和角照样画', !unmarked.includes('class="sd"') && (unmarked.match(/class="se"/g) || []).length === 2 && unmarked.includes('class="sa"'));
+const arrows = strokes(fig.figHtml('plane pts=A:-2,0;B:2,0;C:-2,1;D:2,1;E:-2,-1;F:2,-1 hide=A,B,C,D,E,F lines=AB;CD;EF pars=AB@0.25;CD pard=EF'), 'sa');
+// 一个单位 30 像素：AB@0.25 的箭头尖端在 x = −30；两个箭头的第二个往回挪 10 像素
+check(
+  'plane：平行记号 pars 一个箭头、pard 两个箭头，尖端在线上、指着从 A 到 B 的方向',
+  arrows.length === 4 && arrows.every((s) => s.length === 3) && near(arrows[0][1][0], -30) && near(arrows[0][1][1], 0) && near(arrows[0][0][1], -arrows[0][2][1]) && near(arrows[3][1][0] + 10, arrows[2][1][0]),
+  JSON.stringify(arrows),
+);
 check('row 每行一张图，图注里可以有空格', (row.match(/co-fig-item/g) || []).length === 2 && row.includes('正 方 体'));
 
 // ---------- 边长是代数式的长方形 ----------
@@ -189,6 +202,8 @@ for (const bad of [
   // 直角标记的两边不垂直、角的两边重合：图画出来就是错的，要报错
   'plane pts=O:0,0;A:1,0;B:1,1 rights=AOB', 'plane pts=O:0,0;A:1,0;B:2,0 angs=1:AOB:14', 'plane pts=O:0,0;A:1,0;B:2,0 angs=1:AB:14',
   'plane pts=A:0,0;B:x,0', 'plane pts=A:0,0;A:1,0', 'plane pts=AA:0,0', 'plane grid=ax4 pts=A:0,0', 'plane grid=6x4', 'plane pts=A:0,0;B:1,0 angs=1:AOB:14:diag', 'plane pts=A:0,0;B:1,0 angs=1:AOB:x', 'plane pts=A:0,0;B:1,0 txt=a:x,1', 'plane pts=A:0,0;B:1,0 txt=a:1,1:left', 'plane pts=A:0,0;B:1,0 segs=~~AB', 'plane pts=A:0,0,cc@2;B:1,0', 'plane pts=A:0,0;B:1,0 U=0',
+  // 点阵的行列、平行记号的位置和点名写错了都要报错
+  'plane pts=A:0,0;B:1,0 dots=6x', 'plane pts=A:0,0;B:1,0 dots=ax4', 'plane pts=A:0,0;B:1,0 dots=0x4', 'plane pts=A:0,0;B:1,0 pars=AB@1', 'plane pts=A:0,0;B:1,0 pars=AB@1.2', 'plane pts=A:0,0;B:1,0 pars=ABC', 'plane pts=A:0,0;B:1,0 pars=AA', 'plane pts=A:0,0;B:1,0 pars=AC', 'plane pts=A:0,0;B:1,0 pard=AB@x',
 ]) {
   let threw = false;
   try {

@@ -333,6 +333,16 @@ def check_lesson(path, expect=None):
         bad += b
         unparsed += u
 
+    # 线稿：有事实文件（<课文名>.figs.json）的课文，按坐标重算每个角的度数和平行、垂直关系
+    # 事实文件的名字和期望文件一样：<册>-<节>.figs.json
+    figs_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lesson-math', os.path.basename(os.path.dirname(path)) + '-' + os.path.basename(path)[:-3] + '.figs.json')
+    figs = 0
+    if os.path.exists(figs_path):
+        sys.path.insert(0, os.path.dirname(figs_path))
+        import plane_figs
+        figs, bad_figs = plane_figs.check(path, figs_path)
+        bad += bad_figs
+
     quizzes = parse_quizzes(src)
     for qid, expr in expect.get('_inputs', {}).items():
         f = quizzes.get(qid)
@@ -355,7 +365,7 @@ def check_lesson(path, expect=None):
             bad.append(f'{qid}：核对时出错 {type(ex).__name__}: {str(ex)[:90]}')
     bad = [b for b in bad if b]
     return bad, dict(chains=total, quizzes=len(quizzes), checked=sum(1 for k in expect if not k.startswith('_')),
-                     inputs=len(expect.get('_inputs', {})), look=look, unparsed=unparsed, cond=cond)
+                     inputs=len(expect.get('_inputs', {})), look=look, unparsed=unparsed, cond=cond, figs=figs)
 
 
 def main():
@@ -365,6 +375,8 @@ def main():
     if '--all' in sys.argv:
         expects = {}
         for f in sorted(glob.glob('scripts/lesson-math/*.json')):
+            if f.endswith('.figs.json'):        # 线稿的事实文件不是期望文件，由 check_lesson 自己找
+                continue
             e = json.load(open(f, encoding='utf-8'))
             expects[os.path.normpath(e['_lesson'])] = e
         for path in sorted(glob.glob('src/content/courses/*/*.md')):
@@ -380,7 +392,8 @@ def main():
         t0 = time.time()
         bad, info = check_lesson(path, expect)
         tag = os.path.basename(os.path.dirname(path)) + '/' + os.path.basename(path)
-        print(f"{'FAIL' if bad else '  ok'}  {tag}：式子链 {info['chains']} 条，选择题 {info['checked']}/{info['quizzes']} 道逐项核对，填空题 {info['inputs']} 道，{time.time() - t0:.1f} 秒")
+        figs_note = f"线稿 {info['figs']} 个角，" if info['figs'] else ''
+        print(f"{'FAIL' if bad else '  ok'}  {tag}：式子链 {info['chains']} 条，选择题 {info['checked']}/{info['quizzes']} 道逐项核对，填空题 {info['inputs']} 道，{figs_note}{time.time() - t0:.1f} 秒")
         for b in bad:
             print('       ' + b)
         notes = info['look'] + info['unparsed'] + info['cond']

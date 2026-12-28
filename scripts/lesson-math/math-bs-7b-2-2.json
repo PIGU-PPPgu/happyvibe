@@ -1,0 +1,48 @@
+{
+  "_lesson": "src/content/courses/math-bs-7b/2-2.md",
+  "_inputs": {
+    "t1": "180-112",
+    "t2": "52/2",
+    "t3": "4"
+  },
+  "q1": {
+    "kind": "deg",
+    "expr": "90"
+  },
+  "q8": {
+    "kind": "deg",
+    "expr": "90"
+  },
+  "q16": {
+    "kind": "result",
+    "expr": "80/2"
+  },
+  "q17": {
+    "kind": "deg",
+    "expr": "180"
+  },
+  "q18": {
+    "kind": "result",
+    "expr": "(180-120)/2"
+  },
+  "q22": {
+    "kind": "deg",
+    "expr": "70"
+  },
+  "q36": {
+    "kind": "deg",
+    "expr": "90"
+  },
+  "q41": {
+    "kind": "deg",
+    "expr": "70"
+  },
+  "q43": {
+    "kind": "deg",
+    "expr": "135"
+  },
+  "q44": {
+    "kind": "deg",
+    "expr": "110"
+  }
+}
