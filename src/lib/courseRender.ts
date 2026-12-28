@@ -84,6 +84,25 @@ export function prose(src: string = ''): string {
 }
 
 /**
+ * 推理的两个记号「∵」「∴」各包一层 .co-rs，样式表里把它们放大、加粗、染成紫色（正文的字体把这两个符号画得很小，大屏上看不清）。
+ * 只改正文的文字：标签里面、script、code、pre 里的不动。
+ */
+export function markReasons(html: string): string {
+  let inside = '';
+  return html
+    .split(/(<[^>]*>)/g)
+    .map((part) => {
+      if (part.startsWith('<')) {
+        const m = part.match(/^<\/?(script|code|pre|style|textarea)\b/i);
+        if (m) inside = part[1] === '/' ? '' : m[1].toLowerCase();
+        return part;
+      }
+      return inside ? part : part.replace(/[∵∴]/g, (c) => `<span class="co-rs${c === '∴' ? ' co-rs--thr' : ''}">${c}</span>`);
+    })
+    .join('');
+}
+
+/**
  * 「键: 值」一行一项。值可以跨行：下一行以空格或制表符开头就是续行，接到上一项后面，中间换行。
  * 值里可以分段：空行之后只要还是缩进的，就还接在上一项后面（解析、参考答案常常不止一段）。
  * 题目用到的键：q、A 到 F、answer、why、missA 到 missF、type（input 填空、solution 解答、不写是选择）、
@@ -158,7 +177,7 @@ const redoBtn = '<button type="button" class="pg-button pg-button--ghost co-quiz
 /** 一道题的 HTML。作答后的状态由浏览器里的脚本切换，这里只出未作答的样子。 */
 export function quizHtml(z: Quiz): string {
   // script 元素里的内容不转义实体，所以 JSON 原样放，只把 < 换成转义写法，免得解析文字里出现 </script> 把标签截断
-  const data = JSON.stringify({ type: z.type, answer: z.answer, why: prose(z.why), miss: Object.fromEntries(Object.entries(z.miss).map(([k, v]) => [k, prose(v)])), accepts: z.accepts, solution: prose(z.answerText) }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ type: z.type, answer: z.answer, why: markReasons(prose(z.why)), miss: Object.fromEntries(Object.entries(z.miss).map(([k, v]) => [k, markReasons(prose(v))])), accepts: z.accepts, solution: markReasons(prose(z.answerText)) }).replace(/</g, '\\u003c');
   const head = `<p class="co-quiz-q">${inline(z.q)}</p>`;
   if (z.type === 'choice') {
     return `<div class="co-quiz" data-quiz="${esc(z.id)}">${head}<div class="co-opts${z.figs.some(Boolean) ? ' has-figs' : ''}" role="group" aria-label="选项">${z.opts.map((t, i) => optBtn(i, t, z.figs[i])).join('')}</div><div class="co-quiz-fb" hidden><p class="co-verdict" aria-live="polite"></p><div class="co-quiz-why"></div>${redoBtn}</div><script type="application/json" class="co-quiz-data">${data}</script></div>`;
@@ -259,7 +278,7 @@ const taskFb = (data: string) => `<div class="co-quiz-fb" hidden><p class="co-ve
 /** 板块末尾的任务卡，和课页里的题目同一副样子（作答也走同一段脚本），只是答错时先不亮整段解析。 */
 function taskHtml(name: string, t: VideoTask): string {
   const id = `v-${name}-${t.c}`;
-  const data = JSON.stringify({ type: t.type, answer: t.answer ?? -1, why: prose(t.why ?? ''), miss: Object.fromEntries(Object.entries(t.miss ?? {}).map(([k, v]) => [k, prose(v)])), accepts: t.accepts ?? [], spots: t.spots ?? [] }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ type: t.type, answer: t.answer ?? -1, why: markReasons(prose(t.why ?? '')), miss: Object.fromEntries(Object.entries(t.miss ?? {}).map(([k, v]) => [k, markReasons(prose(v))])), accepts: t.accepts ?? [], spots: t.spots ?? [] }).replace(/</g, '\\u003c');
   const head = `<p class="co-quiz-q">${inline(t.q)}</p>`;
   const open = `data-quiz="${esc(id)}" data-ch="${esc(t.c)}" data-task="${t.type}"`;
   if (t.type === 'choice') return `<div class="co-quiz co-quiz--task" ${open}>${head}<div class="co-opts" role="group" aria-label="选项">${t.opts!.map((x, i) => optBtn(i, x)).join('')}</div>${taskFb(data)}</div>`;
@@ -327,11 +346,12 @@ const BLOCK_KINDS: Record<string, { variant: 'default' | 'soft' | 'outlined' | '
   易错: { variant: 'default', tone: 'neutral' },
   小结: { variant: 'accent', tone: 'gold' },
   例: { variant: 'outlined', tone: 'purple' },
+  推理: { variant: 'outlined', tone: 'purple' },
 };
 
 /** 引用块的第一行是 [!类型] 时转成提示块；其余引用块原样保留。 */
 export function convertBlocks(html: string): string {
-  return wrapTables(html.replace(/<blockquote>\s*<p>\[!(概念|注意|易错|小结|例)\]([^<]*)<\/p>([\s\S]*?)<\/blockquote>/g, (all, kind: string, rawTitle: string, body: string) => {
+  return wrapTables(html.replace(/<blockquote>\s*<p>\[!(概念|注意|易错|小结|例|推理)\]([^<]*)<\/p>([\s\S]*?)<\/blockquote>/g, (all, kind: string, rawTitle: string, body: string) => {
     const conf = BLOCK_KINDS[kind];
     let title = rawTitle.trim();
     let label = kind;
@@ -398,8 +418,9 @@ export const DESIGN_HEADING = '教学设计';
 export const STEP_SECTION_ID = (id: CourseStepId) => `step-${id}`;
 
 export function renderCourse(rawHtml: string): CourseHtml {
-  // 正文里先认上标记法和公式段；题目、小件的代码块这时还是源码，里面的上标等解析成题目时再认
-  const { html, quizzes } = convertFences(convertBlocks(formulaHtml(supHtml(rawHtml))));
+  // 正文里先认上标记法和公式段；题目、小件的代码块这时还是源码，里面的上标等解析成题目时再认；最后把推理的记号 ∵ ∴ 包一层
+  const { html: converted, quizzes } = convertFences(convertBlocks(formulaHtml(supHtml(rawHtml))));
+  const html = markReasons(converted);
   const re = /<h2[^>]*>([\s\S]*?)<\/h2>/g;
   const marks = [...html.matchAll(re)];
   const titles = marks.map((m) => m[1].replace(/<[^>]+>/g, '').trim());

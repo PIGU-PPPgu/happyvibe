@@ -5,26 +5,29 @@
 // 引擎和闯关小件是同一套：每题 100 分，答错一次扣 40；成绩单列出答错过的卡片和要点。
 import { applyTheme, cssVar, readTheme, selfTest, watchTheme } from '../_shared/base.js';
 
+/** 推理的记号 ∵ ∴ 包一层 .rs（样式表里换数学字体、放大加粗；正文的字体把它们画得很小）。只用在自带的文字上 */
+const rs = (s) => s.replace(/[∵∴]/g, (c) => `<span class="rs${c === '∴' ? ' rs-thr' : ''}">${c}</span>`);
+
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const INSTANT = Q.has('selftest') || Q.has('pv'); // 自测和截图摆位时等待都立即完成
 const KIND = { prop: '性质', crit: '判定', wrong: '说错了' };
 const ORDER = ['prop', 'crit', 'wrong'];
 
-// pre 是条件，con 是结论（写在「所以」后面）。ans 是对的那一张；why 是讲解；fix 是说错了的卡片应该怎么写
+// pre 是条件（写在「∵」后面），con 是结论（写在「∴」后面）。ans 是对的那一张；why 是讲解（照「∵ 已知，∴ 结论（理由）」写）；fix 是说错了的卡片应该怎么写
 const CARDS = [
-  { pre: 'a∥b，∠1 和 ∠2 是同位角', con: '∠1 = ∠2', ans: 'prop', why: '已知 a∥b，推出角相等：两直线平行，同位角相等。已知平行、推角的关系，用的是性质。' },
-  { pre: '∠1 = ∠2，∠1 和 ∠2 是内错角', con: 'a∥b', ans: 'crit', why: '已知角相等，推出平行：内错角相等，两直线平行。已知角的关系、推平行，用的是判定。' },
-  { pre: 'a∥b，∠1 和 ∠2 是同旁内角', con: '∠1 = ∠2', ans: 'wrong', fix: '∠1 + ∠2 = 180°', why: '两直线平行，同旁内角互补：∠1 + ∠2 = 180°，不是相等。' },
-  { pre: '∠1 + ∠2 = 180°，∠1 和 ∠2 是同旁内角', con: 'a∥b', ans: 'crit', why: '同旁内角互补，两直线平行。已知角的关系、推平行，用的是判定。' },
-  { pre: '∠1 和 ∠5 是同位角', con: '∠5 = ∠1', ans: 'wrong', fix: '加上 a∥b，才有 ∠5 = ∠1', why: '只是同位角，不一定相等。要有 a∥b，才能用「两直线平行，同位角相等」。' },
-  { pre: 'a∥b，∠1 = ∠5', con: 'a∥b', ans: 'wrong', fix: '∠6 = ∠5 = ∠1', why: '要推的 a∥b 已经当条件给了，这一步什么也没推出来。a∥b 是用来推角的：∠6 和 ∠5 是同位角，∠6 = ∠5 = ∠1。' },
-  { pre: 'AB∥CD，∠1 和 ∠2 是内错角', con: '∠1 = ∠2', ans: 'prop', why: '已知 AB∥CD，推出角相等：两直线平行，内错角相等。已知平行、推角的关系，用的是性质。' },
-  { pre: '∠2 = ∠M，∠2 和 ∠M 是同位角', con: 'AM∥BF', ans: 'crit', why: '同位角相等，两直线平行（例 1 的第二问）。已知角的关系、推平行，用的是判定。' },
-  { pre: 'a∥b，∠3 和 ∠5 是同旁内角', con: '∠3 + ∠5 = 180°', ans: 'prop', why: '已知 a∥b，推出角互补：两直线平行，同旁内角互补。这也是性质。' },
-  { pre: '∠1 = ∠2，∠1 和 ∠2 是同位角', con: 'a∥b', ans: 'crit', why: '同位角相等，两直线平行。已知角的关系、推平行，用的是判定。' },
-  { pre: 'a∥b，∠4 和 ∠5 是内错角', con: '∠4 + ∠5 = 180°', ans: 'wrong', fix: '∠4 = ∠5', why: '两直线平行，内错角相等，不是互补。互补的是同旁内角。' },
-  { pre: 'a∥b，∠2 和 ∠6 是同位角', con: '∠6 = ∠2', ans: 'prop', why: '已知 a∥b，推出角相等：两直线平行，同位角相等。已知平行、推角的关系，用的是性质。' },
+  { pre: 'a∥b，∠1 和 ∠2 是同位角', con: '∠1 = ∠2', ans: 'prop', why: '∵ a∥b（已知），∠1 和 ∠2 是同位角，∴ ∠1 = ∠2（两直线平行，同位角相等）。已知平行、推角的关系，用的是性质。' },
+  { pre: '∠1 = ∠2，∠1 和 ∠2 是内错角', con: 'a∥b', ans: 'crit', why: '∵ ∠1 = ∠2（已知），∠1 和 ∠2 是内错角，∴ a∥b（内错角相等，两直线平行）。已知角的关系、推平行，用的是判定。' },
+  { pre: 'a∥b，∠1 和 ∠2 是同旁内角', con: '∠1 = ∠2', ans: 'wrong', fix: '∠1 + ∠2 = 180°', why: '∵ a∥b（已知），∠1 和 ∠2 是同旁内角，∴ ∠1 + ∠2 = 180°（两直线平行，同旁内角互补），不是相等。' },
+  { pre: '∠1 + ∠2 = 180°，∠1 和 ∠2 是同旁内角', con: 'a∥b', ans: 'crit', why: '∵ ∠1 + ∠2 = 180°（已知），∠1 和 ∠2 是同旁内角，∴ a∥b（同旁内角互补，两直线平行）。已知角的关系、推平行，用的是判定。' },
+  { pre: '∠1 和 ∠5 是同位角', con: '∠5 = ∠1', ans: 'wrong', fix: '加上 a∥b，才有 ∠5 = ∠1', why: '只是同位角，不一定相等。要有 a∥b，才能写「∵ a∥b，∴ ∠5 = ∠1（两直线平行，同位角相等）」。' },
+  { pre: 'a∥b，∠1 = ∠5', con: 'a∥b', ans: 'wrong', fix: '∠6 = ∠5 = ∠1', why: '要推的 a∥b 已经当条件给了，这一步什么也没推出来。a∥b 是用来推角的：∵ a∥b，∠6 和 ∠5 是同位角，∴ ∠6 = ∠5 = ∠1（两直线平行，同位角相等）。' },
+  { pre: 'AB∥CD，∠1 和 ∠2 是内错角', con: '∠1 = ∠2', ans: 'prop', why: '∵ AB∥CD（已知），∠1 和 ∠2 是内错角，∴ ∠1 = ∠2（两直线平行，内错角相等）。已知平行、推角的关系，用的是性质。' },
+  { pre: '∠2 = ∠M，∠2 和 ∠M 是同位角', con: 'AM∥BF', ans: 'crit', why: '∵ ∠2 = ∠M（已知），∠2 和 ∠M 是同位角，∴ AM∥BF（同位角相等，两直线平行）。这是例 1 的第二问。已知角的关系、推平行，用的是判定。' },
+  { pre: 'a∥b，∠3 和 ∠5 是同旁内角', con: '∠3 + ∠5 = 180°', ans: 'prop', why: '∵ a∥b（已知），∠3 和 ∠5 是同旁内角，∴ ∠3 + ∠5 = 180°（两直线平行，同旁内角互补）。这也是性质。' },
+  { pre: '∠1 = ∠2，∠1 和 ∠2 是同位角', con: 'a∥b', ans: 'crit', why: '∵ ∠1 = ∠2（已知），∠1 和 ∠2 是同位角，∴ a∥b（同位角相等，两直线平行）。已知角的关系、推平行，用的是判定。' },
+  { pre: 'a∥b，∠4 和 ∠5 是内错角', con: '∠4 + ∠5 = 180°', ans: 'wrong', fix: '∠4 = ∠5', why: '∵ a∥b（已知），∠4 和 ∠5 是内错角，∴ ∠4 = ∠5（两直线平行，内错角相等），不是互补。互补的是同旁内角。' },
+  { pre: 'a∥b，∠2 和 ∠6 是同位角', con: '∠6 = ∠2', ans: 'prop', why: '∵ a∥b（已知），∠2 和 ∠6 是同位角，∴ ∠6 = ∠2（两直线平行，同位角相等）。已知平行、推角的关系，用的是性质。' },
 ];
 /** 按错了的时候说的话 */
 function missWhy(card, picked) {
@@ -76,7 +79,7 @@ function loadItem() {
   if (!INSTANT) board.animate([{ opacity: 0, transform: 'translateY(1.2rem)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
 }
 function say(html, tone) {
-  sayEl.innerHTML = html;
+  sayEl.innerHTML = rs(html);
   promptEl.dataset.tone = tone || '';
 }
 function miss(html) {
@@ -91,7 +94,7 @@ function right(html) {
   const pts = Math.max(20, 100 - 40 * G.miss);
   G.score += pts;
   G.marks[G.idx] = pts;
-  if (G.miss) G.log.push({ title: `${c.pre}，所以 ${c.con}`, note: c.ans === 'wrong' ? `${c.why}应该写成：${c.fix}。` : c.why });
+  if (G.miss) G.log.push({ title: `∵ ${c.pre}，∴ ${c.con}`, note: c.ans === 'wrong' ? `${c.why}应该写成：${c.fix}。` : c.why });
   sfx('ok');
   say(`对了。${html}`, 'ok');
   busy = true;
@@ -134,7 +137,7 @@ const tight = (html) => {
 };
 function render() {
   const c = cur();
-  board.innerHTML = `<div class="st-card"><p class="st-pre">${tight(c.pre)}</p><p class="st-con"><span class="st-so">所以</span>${tight(c.con)}</p></div>`;
+  board.innerHTML = `<div class="st-card"><p class="st-pre"><span class="st-so">∵</span>${tight(c.pre)}</p><p class="st-con"><span class="st-so">∴</span>${tight(c.con)}</p></div>`;
   actionsEl.innerHTML = `<div class="gq-choices is-text st-choices">${ORDER.map((k) => `<button type="button" class="pg-button pg-button--outline gq-lg gq-opt${G.tried.has(k) ? ' is-bad' : ''}${G.reveal && k === c.ans ? ' is-reveal' : ''}" data-kind="${k}"><span>${KIND[k]}</span></button>`).join('')}</div>`;
 }
 function pick(kind) {
@@ -164,7 +167,7 @@ function renderTop() {
 
 // ---------- 开始、成绩单 ----------
 function showModal(html) {
-  cardEl.innerHTML = html;
+  cardEl.innerHTML = rs(html);
   modalEl.hidden = false;
 }
 function hideModal() {
@@ -286,7 +289,7 @@ if (Q.has('pv') || INSTANT) {
     if (Q.has('end')) {
       Object.assign(G, { score: 760 });
       G.marks = CARDS.map((_, i) => (i % 3 === 0 ? 60 : i % 5 === 0 ? 20 : 100));
-      G.log = [{ title: `${CARDS[2].pre}，所以 ${CARDS[2].con}`, note: `${CARDS[2].why}应该写成：${CARDS[2].fix}。` }, { title: `${CARDS[4].pre}，所以 ${CARDS[4].con}`, note: CARDS[4].why }];
+      G.log = [{ title: `∵ ${CARDS[2].pre}，∴ ${CARDS[2].con}`, note: `${CARDS[2].why}应该写成：${CARDS[2].fix}。` }, { title: `∵ ${CARDS[4].pre}，∴ ${CARDS[4].con}`, note: CARDS[4].why }];
       showEnd();
     } else if (Q.has('miss')) pick(ORDER.filter((k) => k !== cur().ans)[0]);
     else if (Q.has('ok')) pick(cur().ans);
@@ -344,7 +347,7 @@ selfTest(() => {
 
   // ---------- 逐张走一遍 ----------
   startGame();
-  check('一开局是第一张卡片：台面上是条件和「所以」后面的结论，下面三张卡片依次是性质、判定、说错了', G.screen === 'play' && modalEl.hidden && board.querySelector('.st-pre') && board.querySelector('.st-con') && [...actionsEl.querySelectorAll('.gq-opt')].map((b) => b.textContent.trim()).join() === '性质,判定,说错了' && dotsEl.querySelectorAll('.gq-dot').length === 12 && board.getAttribute('aria-hidden') === 'true', [...actionsEl.querySelectorAll('.gq-opt')].map((b) => b.textContent.trim()).join());
+  check('一开局是第一张卡片：台面上是「∵」后面的条件和「∴」后面的结论，下面三张卡片依次是性质、判定、说错了', G.screen === 'play' && modalEl.hidden && board.querySelector('.st-pre') && board.querySelector('.st-con') && [...actionsEl.querySelectorAll('.gq-opt')].map((b) => b.textContent.trim()).join() === '性质,判定,说错了' && dotsEl.querySelectorAll('.gq-dot').length === 12 && board.getAttribute('aria-hidden') === 'true', [...actionsEl.querySelectorAll('.gq-opt')].map((b) => b.textContent.trim()).join());
   bad = [];
   let minH = buttonHeights();
   for (let i = 0; i < CARDS.length; i++) {

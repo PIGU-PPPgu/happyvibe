@@ -3,6 +3,9 @@
 import { applyTheme, cssVar, readTheme, selfTest, watchTheme } from '../_shared/base.js';
 import { parsePlane, planeSvg } from '../_shared/plane.js';
 
+/** 推理的记号 ∵ ∴ 包一层 .rs（样式表里换数学字体、放大加粗；正文的字体把它们画得很小）。只用在自带的文字上 */
+const rs = (s) => s.replace(/[∵∴]/g, (c) => `<span class="rs${c === '∴' ? ' rs-thr' : ''}">${c}</span>`);
+
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const INSTANT = Q.has('selftest') || Q.has('pv'); // 自测和截图摆位时等待都立即完成
@@ -110,7 +113,7 @@ function wrongs(rel, x, m, k, via) {
   const name = KIND[rel] || (rel === 'vertical' ? '对顶角' : '邻补角');
   const supp = rel === 'co' || rel === 'adjacent';
   const mid = via ? `∠${m} 和 ∠${k} ${via}，` : '';
-  const out = [[`${supp ? x : 180 - x}°`, supp ? `${mid}∠${m} 和 ∠${k} 是${name}，${name}${supp ? '互补' : '相等'}：两个角加起来是 180°，不是相等。` : `${mid}∠${m} 和 ∠${k} 是${name}，两直线平行，${name}相等，不用 180° 减。`]];
+  const out = [[`${supp ? x : 180 - x}°`, supp ? `${mid}∠${m} 和 ∠${k} 是${name}，${rel === 'co' ? '∵ a∥b，∴ ' : ''}${name}互补：两个角加起来是 180°，不是相等。` : `${mid}∠${m} 和 ∠${k} 是${name}，∵ a∥b，∴ ${name}相等，不用 180° 减。`]];
   const y = supp ? 180 - x : x;
   const off = [[y + 12, y + 24], [y - 12, y - 24]].filter(([a, b]) => a > 0 && b > 0 && b <= 180 && a !== x && a !== (supp ? x : 180 - x));
   const how = supp ? ([a, b]) => `∠${m} + ∠${k} = ${a + x}°，不是 180°。` : ([a]) => `∠${k} 要和 ∠${m} 相等，不是差 12°。`;
@@ -119,15 +122,15 @@ function wrongs(rel, x, m, k, via) {
 
 // ---------- 第一关：求角 ----------
 const FIND = [
-  angle('∠1 = 65°，求 ∠5', cut(65), 1, 65, 5, '∠1 和 ∠5 是同位角。两直线平行，同位角相等，∠5 = ∠1 = 65°。', wrongs('corr', 65, 1, 5)),
-  angle('∠3 = 120°，求 ∠6', cut(60), 3, 120, 6, '∠3 和 ∠6 是内错角。两直线平行，内错角相等，∠6 = ∠3 = 120°。', wrongs('alt', 120, 3, 6)),
-  angle('∠5 = 48°，求 ∠4', cut(48), 5, 48, 4, '∠4 和 ∠5 是内错角。两直线平行，内错角相等，∠4 = ∠5 = 48°。', wrongs('alt', 48, 5, 4)),
-  angle('∠5 = 48°，求 ∠3', cut(48), 5, 48, 3, '∠3 和 ∠5 是同旁内角。两直线平行，同旁内角互补，∠3 = 180° − 48° = 132°。', wrongs('co', 48, 5, 3)),
-  angle('∠2 = 110°，求 ∠6（两条线斜着放）', cut(70, { t: 20 }), 2, 110, 6, '图斜着放，规矩不变。∠2 和 ∠6 是同位角。两直线平行，同位角相等，∠6 = ∠2 = 110°。', wrongs('corr', 110, 2, 6)),
-  angle('∠1 = 70°，求 ∠7', cut(70), 1, 70, 7, '∠7 和 ∠3 是同位角，∠3 和 ∠1 是邻补角，∠3 = 180° − 70° = 110°。两直线平行，同位角相等，∠7 = ∠3 = 110°。', wrongs('co', 70, 3, 7, '是同位角'), false, [3]),
-  angle('∠1 = 70°，求 ∠8', cut(70), 1, 70, 8, '∠8 和 ∠4 是同位角，∠4 和 ∠1 是对顶角，∠4 = ∠1 = 70°。两直线平行，同位角相等，∠8 = ∠4 = 70°。', wrongs('corr', 70, 4, 8, '是同位角'), false, [4]),
-  angle('∠4 = 62°，求 ∠5', cut(62), 4, 62, 5, '∠4 和 ∠5 是内错角。两直线平行，内错角相等，∠5 = ∠4 = 62°。', wrongs('alt', 62, 4, 5)),
-  angle('∠2 = 58°，求 ∠6（截线斜向右上）', cut(58, { right: true }), 2, 58, 6, '截线斜向右上的图是左右翻过来的，规矩不变。∠2 和 ∠6 是同位角。两直线平行，同位角相等，∠6 = ∠2 = 58°。', wrongs('corr', 58, 2, 6), true),
+  angle('∠1 = 65°，求 ∠5', cut(65), 1, 65, 5, '∵ a∥b（已知），∠1 和 ∠5 是同位角，∴ ∠5 = ∠1 = 65°（两直线平行，同位角相等）。', wrongs('corr', 65, 1, 5)),
+  angle('∠3 = 120°，求 ∠6', cut(60), 3, 120, 6, '∵ a∥b（已知），∠3 和 ∠6 是内错角，∴ ∠6 = ∠3 = 120°（两直线平行，内错角相等）。', wrongs('alt', 120, 3, 6)),
+  angle('∠5 = 48°，求 ∠4', cut(48), 5, 48, 4, '∵ a∥b（已知），∠4 和 ∠5 是内错角，∴ ∠4 = ∠5 = 48°（两直线平行，内错角相等）。', wrongs('alt', 48, 5, 4)),
+  angle('∠5 = 48°，求 ∠3', cut(48), 5, 48, 3, '∵ a∥b（已知），∠3 和 ∠5 是同旁内角，∴ ∠3 + ∠5 = 180°（两直线平行，同旁内角互补），∠3 = 180° − 48° = 132°。', wrongs('co', 48, 5, 3)),
+  angle('∠2 = 110°，求 ∠6（两条线斜着放）', cut(70, { t: 20 }), 2, 110, 6, '图斜着放，规矩不变。∵ a∥b（已知），∠2 和 ∠6 是同位角，∴ ∠6 = ∠2 = 110°（两直线平行，同位角相等）。', wrongs('corr', 110, 2, 6)),
+  angle('∠1 = 70°，求 ∠7', cut(70), 1, 70, 7, '∵ ∠3 和 ∠1 是邻补角，∠1 = 70°，∴ ∠3 = 180° − 70° = 110°（邻补角互补）。∵ a∥b，∠7 和 ∠3 是同位角，∴ ∠7 = ∠3 = 110°（两直线平行，同位角相等）。', wrongs('co', 70, 3, 7, '是同位角'), false, [3]),
+  angle('∠1 = 70°，求 ∠8', cut(70), 1, 70, 8, '∵ ∠4 和 ∠1 是对顶角，∠1 = 70°，∴ ∠4 = 70°（对顶角相等）。∵ a∥b，∠8 和 ∠4 是同位角，∴ ∠8 = ∠4 = 70°（两直线平行，同位角相等）。', wrongs('corr', 70, 4, 8, '是同位角'), false, [4]),
+  angle('∠4 = 62°，求 ∠5', cut(62), 4, 62, 5, '∵ a∥b（已知），∠4 和 ∠5 是内错角，∴ ∠5 = ∠4 = 62°（两直线平行，内错角相等）。', wrongs('alt', 62, 4, 5)),
+  angle('∠2 = 58°，求 ∠6（截线斜向右上）', cut(58, { right: true }), 2, 58, 6, '截线斜向右上的图是左右翻过来的，规矩不变。∵ a∥b（已知），∠2 和 ∠6 是同位角，∴ ∠6 = ∠2 = 58°（两直线平行，同位角相等）。', wrongs('corr', 58, 2, 6), true),
   angle('∠5 = 38°，求 ∠6', cut(38), 5, 38, 6, '∠6 和 ∠5 是邻补角，∠6 = 180° − 38° = 142°。这一步不用平行线。', wrongs('adjacent', 38, 5, 6)),
 ];
 
@@ -144,7 +147,7 @@ const W = (h) => `<span class="gq-w">${h.replace('，', '，</span><span class="
 /** 选理由的一道题：台面上是一句推理和图，四张卡片是依据。pre 是条件，con 是结论 */
 function whyItem(title, geo, from, to, pre, con, kind, pair, note, bad, right = false) {
   return {
-    q: `${pre}，所以 ${con}。这一步的依据是？`,
+    q: `∵ ${pre}，∴ ${con}。这一步的依据是？`,
     title,
     fig: eight(geo, [from, to], right),
     // 卡片上的句子在逗号后面折行（窄屏上两段各占一行，不会把一个词拆开）
@@ -156,34 +159,34 @@ function whyItem(title, geo, from, to, pre, con, kind, pair, note, bad, right = 
 }
 const other = (pair, kind) => Object.keys(P).filter((k) => k !== pair).map((k) => [law(kind, k), `∠{m} 和 ∠{k} 是${P[pair]}，不是${P[k]}。`]);
 const WHY = [
-  whyItem('同位角相等，依据是性质', cut(48), 1, 5, 'a ∥ b，∠1 和 ∠5 是同位角', '∠1 = ∠5', 'prop', 'corr', '已知 a∥b，推角相等，用的是性质：两直线平行，同位角相等。', [
+  whyItem('同位角相等，依据是性质', cut(48), 1, 5, 'a ∥ b，∠1 和 ∠5 是同位角', '∠1 = ∠5', 'prop', 'corr', '∵ a∥b（已知），∠1 和 ∠5 是同位角，∴ ∠1 = ∠5（两直线平行，同位角相等）。由平行推角，用的是性质。', [
     [law('crit', 'corr'), '这是判定：已知角相等，推平行。这一步是已知 a∥b，推角相等。'],
     ...other('corr', 'prop'),
   ]),
-  whyItem('内错角相等，依据是性质', cut(60), 3, 6, 'a ∥ b，∠3 和 ∠6 是内错角', '∠3 = ∠6', 'prop', 'alt', '已知 a∥b，推角相等，用的是性质：两直线平行，内错角相等。', [
+  whyItem('内错角相等，依据是性质', cut(60), 3, 6, 'a ∥ b，∠3 和 ∠6 是内错角', '∠3 = ∠6', 'prop', 'alt', '∵ a∥b（已知），∠3 和 ∠6 是内错角，∴ ∠3 = ∠6（两直线平行，内错角相等）。由平行推角，用的是性质。', [
     [law('crit', 'alt'), '这是判定：已知角相等，推平行。这一步是已知 a∥b，推角相等。'],
     ...other('alt', 'prop'),
   ]),
-  whyItem('同旁内角互补，依据是性质', cut(48), 3, 5, 'a ∥ b，∠3 和 ∠5 是同旁内角', '∠3 + ∠5 = 180°', 'prop', 'co', '已知 a∥b，推角互补，用的也是性质：两直线平行，同旁内角互补。', [
+  whyItem('同旁内角互补，依据是性质', cut(48), 3, 5, 'a ∥ b，∠3 和 ∠5 是同旁内角', '∠3 + ∠5 = 180°', 'prop', 'co', '∵ a∥b（已知），∠3 和 ∠5 是同旁内角，∴ ∠3 + ∠5 = 180°（两直线平行，同旁内角互补）。由平行推角，用的也是性质。', [
     [law('crit', 'co'), '这是判定：已知角互补，推平行。这一步是已知 a∥b，推角互补。'],
     ...other('co', 'prop'),
   ]),
-  whyItem('同位角相等，推平行，依据是判定', cut(48), 1, 5, '∠1 = ∠5，∠1 和 ∠5 是同位角', 'a ∥ b', 'crit', 'corr', '已知角相等，推平行，用的是判定：同位角相等，两直线平行。', [
+  whyItem('同位角相等，推平行，依据是判定', cut(48), 1, 5, '∠1 = ∠5，∠1 和 ∠5 是同位角', 'a ∥ b', 'crit', 'corr', '∵ ∠1 = ∠5（已知），∠1 和 ∠5 是同位角，∴ a∥b（同位角相等，两直线平行）。由角推平行，用的是判定。', [
     [law('prop', 'corr'), '这是性质：已知平行，推角相等。这一步是已知角相等，推平行。'],
     [law('crit', 'alt'), '∠1 和 ∠5 是同位角，不是内错角。'],
     ['对顶角相等', '∠1 和 ∠5 不在同一个交点上，不是对顶角；这一步要推的是 a∥b。'],
   ]),
-  whyItem('同旁内角互补，推平行，依据是判定', cut(48), 3, 5, '∠3 + ∠5 = 180°，∠3 和 ∠5 是同旁内角', 'a ∥ b', 'crit', 'co', '已知角互补，推平行，用的是判定：同旁内角互补，两直线平行。', [
+  whyItem('同旁内角互补，推平行，依据是判定', cut(48), 3, 5, '∠3 + ∠5 = 180°，∠3 和 ∠5 是同旁内角', 'a ∥ b', 'crit', 'co', '∵ ∠3 + ∠5 = 180°（已知），∠3 和 ∠5 是同旁内角，∴ a∥b（同旁内角互补，两直线平行）。由角推平行，用的是判定。', [
     [law('prop', 'co'), '这是性质：已知平行，推角互补。这一步是已知角互补，推平行。'],
     [law('crit', 'corr'), '∠3 和 ∠5 是同旁内角，不是同位角；它们是互补，不是相等。'],
     [law('crit', 'alt'), '∠3 和 ∠5 是同旁内角，不是内错角。'],
   ]),
-  whyItem('对顶角相等，不用平行线', cut(70), 1, 4, '∠1 和 ∠4 是对顶角', '∠1 = ∠4', 'vert', 'corr', '∠1 和 ∠4 是对顶角，对顶角相等。这一步不用平行线。', [
+  whyItem('对顶角相等，不用平行线', cut(70), 1, 4, '∠1 和 ∠4 是对顶角', '∠1 = ∠4', 'vert', 'corr', '∵ ∠1 和 ∠4 是对顶角，∴ ∠1 = ∠4（对顶角相等）。这一步不用平行线。', [
     [law('prop', 'corr'), '∠1 和 ∠4 在同一个交点上，是对顶角，不是同位角。'],
     [law('prop', 'alt'), '∠1 和 ∠4 在同一个交点上，是对顶角，不是内错角。'],
     ['邻补角互补', '∠1 和 ∠4 是对顶角，相等；邻补角才互补。'],
   ]),
-  whyItem('内错角相等，推平行，依据是判定', cut(48), 4, 5, '∠4 = ∠5，∠4 和 ∠5 是内错角', 'a ∥ b', 'crit', 'alt', '已知角相等，推平行，用的是判定：内错角相等，两直线平行。', [
+  whyItem('内错角相等，推平行，依据是判定', cut(48), 4, 5, '∠4 = ∠5，∠4 和 ∠5 是内错角', 'a ∥ b', 'crit', 'alt', '∵ ∠4 = ∠5（已知），∠4 和 ∠5 是内错角，∴ a∥b（内错角相等，两直线平行）。由角推平行，用的是判定。', [
     [law('prop', 'alt'), '这是性质：已知平行，推角相等。这一步是已知角相等，推平行。'],
     [law('crit', 'corr'), '∠4 和 ∠5 是内错角，不是同位角。'],
     [law('crit', 'co'), '∠4 和 ∠5 是内错角，是相等，不是互补。'],
@@ -200,7 +203,7 @@ const FAST = [
       ['13', '13 的话 ∠1 = 26°，和 ∠2 不相等。'],
       ['108', '108 的话 ∠1 = 216°，比平角还大，不可能。'],
     ],
-    note: '两直线平行，同位角相等。a ∥ b 时 ∠1 = ∠2，2x° = 54°，x = 27。',
+    note: '∵ a∥b，∠1 与 ∠2 是同位角，∴ ∠1 = ∠2（两直线平行，同位角相等），2x° = 54°，x = 27。',
     v: { rule: 'half', a: 54 },
   },
   {
@@ -211,7 +214,7 @@ const FAST = [
       ['9', '9 的话 ∠1 = 27°，和 ∠2 不相等。'],
       ['243', '243 的话 ∠1 = 729°，比平角还大，不可能。'],
     ],
-    note: '两直线平行，内错角相等。a ∥ b 时 ∠1 = ∠2，3x° = 81°，x = 27。',
+    note: '∵ a∥b，∠1 与 ∠2 是内错角，∴ ∠1 = ∠2（两直线平行，内错角相等），3x° = 81°，x = 27。',
     v: { rule: 'third', a: 81 },
   },
   {
@@ -222,7 +225,7 @@ const FAST = [
       ['66°', '124° + 66° = 190°，不是 180°。'],
       ['34°', '34° 是 90° − 56°。这里是互补，不是互余。'],
     ],
-    note: '两直线平行，同旁内角互补。a ∥ b 时 ∠1 + ∠2 = 180°，∠2 = 180° − 124° = 56°。',
+    note: '∵ a∥b，∠1 与 ∠2 是同旁内角，∴ ∠1 + ∠2 = 180°（两直线平行，同旁内角互补），∠2 = 180° − 124° = 56°。',
     v: { rule: 'supp', a: 124, deg: true },
   },
   {
@@ -233,7 +236,7 @@ const FAST = [
       ['108', '108 是 ∠2 的度数。'],
       ['54', '54 的话 ∠1 = 108°，∠1 + ∠2 = 216°，不是 180°。'],
     ],
-    note: '两直线平行，同旁内角互补。a ∥ b 时 ∠1 + ∠2 = 180°，2x° = 180° − 108° = 72°，x = 36。',
+    note: '∵ a∥b，∠1 与 ∠2 是同旁内角，∴ ∠1 + ∠2 = 180°（两直线平行，同旁内角互补），2x° = 180° − 108° = 72°，x = 36。',
     v: { rule: 'cosupp', a: 108 },
   },
   {
@@ -244,7 +247,7 @@ const FAST = [
       ['95', '95 的话 ∠1 = 115°，和 ∠2 不相等。'],
       ['20', '20 是加上的那一个数，不是 x。'],
     ],
-    note: '两直线平行，同位角相等。a ∥ b 时 ∠1 = ∠2，x + 20° = 75°，x = 55。',
+    note: '∵ a∥b，∠1 与 ∠2 是同位角，∴ ∠1 = ∠2（两直线平行，同位角相等），x + 20° = 75°，x = 55。',
     v: { rule: 'less', a: 75, b: 20 },
   },
 ];
@@ -319,7 +322,7 @@ function loadItem() {
   enter();
 }
 function say(html, tone) {
-  sayEl.innerHTML = html;
+  sayEl.innerHTML = rs(html);
   promptEl.dataset.tone = tone || '';
 }
 function miss(html) {
@@ -411,8 +414,8 @@ const tight = (html) => {
 /** 台面上是一张图和一句话（速算那一关没有图），下面是一排四张卡片 */
 function renderPick() {
   const it = cur(), r = ROUNDS[G.round];
-  board.innerHTML = `${it.fig ? `<div class="gq-fig">${it.fig}</div>` : ''}<div class="gq-exp">${tight(it.q)}</div>`;
-  actionsEl.innerHTML = `<div class="gq-choices${r.text ? ' is-text' : ''}">${it.opts.map((o, i) => `<button type="button" class="pg-button pg-button--outline gq-lg gq-opt" data-opt="${i}"><span>${o.html}</span></button>`).join('')}</div>`;
+  board.innerHTML = `${it.fig ? `<div class="gq-fig">${it.fig}</div>` : ''}<div class="gq-exp">${rs(tight(it.q))}</div>`;
+  actionsEl.innerHTML = `<div class="gq-choices${r.text ? ' is-text' : ''}">${it.opts.map((o, i) => `<button type="button" class="pg-button pg-button--outline gq-lg gq-opt" data-opt="${i}"><span>${rs(o.html)}</span></button>`).join('')}</div>`;
   for (const i of S.tried) actionsEl.querySelector(`[data-opt="${i}"]`)?.classList.add('is-bad');
   if (G.reveal) actionsEl.querySelector(`[data-opt="${it.ok}"]`)?.classList.add('is-reveal');
   fitChoices();
@@ -470,7 +473,7 @@ function renderTop() {
 // ---------- 开始、过关心、成绩单 ----------
 
 function showModal(html) {
-  cardEl.innerHTML = html;
+  cardEl.innerHTML = rs(html);
   modalEl.hidden = false;
 }
 function hideModal() {
@@ -792,8 +795,8 @@ selfTest(() => {
       bad.push(...tidy(it, k));
       const v = it.v;
       if (!it.fig || !it.fig.includes('<svg') || !named(it)) bad.push(`第 ${k + 1} 题的图缺了题目里点名的角`);
-      const [pre, con] = it.q.split('，所以 ');
-      if (!con) bad.push(`第 ${k + 1} 题没有「所以」`);
+      const [pre, con] = it.q.split('，∴ ');
+      if (!con || !pre.startsWith('∵ ')) bad.push(`第 ${k + 1} 题没有写成「∵ …，∴ …」`);
       else {
         const concl = con.replace('。这一步的依据是？', '');
         // 性质：条件里有平行，结论是角的关系；判定：条件是角的关系，结论是平行；对顶角：同一个交点上

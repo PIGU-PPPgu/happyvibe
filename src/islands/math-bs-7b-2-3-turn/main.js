@@ -3,6 +3,9 @@
 // 八个角的编号和教材图 2-28 一样：上交点 1 左上、2 右上、3 左下、4 右下；下交点 5 左上、6 右上、7 左下、8 右下。
 import { applyTheme, readTheme, selfTest, watchTheme } from '../_shared/base.js';
 
+/** 推理的记号 ∵ ∴ 包一层 .rs（样式表里换数学字体、放大加粗；正文的字体把它们画得很小）。只用在自带的文字上 */
+const rs = (s) => s.replace(/[∵∴]/g, (c) => `<span class="rs${c === '∴' ? ' rs-thr' : ''}">${c}</span>`);
+
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const INSTANT = Q.has('selftest') || Q.has('pv'); // 自测和截图摆位时不演转动的动画
@@ -130,11 +133,11 @@ function render() {
   if (show) {
     const ok = holds(key);
     const word = key === 'co' ? '互补' : '相等';
-    const verdict = par ? `两直线平行，${p.name}${word}` : `a 与 b 不平行，${p.name}${key === 'co' ? '不互补' : '不相等'}`;
-    rows.push(row([`<span class="tn-verdict${ok ? ' tn-ok' : ' tn-no'}">${verdict}</span>${par ? ' a ∥ b' : ''}`], ' tn-last'));
+    const verdict = par ? rs(`∵ a ∥ b，∴ ${p.name}${word}`) : `a 与 b 不平行，${p.name}${key === 'co' ? '不互补' : '不相等'}`;
+    rows.push(row([`<span class="tn-verdict${ok ? ' tn-ok' : ' tn-no'}">${verdict}</span>`], ' tn-last'));
   }
   legendEl.innerHTML = rows.join(' ');
-  lineEl.textContent = lineText();
+  lineEl.innerHTML = rs(lineText()); // 自带的文字，没有学生的输入
   pairEl.querySelectorAll('[data-pair]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.pair === S.pair)));
   modeEl.querySelectorAll('[data-mode]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.mode === S.mode)));
   presetsEl.querySelectorAll('[data-deg]').forEach((btn) => btn.setAttribute('aria-pressed', String(!S.tilt && Number(btn.dataset.deg) === Math.round(deg))));
@@ -144,7 +147,8 @@ function render() {
 function lineText() {
   const p = PAIRS[S.pair], name = p.name, [[m, k], [m2, k2]] = p.pairs;
   if (S.mode === 'hide') return '先看图判断：a 与 b 平行时，每一类角有什么关系？想好了再按「显示度数」对一对。';
-  if (isPar()) return `a ∥ b。∠${m} 和 ∠${k}、∠${m2} 和 ∠${k2} 是直线 a、b 被直线 c 所截得到的${name}。两直线平行，${name}${name === '同旁内角' ? '互补' : '相等'}。`;
+  // 平行的时候把性质写成推理的一行：∵ 已知（平行、这一对角是哪一类），∴ 结论（括号里是理由）
+  if (isPar()) return `∵ a ∥ b（已知），∠${m} 和 ∠${k}、∠${m2} 和 ∠${k2} 是直线 a、b 被直线 c 所截得到的${name}，∴ ${name === '同旁内角' ? `∠${m} + ∠${k} = 180°，∠${m2} + ∠${k2} = 180°` : `∠${m} = ∠${k}，∠${m2} = ∠${k2}`}（两直线平行，${name}${name === '同旁内角' ? '互补' : '相等'}）。`;
   const x = measure(m), y = measure(k);
   const nums = name === '同旁内角' ? `∠${m} + ∠${k} = ${x + y}°，不是 180°，${name}不互补` : `∠${m} = ${x}°，∠${k} = ${y}°，${name}不相等`;
   return `b 转歪了，a 与 b 不平行。${nums}：没有平行，就没有这条性质。`;
@@ -325,22 +329,22 @@ selfTest(() => {
   const src = turnTo.toString();
   check('转动的进度只用 performance.now() 算，不用回调带的时间戳', !/(?:\(\s*[\w$]+\s*\)|[\w$]+)\s*=>/.test(src), (src.match(/.{0,20}(?:\(\s*[\w$]+\s*\)|[\w$]+)\s*=>.{0,40}/) || [''])[0]);
   set(HOME, 'corr', 'show', false);
-  check('一打开：截线像课本那样，看同位角，∠1 = ∠5 = 48°，∠2 = ∠6 = 132°，a ∥ b', txt() === '∠1 = 48° ∠5 = 48° ∠1 = ∠5 ∠2 = 132° ∠6 = 132° ∠2 = ∠6 两直线平行，同位角相等 a ∥ b' && nums() === '12345678' && figEl.querySelectorAll('.tn-arrow').length === 2 && figEl.querySelectorAll('.is-par').length === 2 && lineEl.textContent === 'a ∥ b。∠1 和 ∠5、∠2 和 ∠6 是直线 a、b 被直线 c 所截得到的同位角。两直线平行，同位角相等。' && presetsEl.querySelector(`[data-deg="132"]`).getAttribute('aria-pressed') === 'true', txt() + ' | ' + lineEl.textContent);
+  check('一打开：截线像课本那样，看同位角，∠1 = ∠5 = 48°，∠2 = ∠6 = 132°，a ∥ b', txt() === '∠1 = 48° ∠5 = 48° ∠1 = ∠5 ∠2 = 132° ∠6 = 132° ∠2 = ∠6 ∵ a ∥ b，∴ 同位角相等' && nums() === '12345678' && figEl.querySelectorAll('.tn-arrow').length === 2 && figEl.querySelectorAll('.is-par').length === 2 && lineEl.textContent === '∵ a ∥ b（已知），∠1 和 ∠5、∠2 和 ∠6 是直线 a、b 被直线 c 所截得到的同位角，∴ ∠1 = ∠5，∠2 = ∠6（两直线平行，同位角相等）。' && presetsEl.querySelector(`[data-deg="132"]`).getAttribute('aria-pressed') === 'true', txt() + ' | ' + lineEl.textContent);
   check('画面里三条线、四段弧、八个编号、线的名字 a、b、c 和圆点', ['tn-a', 'tn-b', 'tn-c'].every((c) => figEl.querySelectorAll('.' + c).length === 1) && figEl.querySelectorAll('.tn-arc').length === 4 && [...figEl.querySelectorAll('.tn-lab')].map((t) => t.textContent).join('') === 'abc' && figEl.querySelectorAll('.tn-num.tn-mute').length === 4 && !!figEl.querySelector('.tn-knob'), [...figEl.querySelectorAll('.tn-lab')].map((t) => t.textContent).join(''));
   const eight = fromSvg();
   check('从画面里量出来：48°、132°、132°、48°、48°、132°、132°、48°', eight.join() === '48,132,132,48,48,132,132,48', eight.join());
 
   // ---------- 按度数 ----------
   preset(112);
-  check('按「竖一点」：小角 68°、大角 112°，平行', S.deg === 112 && txt() === '∠1 = 68° ∠5 = 68° ∠1 = ∠5 ∠2 = 112° ∠6 = 112° ∠2 = ∠6 两直线平行，同位角相等 a ∥ b' && presetsEl.querySelector('[data-deg="112"]').getAttribute('aria-pressed') === 'true', txt());
+  check('按「竖一点」：小角 68°、大角 112°，平行', S.deg === 112 && txt() === '∠1 = 68° ∠5 = 68° ∠1 = ∠5 ∠2 = 112° ∠6 = 112° ∠2 = ∠6 ∵ a ∥ b，∴ 同位角相等' && presetsEl.querySelector('[data-deg="112"]').getAttribute('aria-pressed') === 'true', txt());
   preset(140);
   check('按「斜一点」：小角 40°、大角 140°', S.deg === 140 && txt().startsWith('∠1 = 40° ∠5 = 40° ∠1 = ∠5 ∠2 = 140° ∠6 = 140°'), txt());
 
   // ---------- 三类角换着看 ----------
   set(HOME, 'alt', 'show', false);
-  check('换到内错角：∠3 = ∠6 = 132°，∠4 = ∠5 = 48°，涂色的是 3、4、5、6', txt() === '∠3 = 132° ∠6 = 132° ∠3 = ∠6 ∠4 = 48° ∠5 = 48° ∠4 = ∠5 两直线平行，内错角相等 a ∥ b' && [...figEl.querySelectorAll('.tn-num:not(.tn-mute)')].map((t) => t.textContent).join('') === '3456' && lineEl.textContent.includes('两直线平行，内错角相等'), txt());
+  check('换到内错角：∠3 = ∠6 = 132°，∠4 = ∠5 = 48°，涂色的是 3、4、5、6', txt() === '∠3 = 132° ∠6 = 132° ∠3 = ∠6 ∠4 = 48° ∠5 = 48° ∠4 = ∠5 ∵ a ∥ b，∴ 内错角相等' && [...figEl.querySelectorAll('.tn-num:not(.tn-mute)')].map((t) => t.textContent).join('') === '3456' && lineEl.textContent.includes('∴ ∠3 = ∠6，∠4 = ∠5（两直线平行，内错角相等）'), txt());
   set(HOME, 'co', 'show', false);
-  check('换到同旁内角：∠3 + ∠5 = 180°，∠4 + ∠6 = 180°，互补', txt() === '∠3 + ∠5 = 180° 互补 ∠4 + ∠6 = 180° 互补 两直线平行，同旁内角互补 a ∥ b' && [...figEl.querySelectorAll('.tn-num:not(.tn-mute)')].map((t) => t.textContent).join('') === '3456' && lineEl.textContent.includes('两直线平行，同旁内角互补'), txt());
+  check('换到同旁内角：∠3 + ∠5 = 180°，∠4 + ∠6 = 180°，互补', txt() === '∠3 + ∠5 = 180° 互补 ∠4 + ∠6 = 180° 互补 ∵ a ∥ b，∴ 同旁内角互补' && [...figEl.querySelectorAll('.tn-num:not(.tn-mute)')].map((t) => t.textContent).join('') === '3456' && lineEl.textContent.includes('∴ ∠3 + ∠5 = 180°，∠4 + ∠6 = 180°（两直线平行，同旁内角互补）'), txt());
   // 从 104° 到 140° 每一度、b 正着和歪着、三类角：读数和从画面里量出来的一样，性质只在平行的时候成立
   let bad = [];
   for (const tilt of [false, true]) {
@@ -359,7 +363,7 @@ selfTest(() => {
         });
         const head = rowsOf.map(([a, b]) => `${a} ${b}`).join(' ');
         if (!t.startsWith(head)) bad.push(`${key}:${d}${tilt ? '歪' : ''}:字`);
-        if (!t.includes(tilt ? '不平行' : '两直线平行')) bad.push(`${key}:${d}${tilt ? '歪' : ''}:结论`);
+        if (!t.includes(tilt ? '不平行' : '∴')) bad.push(`${key}:${d}${tilt ? '歪' : ''}:结论`);
       }
     }
   }
@@ -374,7 +378,7 @@ selfTest(() => {
   clickPair('alt');
   check('b 歪着看内错角：∠3 = 132°，∠6 = 144°；∠4 = 48°，∠5 = 36°', txt() === '∠3 = 132° ∠6 = 144° ∠3 ≠ ∠6 ∠4 = 48° ∠5 = 36° ∠4 ≠ ∠5 a 与 b 不平行，内错角不相等', txt());
   press(tiltEl);
-  check('按「把 b 转正」：三条都成立', !S.tilt && txt() === '∠3 = 132° ∠6 = 132° ∠3 = ∠6 ∠4 = 48° ∠5 = 48° ∠4 = ∠5 两直线平行，内错角相等 a ∥ b' && figEl.querySelectorAll('.tn-arrow').length === 2, txt());
+  check('按「把 b 转正」：三条都成立', !S.tilt && txt() === '∠3 = 132° ∠6 = 132° ∠3 = ∠6 ∠4 = 48° ∠5 = 48° ∠4 = ∠5 ∵ a ∥ b，∴ 内错角相等' && figEl.querySelectorAll('.tn-arrow').length === 2, txt());
   set(112, 'corr', 'show', true);
   preset(140);
   check('b 歪着的时候按位置：b 先转正，截线再转过去', !S.tilt && S.deg === 140, `${S.deg} 歪 ${S.tilt}`);
@@ -390,7 +394,7 @@ selfTest(() => {
   clickMode('hide');
   check('先猜：读数里只有编号，没有度数、没有结论，平行记号也不亮', S.mode === 'hide' && txt() === '∠3 + ∠5 ∠4 + ∠6' && lineEl.textContent.startsWith('先看图判断') && modeEl.querySelector('[data-mode="hide"]').getAttribute('aria-pressed') === 'true', txt());
   clickMode('show');
-  check('再显示：度数、结论和平行记号都回来', txt() === '∠3 + ∠5 = 180° 互补 ∠4 + ∠6 = 180° 互补 两直线平行，同旁内角互补 a ∥ b' && figEl.querySelectorAll('.tn-arrow').length === 2, txt());
+  check('再显示：度数、结论和平行记号都回来', txt() === '∠3 + ∠5 = 180° 互补 ∠4 + ∠6 = 180° 互补 ∵ a ∥ b，∴ 同旁内角互补' && figEl.querySelectorAll('.tn-arrow').length === 2, txt());
 
   // ---------- 真实指针拖 ----------
   set(HOME, 'corr', 'show', false);

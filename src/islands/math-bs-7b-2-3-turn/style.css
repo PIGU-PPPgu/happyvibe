@@ -242,3 +242,12 @@ body {
     border-left: 0;
   }
 }
+
+/* 推理的记号「∵」「∴」：正文的字体把它们画得很小，换数学字体、放大加粗，大屏上也看得清 */
+.rs {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.1em;
+}

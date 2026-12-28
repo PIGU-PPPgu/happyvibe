@@ -409,6 +409,8 @@ function readVideos(): VideoStore {
   }
 }
 const escText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// 回话里的推理记号 ∵ ∴ 包一层（和构建时 markReasons 一样），样式表里放大加粗
+const rsText = (s: string) => escText(s).replace(/[∵∴]/g, (c) => `<span class="co-rs${c === '∴' ? ' co-rs--thr' : ''}">${c}</span>`);
 
 function initChaptersVideo(page: ParentNode) {
   for (const fig of page.querySelectorAll<HTMLElement>('.co-video--chapters')) {
@@ -615,7 +617,7 @@ function initChaptersVideo(page: ParentNode) {
         fb.classList.add('is-right');
         fb.classList.remove('is-wrong');
         fb.querySelector('.co-verdict')!.textContent = '点对了';
-        fb.querySelector('.co-quiz-why')!.innerHTML = `<p>${escText(s.say)}</p>`;
+        fb.querySelector('.co-quiz-why')!.innerHTML = `<p>${rsText(s.say)}</p>`;
         quiz.dispatchEvent(new CustomEvent('co:taskanswer', { bubbles: true, detail: { right: true } }));
       } else {
         b.classList.add('is-wrong');
@@ -623,7 +625,7 @@ function initChaptersVideo(page: ParentNode) {
         fb.classList.add('is-wrong');
         fb.classList.remove('is-right');
         fb.querySelector('.co-verdict')!.textContent = '这里不对，再点一点';
-        fb.querySelector('.co-quiz-why')!.innerHTML = `<div class="co-miss"><p>${escText(s.say)}</p></div>`;
+        fb.querySelector('.co-quiz-why')!.innerHTML = `<div class="co-miss"><p>${rsText(s.say)}</p></div>`;
       }
     });
     fig.addEventListener('co:taskanswer', (e) => {

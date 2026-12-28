@@ -1,7 +1,10 @@
 // 照一照：北师大版七年级下册第二章第 3 节「动手」里的小件，接着开场视频里的故事。今晚轮到你守塔，船长来电报说灯塔在他的北偏西多少度。
-// 算出灯该从正南向东转多少度：过灯塔的和过船的两条南北方向线平行，船长的角和灯该转的角是内错角，两直线平行，内错角相等。
+// 算出灯该从正南向东转多少度：过灯塔的和过船的两条南北方向线平行，船长的角和灯该转的角是内错角，两直线平行，内错角相等（回话写成「∵ 已知，∴ 结论（理由）」）。
 // 用 180° 减出来的那个角去照，照到的是海鸥的窝：那个角和船长的角是同旁内角，互补，不是相等。
 import { applyTheme, readTheme, selfTest, watchTheme } from '../_shared/base.js';
+
+/** 推理的记号 ∵ ∴ 包一层 .rs（样式表里换数学字体、放大加粗；正文的字体把它们画得很小）。只用在自带的文字上 */
+const rs = (s) => s.replace(/[∵∴]/g, (c) => `<span class="rs${c === '∴' ? ' rs-thr' : ''}">${c}</span>`);
 
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
@@ -107,7 +110,7 @@ function renderSide() {
   tallyEl.textContent = `第 ${S.round + 1} 局，共 ${ROUNDS.length} 局`;
 }
 function say(html, tone) {
-  sayEl.innerHTML = html;
+  sayEl.innerHTML = rs(html);
   sayEl.dataset.tone = tone || '';
 }
 function loadRound() {
@@ -166,11 +169,11 @@ function shine() {
       if (S.tries === 1) S.first += 1;
       S.log.push({ a, beta, tries: S.tries });
       sfx('ok');
-      say(`照到船了，得 ${pts} 分。船长的角是 ${a}°，灯转的角也是 ${a}°。两条南北方向线平行，这两个角是内错角；两直线平行，内错角相等。船长回电：看到你的灯了。`, 'ok');
+      say(`照到船了，得 ${pts} 分。∵ 两条南北方向线平行，船长的角和灯转的角是内错角，∴ 灯转的角 = 船长的角 = ${a}°（两直线平行，内错角相等）。船长回电：看到你的灯了。`, 'ok');
     } else if (out === 'nest') {
       S.pop = 'nest';
       sfx('gull');
-      say(`照到海鸥的窝了，海鸥叫了一声。${beta}° 的角和船长的角是同旁内角，两直线平行，同旁内角互补：${a}° + ${beta}° = 180°。${beta}° 不是灯该转的角。`, 'bad');
+      say(`照到海鸥的窝了，海鸥叫了一声。∵ 两条南北方向线平行，${beta}° 的角和船长的角是同旁内角，∴ ${a}° + ${beta}° = 180°（两直线平行，同旁内角互补）。${beta}° 不是灯该转的角。`, 'bad');
     } else {
       S.pop = '';
       sfx('bad');
@@ -190,7 +193,7 @@ function nextRound() {
 
 // ---------- 开始、成绩单 ----------
 function showModal(html) {
-  cardEl.innerHTML = html;
+  cardEl.innerHTML = rs(html);
   modalEl.hidden = false;
 }
 function showStart() {
@@ -219,7 +222,7 @@ function showEnd() {
   const rows = S.log.map((l, i) => `<li><span>第 ${i + 1} 局</span><span>北偏西 ${l.a}°</span><span>灯转 ${l.beta}°</span><span>第 ${l.tries} 次照中</span></li>`).join('');
   showModal(`<h2>成绩单</h2><p class="sh-total"><b>${S.score}</b> / ${100 * ROUNDS.length}</p><p class="sh-lead">第一次就照中的：${S.first} 局。</p>
     <ul class="sh-rows"><li class="sh-rows-head"><span></span><span>船长的电报</span><span>你最后照中的</span><span></span></li>${rows}</ul>
-    <p class="sh-rule">灯该转的角和船长的角是内错角：两条南北方向线平行，两直线平行，内错角相等。</p>
+    <p class="sh-rule">∵ 两条南北方向线平行，灯该转的角和船长的角是内错角，∴ 两个角相等（两直线平行，内错角相等）。</p>
     <div class="sh-cta"><button type="button" class="pg-button sh-lg" data-act="again">再来一局</button></div>`);
 }
 
