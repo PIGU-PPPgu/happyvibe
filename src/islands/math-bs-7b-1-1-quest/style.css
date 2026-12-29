@@ -67,7 +67,9 @@ body {
   position: relative;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  height: 40rem;
+  /* 不定高（2026-12-30）：以前写死 40rem，题干折成两三行时下面一行被答案卡片盖住。
+     最矮 40rem，题目长、卡片排两排时跟着长，课页按小件报上去的高度定 iframe；一局里只长不缩，见 main.js 的 fitHeight */
+  min-height: 40rem;
   overflow: hidden;
   background-image: radial-gradient(circle at 1px 1px, var(--isl-dot) 1px, transparent 0);
   background-size: 22px 22px;
@@ -79,8 +81,7 @@ body {
   height: 100%;
 }
 :root[data-mode='full'] .gq {
-  height: 100vh;
-  min-height: 40rem;
+  min-height: 100vh; /* 放不下再往下长，页面可以滚，不盖住题干 */
 }
 .gq-fx {
   position: absolute;

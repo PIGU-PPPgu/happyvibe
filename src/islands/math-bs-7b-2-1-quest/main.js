@@ -391,6 +391,7 @@ function loadItem() {
 function say(html, tone) {
   sayEl.innerHTML = html;
   promptEl.dataset.tone = tone || '';
+  fitHeight(); // 讲评的话写在台面上头那一行，长了会把台面挤矮、题干压进卡片：这里也量一次
 }
 function miss(html) {
   G.miss += 1;
@@ -486,6 +487,7 @@ function renderPick() {
   for (const i of S.tried) actionsEl.querySelector(`[data-opt="${i}"]`)?.classList.add('is-bad');
   if (G.reveal) actionsEl.querySelector(`[data-opt="${it.ok}"]`)?.classList.add('is-reveal');
   fitChoices();
+  fitHeight();
 }
 /** 四张卡片一排放不下（式子长、窗口窄）：改成两排。窗口大小变了再量一次 */
 function fitChoices() {
@@ -494,9 +496,20 @@ function fitChoices() {
   row.classList.remove('is-wide');
   if (row.scrollWidth > row.clientWidth + 1) row.classList.add('is-wide');
 }
-addEventListener('resize', () => requestAnimationFrame(fitChoices));
+/** 小件的高度跟着题目长（样式表里只给了最矮 40rem）。一局里只长不缩：题目有长有短，每换一题 iframe 跟着变高，
+ *  下面的内容会上下跳；窗口大小变了从头量 */
+let heightLock = 0;
+function fitHeight() {
+  gq.style.minHeight = '';
+  heightLock = Math.max(heightLock, Math.ceil(gq.getBoundingClientRect().height));
+  gq.style.minHeight = `${heightLock}px`;
+}
+addEventListener('resize', () => {
+  heightLock = 0;
+  requestAnimationFrame(() => { fitChoices(); fitHeight(); });
+});
 // 网页字体没到的时候字比后来的窄，量出来的「放得下」不作数：字体到了把这一题重画一遍
-if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(fitChoices)));
+if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { fitChoices(); fitHeight(); })));
 function pick(i) {
   if (G.screen !== 'play' || busy) return;
   const it = cur();
@@ -727,6 +740,18 @@ if (Q.has('pv') || INSTANT) {
 selfTest(() => {
   const checks = [];
   const check = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+  /** 题干、题图没被盖住：台面最下面一块的底边在答案卡片的顶边之上，最上面一块的顶边在顶栏的底边之下。
+   *  2026-12-30 七下 2.4 的线上截图才看出题干折行时被卡片盖住（小件写死 40rem 高），以前的检查只量横向 */
+  const coveredAll = [];
+  const seeQ = () => {
+    const kids = [...board.children].filter((k) => k.getBoundingClientRect().height > 0);
+    if (!kids.length) return;
+    const bar = document.querySelector('.gq-bar').getBoundingClientRect();
+    const c = (actionsEl.querySelector('.gq-choices') || actionsEl).getBoundingClientRect();
+    const under = c.top - Math.max(...kids.map((k) => k.getBoundingClientRect().bottom));
+    const over = Math.min(...kids.map((k) => k.getBoundingClientRect().top)) - bar.bottom;
+    if (under < -0.5 || over < -0.5) coveredAll.push(`${String(cur().q ?? '').slice(0, 14)}：题干压进卡片 ${(-under).toFixed(0)} 像素${over < 0 ? `，题图顶出顶栏 ${(-over).toFixed(0)} 像素` : ''}`);
+  };
   // 台面上和下头所有能按的按钮（看不见的不算）
   const liveButtons = () => [...gq.querySelectorAll('button:not([disabled])')].filter((b) => b.offsetParent !== null);
   const buttonHeights = () => Math.min(...liveButtons().map((b) => b.getBoundingClientRect().height));
@@ -852,9 +877,10 @@ selfTest(() => {
   check('错两次：对的那张亮出来', G.reveal && actionsEl.querySelector(`[data-opt="${it.ok}"]`).classList.contains('is-reveal'), text());
   pick(it.ok);
   check('亮出答案后点对：得 20 分', G.score === 80 && G.idx === 2, String(G.score));
-  for (let i = 2; i < ANGLE.length; i++) pick(cur().ok);
+  for (let i = 2; i < ANGLE.length; i++) { seeQ(); pick(cur().ok); }
   check('第一关走完：880 分，出过关心', G.score === 880 && G.screen === 'break', String(G.score));
   go();
+  seeQ();
 
   // ---------- 第二关 ----------
   it = cur();
@@ -871,9 +897,10 @@ selfTest(() => {
   check('错两次：对的那张亮出来', G.reveal && actionsEl.querySelector(`[data-opt="${it.ok}"]`).classList.contains('is-reveal'));
   pick(it.ok);
   check('亮出答案后点对：得 20 分', G.score === 960 && G.idx === 2, String(G.score));
-  for (let i = 2; i < PERP.length; i++) pick(cur().ok);
+  for (let i = 2; i < PERP.length; i++) { seeQ(); pick(cur().ok); }
   check('第二关走完：1460 分，出过关心', G.score === 1460 && G.screen === 'break', String(G.score));
   go();
+  seeQ();
 
   // ---------- 第三关 ----------
   it = cur();
@@ -889,7 +916,7 @@ selfTest(() => {
   check('错两次：对的那张亮出来', G.reveal && actionsEl.querySelector(`[data-opt="${it.ok}"]`).classList.contains('is-reveal'));
   pick(it.ok);
   check('亮出答案后点对：得 20 分', G.score === 1540 && G.idx === 2, String(G.score));
-  for (let i = 2; i < SPEED.length; i++) pick(cur().ok);
+  for (let i = 2; i < SPEED.length; i++) { seeQ(); pick(cur().ok); }
   check('第三关走完：1840 分，出成绩单', G.score === 1840 && G.screen === 'end', String(G.score));
   check('成绩单上的总分和每一关的分数', cardEl.textContent.includes('1840') && cardEl.textContent.includes('/ 2200') && G.rs.join() === '880,580,380', G.rs.join());
   // 第一关第 1、3 题，第二关第 1、2 题，第三关第 1、2 题都错过
@@ -914,5 +941,13 @@ selfTest(() => {
   check('深浅两套颜色都在', light === '#fbf7ee' && cssVar('--isl-paper').trim().toLowerCase() === '#170f22', `${light} / ${cssVar('--isl-paper').trim()}`);
   applyTheme(readTheme());
   startGame();
+  // 自测是全屏打开的（台面高 100vh），嵌在课页里时小件最矮只有 40rem，题干折行时才会被盖住：下面按嵌入模式量一遍，量完换回去
+  const mode0 = document.documentElement.dataset.mode;
+  document.documentElement.dataset.mode = 'embed';
+  heightLock = 0; fitHeight();
+  seeQ();
+  check('每一题的题干都在答案卡片之上、题图在顶栏之下（按嵌入模式量的）', coveredAll.length === 0, coveredAll.slice(0, 4));
+  document.documentElement.dataset.mode = mode0;
+  heightLock = 0; fitHeight();
   return { checks };
 });
