@@ -257,9 +257,24 @@ function thFrom(ev) {
   const box = figEl.getBoundingClientRect(), k = box.width / VW;
   return Math.atan2(O[1] - (ev.clientY - box.top) / k, (ev.clientX - box.left) / k - O[0]) / RAD;
 }
+/** 这一下落在哪个亮环上：亮环叠在一起时按离哪个点的中心最近算，不按谁压在谁上面（和作平行线那个小件同一个办法）。
+ *  合成的指针事件没有坐标（clientX、clientY 都是 0），照事件落在哪个环上算 */
+function hitAt(ev) {
+  const direct = ev.target.closest('.cp-hit');
+  if (!direct) return null;
+  if (!ev.clientX && !ev.clientY) return direct.dataset.p;
+  const box = figEl.getBoundingClientRect(), k = box.width / VW;
+  const x = (ev.clientX - box.left) / k, y = (ev.clientY - box.top) / k;
+  let best = null, bestD = Infinity;
+  figEl.querySelectorAll('.cp-hit').forEach((c) => {
+    const d = Math.hypot(Number(c.getAttribute('cx')) - x, Number(c.getAttribute('cy')) - y);
+    if (d <= Number(c.getAttribute('r')) && d < bestD) { bestD = d; best = c.dataset.p; }
+  });
+  return best || direct.dataset.p;
+}
 figEl.addEventListener('pointerdown', (e) => {
-  const hit = e.target.closest('.cp-hit');
-  if (hit) return choose(hit.dataset.p);
+  const hit = hitAt(e);
+  if (hit) return choose(hit);
   if (!e.target.closest('.cp-knob')) return;
   if (S.phase === 'anim') player.skip();
   S.drag = true;

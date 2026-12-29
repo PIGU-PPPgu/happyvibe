@@ -341,14 +341,28 @@ function at(ev) {
   const box = figEl.getBoundingClientRect(), k = box.width / VW;
   return [(ev.clientX - box.left) / k, (ev.clientY - box.top) / k];
 }
+/** 这一下落在哪个亮环上：亮环会叠在一起（C 和 C′ 只隔 18，亮环半径 24），按离哪个点的中心最近算，不按谁压在谁上面。
+ *  合成的指针事件没有坐标（clientX、clientY 都是 0），照事件落在哪个环上算 */
+function hitAt(ev) {
+  const direct = ev.target.closest('.pp-hit');
+  if (!direct) return null;
+  if (!ev.clientX && !ev.clientY) return direct.dataset.p;
+  const [x, y] = at(ev);
+  let best = null, bestD = Infinity;
+  figEl.querySelectorAll('.pp-hit').forEach((c) => {
+    const d = Math.hypot(Number(c.getAttribute('cx')) - x, Number(c.getAttribute('cy')) - y);
+    if (d <= Number(c.getAttribute('r')) && d < bestD) { bestD = d; best = c.dataset.p; }
+  });
+  return best || direct.dataset.p;
+}
 /** 指针对应的位置：作法一是 ∠1 的度数（P 绕着 Q 转），作法二是 A 在 l 上的横坐标 */
 function posFrom(ev) {
   const [x, y] = at(ev);
   return isA() ? Math.atan2(LY - y, x - Qp[0]) / RAD : x;
 }
 figEl.addEventListener('pointerdown', (e) => {
-  const hit = e.target.closest('.pp-hit');
-  if (hit) return choose(hit.dataset.p);
+  const hit = hitAt(e);
+  if (hit) return choose(hit);
   if (!e.target.closest('.pp-knob')) return;
   if (S.phase === 'anim') player.skip();
   S.drag = true;
@@ -588,8 +602,11 @@ selfTest(() => {
   check('第 4 步第一问：先量 CD', txt().startsWith('第 4 步') && askEl.textContent.includes('先量 CD') && S.sub === 0);
   choose('D');
   check('针尖点在 D 上（错了）：说的是下一步针尖要落到 C′', S.miss === 1 && S.hint.startsWith('针尖落在 D、笔尖落在 C'));
-  choose('C');
-  check('针尖点在 C 上（对了）：量完 CD，接着问画弧的针尖落在哪', S.step === 3 && S.sub === 1 && S.phase === 'ask' && S.miss === 0 && askEl.textContent.includes('CD 量好了') && hits() === 'C,C2,D,P');
+  // 真实的指针点在 C 的正中：C、C′ 只隔 18，两个亮环（半径 24）叠在一起，压在上面的是 C′ 的亮环，也要算点在 C 上
+  const cEl = figEl.querySelector('.pp-hit[data-p="C"]'), cr = cEl.getBoundingClientRect();
+  const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2, top = document.elementFromPoint(cx, cy) || cEl;
+  top.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: cx, clientY: cy, pointerId: 9, pointerType: 'mouse' }));
+  check('针尖点在 C 上（对了，带坐标的指针事件落在压在上面的 ' + (top.dataset.p || top.tagName) + ' 的亮环上）：量完 CD，接着问画弧的针尖落在哪', S.step === 3 && S.sub === 1 && S.phase === 'ask' && S.miss === 0 && askEl.textContent.includes('CD 量好了') && hits() === 'C,C2,D,P', labs() + ' | ' + hits());
   choose('C2');
   check('针尖落在 C′（对了）：小弧画好交出 D′，进第 5 步', S.step === 4 && figEl.querySelectorAll('.pp-arc').length === 3 && labs().endsWith('D′') && hits() === '' && !!go() && lineTxt() === '∵ CD 和 C′D′ 是开口不变量出、画出的，∴ CD = C′D′。', labs() + ' | ' + lineTxt());
   press(go());
