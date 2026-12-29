@@ -448,7 +448,7 @@ function initChaptersVideo(page: ParentNode) {
     const indexOf = (id: string) => chapters.findIndex((c) => c.id === id);
     // 第一个有任务又没做完的板块：片子只放到它的结尾
     const pending = () => chapters.find((c) => taskOf.has(c.id) && !done.has(c.id)) ?? null;
-    const current = () => chapters[Math.max(0, chapters.findIndex((c) => video.currentTime < c.stop))] ?? chapters[chapters.length - 1];
+    const current = () => chapters.find((c) => video.currentTime < c.stop) ?? chapters[chapters.length - 1]; // 看完了停在最后一块上，别回头亮第一块
     const say = (text: string) => (stateLine.textContent = text);
     const idleText = () => (linear ? '整片连播，中途不停。' : '每块讲完会停一下，做完下面的任务再接着看。');
 

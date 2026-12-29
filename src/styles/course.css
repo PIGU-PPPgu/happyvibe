@@ -974,7 +974,7 @@
 }
 .co-vch__item {
   flex: 1 1 150px;
-  min-width: 0;
+  min-width: max-content; /* 名字写全，放不下就换行；min-width: 0 时七个字以上的块名会被省略号截掉 */
 }
 .co-vch__btn {
   display: flex;
