@@ -499,6 +499,61 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* 转盘、骰子、口袋（_shared/chance.js，概率初步起用）。转盘的几种颜色是图自己的颜色，深浅两套主题下一样；
+   空白的格子跟着纸色走。字压在色块上，用固定的深色 */
+.co-fig-svg .sw {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.co-fig-svg .sw-r {
+  fill: #e4694f;
+}
+.co-fig-svg .sw-y {
+  fill: #f2c53d;
+}
+.co-fig-svg .sw-g {
+  fill: #7dbb4a;
+}
+.co-fig-svg .sw-w {
+  fill: #f6f3ea;
+}
+.co-fig-svg .sw-b {
+  fill: #bcdcee;
+}
+.co-fig-svg .sw-n {
+  fill: color-mix(in srgb, var(--pg-ink) 12%, var(--pg-surface));
+}
+.co-fig-svg .sw-t {
+  fill: #2b2330;
+  font-family: var(--sans);
+  font-size: 13px;
+  text-anchor: middle;
+}
+.co-fig-svg .sw-bt {
+  fill: var(--pg-ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.co-fig-svg .sw-rim {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.co-fig-svg .sw-grid {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
+}
+.co-fig-svg .sw-ptr {
+  fill: var(--pg-accent);
+  stroke: var(--pg-surface);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
 
 /* ---------- 5 正文里的提示块（标记来自 Pigou UI 的卡片与状态标签） ---------- */
 .co-block {

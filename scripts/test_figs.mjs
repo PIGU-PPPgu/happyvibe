@@ -224,6 +224,8 @@ check('rect：边上有带减号的段时，整条边的长按 wtotal 写', cut.
 for (const bad of [
   'net cube=12', 'net cube=abc', 'net rows=012', 'net', 'solid name=ball', 'solid name=cube cut=ellipse', 'solid', 'cubes stacks=2x', 'cubes', 'shape', 'shape rows=1a0', 'fig', 'solid cube', 'row', 'rect', 'rect w=2b', 'rect w=2b h=a names=A,B', 'rect w=2b,3a h=a names=A', 'rect w=2b:0 h=a', 'rect w=2b:x h=a', 'rect w= h=a', 'rect w=b−c,c h=a all=1',
   'plane', 'plane lines=AB', 'plane pts=A:0,0;B:1,0 lines=AC', 'plane pts=A:0,0;B:1,0 lines=ABB', 'plane pts=A:0,0;B:1,0 lines=AB segs=ABA', 'plane pts=A:0,0;B:1,0 rights=OAB',
+  // 转盘的格数和颜色对不上、圆心角加起来不是 360°、骰子写了 1 到 6 以外的点数、口袋的小字和口袋对不上：都要报错
+  'wheel', 'wheel n=12 order=红,黄', 'wheel order=红,,黄', 'wheel parts=红:60,黄:100', 'wheel parts=红:0,黄:300', 'wheel parts=60,黄:300', 'wheel order=红,黄 grid=x', 'wheel order=红,黄 ptr=1 grid=1', 'dice faces=7', 'dice faces=abc', 'bags', 'bags items=a|,b|c', 'bags items=a|b caps=(1),(2)', 'wheel order=红,黄 随便',
   // 直角标记的两边不垂直、角的两边重合：图画出来就是错的，要报错
   'plane pts=O:0,0;A:1,0;B:1,1 rights=AOB', 'plane pts=O:0,0;A:1,0;B:2,0 angs=1:AOB:14', 'plane pts=O:0,0;A:1,0;B:2,0 angs=1:AB:14',
   'plane pts=A:0,0;B:x,0', 'plane pts=A:0,0;A:1,0', 'plane pts=AA:0,0', 'plane grid=ax4 pts=A:0,0', 'plane grid=6x4', 'plane pts=A:0,0;B:1,0 angs=1:AOB:14:diag', 'plane pts=A:0,0;B:1,0 angs=1:AOB:x', 'plane pts=A:0,0;B:1,0 txt=a:x,1', 'plane pts=A:0,0;B:1,0 txt=a:1,1:left', 'plane pts=A:0,0;B:1,0 segs=~~AB', 'plane pts=A:0,0,cc@2;B:1,0', 'plane pts=A:0,0;B:1,0 U=0',
@@ -257,6 +259,21 @@ try {
 check('同一道题里，没有图的选项不写字就报错', mixed);
 const all = fig.convertFences('<pre class="co-fence" data-lang="fig" data-meta="net cube=6 cap=第 6 种"><code></code></pre>');
 check('fig 代码块换成了图', all.html.includes('co-fig-solo') && all.html.includes('第 6 种'));
+
+// ---------- 转盘、骰子、口袋（_shared/chance.js，概率初步起用） ----------
+const wheel = fig.figHtml('wheel n=12 order=黄,-,绿,-,绿,-,绿,-,绿,红,黄,- ptr=1 cap=图 3-1');
+const count = (html, cls) => (html.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
+check('等分的转盘：十二格各一块，黄 2、绿 4、红 1、空 5，每格里写自己的名字', count(wheel, 'sw sw-y') === 2 && count(wheel, 'sw sw-g') === 4 && count(wheel, 'sw sw-r') === 1 && count(wheel, 'sw sw-n') === 5 && count(wheel, 'sw-t') === 7 && wheel.includes('>黄<') && wheel.includes('sw-ptr') && wheel.includes('aria-label="图 3-1"'), [count(wheel, 'sw sw-y'), count(wheel, 'sw sw-g'), count(wheel, 'sw sw-r'), count(wheel, 'sw sw-n'), count(wheel, 'sw-t')].join());
+const part = fig.figHtml('wheel parts=黄:120,白:180,红:60 grid=12');
+check('不等分的转盘：三个区域各一块，名字各写一次，等分的虚线十二道', count(part, 'sw sw-y') === 1 && count(part, 'sw sw-w') === 1 && count(part, 'sw sw-r') === 1 && count(part, 'sw-t') === 3 && count(part, 'sw-grid') === 12 && part.includes('sw-w') && !part.includes('>空<'), [count(part, 'sw sw-y'), count(part, 'sw sw-w'), count(part, 'sw sw-r'), count(part, 'sw-t'), count(part, 'sw-grid')].join());
+const blank = fig.figHtml('wheel order=红,-,黄');
+check('写 - 的格子不写字', count(blank, 'sw-t') === 2 && !blank.includes('>-<'), blank);
+const dice = fig.figHtml('dice faces=1,2,3,4,5,6 mark=5,6');
+check('一排六个骰子面：5、6 两面涂色，点数 1 到 6 分别画 1 到 6 个点', count(dice, 'sm') === 2 && count(dice, 'sq') === 4 && count(dice, 'sd') === 21, `${count(dice, 'sm')} ${count(dice, 'sq')} ${count(dice, 'sd')}`);
+const bags = fig.figHtml('bags items=0个红球|10个白球,2个红球|8个白球 caps=(1),(2)');
+check('两个口袋：各写两行字，下面各有一个小字', count(bags, 'sq') === 4 && count(bags, 'sw-bt') === 4 && bags.includes('>(1)<') && bags.includes('>(2)<') && bags.includes('10个白球'), String(count(bags, 'sq')));
+const optWheel = fig.quizHtml(fig.parseQuiz('q9', 'q: 哪个转盘停在红色的可能性最大？\nA:\nfigA: wheel order=红,红\nB:\nfigB: wheel order=红,黄\nanswer: A\nwhy: 试一试。'));
+check('选项上能带转盘', (optWheel.match(/class="sw sw-/g) || []).length === 4 && optWheel.includes('co-opts has-figs'));
 
 // ---------- 上标记法与公式段（lib/sup.ts） ----------
 const same = (name, got, want) => check(name, got === want, got);

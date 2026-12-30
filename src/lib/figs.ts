@@ -16,6 +16,10 @@
  *   ```fig row                                 下面每行一张图，排成一行
  *   ```fig plane pts=A:-3,0;B:3,0;O:0,0,rb@22 lines=AB;CD angs=1:DOB:14;2:AOC:14   平面上的直线、线段、角、方格纸（相交线与平行线起用），
  *                                               画法和写法在 src/islands/_shared/plane.js，和闯关小件里的题图是同一份
+ *   ```fig wheel n=12 order=黄,空,绿,空,绿,空,绿,空,绿,红,黄,空   转盘（概率初步起用）：等分的格子或不等分的区域 parts=黄:120,白:180,红:60
+ *   ```fig dice faces=1,2,3,4,5,6 mark=5,6                        一排骰子面，mark 里的点数涂色
+ *   ```fig bags items=0个红球|10个白球,2个红球|8个白球 caps=(1),(2)   一排口袋，口袋里写字
+ *                                               画法和写法在 src/islands/_shared/chance.js，和闯关小件里的题图是同一份
  *
  * 每张图的最后可以写 cap=图注，图注里可以有空格。
  *
@@ -29,6 +33,7 @@ import { SOLIDS, box, ring } from '../islands/_shared/solids.js';
 import { sectionLoop, tidyLoop } from '../islands/_shared/section.js';
 import { cubeNetClasses, cubeNets } from '../islands/_shared/nets.js';
 import { parsePlane, planeSvg } from '../islands/_shared/plane.js';
+import { chanceSvg } from '../islands/_shared/chance.js';
 // 展开图的算法和「展开与折叠」小件共用一份；这里转出去，自测（scripts/test_figs.mjs）要用
 export { cubeNetClasses, cubeNets, netFaces, netFolds } from '../islands/_shared/nets.js';
 
@@ -59,7 +64,7 @@ export function parseFig(text: string): Spec {
     body = body.slice(0, c.index).trim();
   }
   const [kind, ...rest] = body.split(/\s+/).filter(Boolean);
-  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect、plane 或 row');
+  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect、plane、wheel、dice、bags 或 row');
   const p: Record<string, string> = {};
   // 参数写成「名字=值」；光写一个词的是开关，值当空串。名字里可以带数字（ticks2）
   for (const t of rest) {
@@ -557,7 +562,10 @@ function draw(kind: string, p: Record<string, string>, label?: string): string {
   else if (kind === 'plane') {
     const { svg, box } = planeSvg(parsePlane(p));
     pen.place(box, svg);
-  } else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、rect、plane、row`);
+  } else if (kind === 'wheel' || kind === 'dice' || kind === 'bags') {
+    const { svg, box } = chanceSvg(kind, p);
+    pen.place(box, svg);
+  } else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、rect、plane、wheel、dice、bags、row`);
   return pen.svg(label);
 }
 

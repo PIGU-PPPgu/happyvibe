@@ -1,0 +1,19 @@
+{
+ "_lesson": "src/content/courses/math-bs-7b/3-1.md",
+ "q9": {
+  "kind": "result",
+  "expr": "3"
+ },
+ "q25": {
+  "kind": "result",
+  "expr": "2"
+ },
+ "q26": {
+  "kind": "result",
+  "expr": "4"
+ },
+ "q33": {
+  "kind": "result",
+  "expr": "7"
+ }
+}

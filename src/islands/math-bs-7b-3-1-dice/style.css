@@ -1,0 +1,314 @@
+/* 掷一掷（七下 3.1）：掷骰子的游戏里，选一个起点（已经掷出的点数和）再掷一次，看得分增加了还是变成了 0；六个面按起点涂色。
+   控件样式来自 Pigou UI；场景配色是 --isl-*，深浅各一组。尺寸全用 rem，跟着屏宽放大，按钮比手指大。 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  font-size: clamp(15px, 1.3vw, 26px);
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --isl-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] {
+  --isl-paper: #fbf7ee;
+  --isl-card: #fffdf8;
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-hi: #a9770a;
+  --isl-ok: #1f7a4a;
+  --isl-bad: #b3261e;
+}
+:root:not([data-theme='light']) {
+  --isl-paper: #170f22;
+  --isl-card: #221733;
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-hi: #e9b321;
+  --isl-ok: #86dcab;
+  --isl-bad: #ff9b90;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 版面 ---------- */
+.dz {
+  display: grid;
+  gap: 1rem;
+  width: min(48rem, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.2rem 1.4rem;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--isl-ink) 14%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.dz-bar h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.dz-sub {
+  margin: 0.25rem 0 0;
+  color: var(--isl-muted);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+/* ---------- 选起点 ---------- */
+.dz-starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dz-starts-t {
+  margin: 0 0.3rem 0 0;
+  color: var(--isl-muted);
+  font-size: 1.05rem;
+}
+:root .dz .dz-start.pg-button {
+  min-width: 3.2rem;
+  min-height: 3rem;
+  padding: 0 0.7rem;
+  border-radius: var(--pg-radius-pill);
+  font-family: var(--isl-mono);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.dz-start.is-now {
+  border-color: var(--pg-brand-primary);
+  background: color-mix(in srgb, var(--pg-brand-primary) 18%, transparent);
+  color: var(--isl-ink);
+}
+
+/* ---------- 台面 ---------- */
+.dz-stage {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--isl-line);
+  border-radius: 0.9rem;
+  background: var(--isl-card);
+}
+.dz-sum {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+}
+.dz-sum-k {
+  color: var(--isl-muted);
+  font-size: 0.95rem;
+}
+.dz-sum b {
+  font-family: var(--isl-mono);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dz-die {
+  display: flex;
+  justify-content: center;
+}
+.dz-die svg {
+  display: block;
+  width: 5.6rem;
+  height: 5.6rem;
+  overflow: visible;
+}
+/* 骰子的面：类名和课文线稿一致（_shared/chance.js），这里只定颜色。让得分变成 0 的面涂红，其余涂绿 */
+.dz .sq {
+  fill: color-mix(in srgb, var(--isl-ok) 18%, var(--isl-paper));
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+:root .dz .sm {
+  fill: color-mix(in srgb, var(--isl-bad) 26%, var(--isl-paper));
+  stroke: var(--isl-bad);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.dz .sd {
+  fill: var(--isl-ink);
+}
+.dz .st {
+  fill: var(--isl-muted);
+  font-family: var(--isl-sans);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.dz-res {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.dz-now {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.dz-why {
+  margin: 0;
+  min-height: 1.5rem;
+  color: var(--isl-hi);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+/* 推理的记号「∵」「∴」：正文的字体把它们画得很小，换数学字体、放大加粗 */
+.rs {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+
+/* ---------- 六个面 ---------- */
+.dz-faces {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+}
+.dz-faces-t {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 1rem;
+}
+.dz-faces svg {
+  display: block;
+  width: min(100%, 23rem);
+  height: auto;
+  overflow: visible;
+}
+.dz-faces-n {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+.dz-faces.is-hidden .sq {
+  fill: color-mix(in srgb, var(--isl-ink) 6%, var(--isl-paper));
+}
+
+/* ---------- 按钮 ---------- */
+.dz-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+:root .dz .dz-lg.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1.2rem;
+}
+:root .dz .dz-mini.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.dz .pg-button:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- 记录 ---------- */
+.dz-log {
+  display: grid;
+  gap: 0.5rem;
+}
+.dz-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.dz-table th,
+.dz-table td {
+  padding: 0.42rem 0.5rem;
+  border-bottom: 1px solid var(--isl-line);
+  text-align: center;
+}
+.dz-table th {
+  color: var(--isl-muted);
+  font-weight: 600;
+}
+.dz-table td:last-child {
+  color: var(--isl-muted);
+}
+.dz-table tr.is-now td {
+  background: color-mix(in srgb, var(--pg-brand-primary) 10%, transparent);
+  font-weight: 650;
+}
+.dz-table td.is-hot {
+  color: var(--isl-hi);
+  font-weight: 700;
+}
+.dz-table td.is-zero {
+  color: var(--isl-muted);
+}
+.dz-note {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .dz-stage {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem 1rem;
+    padding: 0.8rem;
+  }
+  .dz-res {
+    grid-column: 1 / -1;
+  }
+  .dz-now {
+    font-size: 1.15rem;
+    text-align: center;
+  }
+  .dz-why {
+    text-align: center;
+  }
+  .dz-die svg {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+  .dz-sum b {
+    font-size: 2.6rem;
+  }
+  .dz-faces svg {
+    width: min(100%, 17rem);
+  }
+}

@@ -866,10 +866,12 @@ selfTest(() => {
   // ---------- 二十二道题挨个量一遍 ----------
   // 字没伸出按钮、卡片没超出一行、下头没有挤出台面。除了现在的窗口，再按课页里嵌进来的大小量一遍（宽 720、根字号 15 像素、高 40rem）
   const fitAll = (embed) => {
-    const root = document.documentElement, prev = [gq.style.width, gq.style.margin, gq.style.height, root.style.fontSize];
+    const root = document.documentElement, prev = [gq.style.width, gq.style.margin, gq.style.height, gq.style.minHeight, root.style.fontSize, heightLock];
     if (embed) {
-      // 窗口比 720 宽就当嵌在 720 的课页栏里；窗口本身窄（手机宽）就按窗口宽
-      Object.assign(gq.style, { width: window.innerWidth >= 720 ? '720px' : '', margin: '0 auto', height: '40rem' });
+      // 窗口比 720 宽就当嵌在 720 的课页栏里；窗口本身窄（手机宽）就按窗口宽。
+      // 一局里只长不缩的那个最小高度也要从头量：不清掉的话台面还是全屏那么高，纵向什么都量不出来（2026-12-31 补）
+      heightLock = 0;
+      Object.assign(gq.style, { width: window.innerWidth >= 720 ? '720px' : '', margin: '0 auto', height: '40rem', minHeight: '' });
       root.style.fontSize = '15px';
     }
     const bad = [];
@@ -901,7 +903,7 @@ selfTest(() => {
         }
       })
     );
-    [gq.style.width, gq.style.margin, gq.style.height, root.style.fontSize] = prev;
+    [gq.style.width, gq.style.margin, gq.style.height, gq.style.minHeight, root.style.fontSize, heightLock] = prev;
     return bad;
   };
   startGame(); // 题目的卡片洗好位置才量得了
@@ -975,15 +977,16 @@ selfTest(() => {
   // 成绩单再长也不能伸出台面：按嵌进课页时的高度（40rem）量，答错的题很多时在卡片里滚
   G.log = Array.from({ length: 12 }, (_, i) => ({ title: i % 2 ? JUDGE[i % 7].q : RECOG[i % 10].q, note: i % 2 ? JUDGE[i % 7].note : RECOG[i % 10].note }));
   showEnd();
-  const prevH = gq.style.height;
-  gq.style.height = '40rem';
+  const prevH = [gq.style.height, gq.style.minHeight, heightLock];
+  heightLock = 0; // 同上：锁着的最小高度不清掉，台面比 40rem 高，量不出成绩单伸没伸出台面
+  Object.assign(gq.style, { height: '40rem', minHeight: '' });
   const mr = gq.getBoundingClientRect(), cr = cardEl.getBoundingClientRect();
   const sc = cardEl.querySelector('.gq-scroll');
   const cta = cardEl.querySelector('.gq-cta').getBoundingClientRect();
   const cardIn = cr.top >= mr.top - 1 && cr.bottom <= mr.bottom + 1 && sc.scrollHeight > sc.clientHeight + 1;
   const ctaIn = cta.bottom <= cr.bottom + 1 && cta.top >= cr.top;
   check('答错的题很多时，成绩单在台面里，只有答错的题那一块滚，「再玩一次」不用滚就看得见', cardIn && ctaIn, `${Math.round(cr.top - mr.top)} / ${Math.round(mr.bottom - cr.bottom)} / 题滚 ${sc.scrollHeight - sc.clientHeight} / 按钮 ${Math.round(cr.bottom - cta.bottom)}`);
-  gq.style.height = prevH;
+  [gq.style.height, gq.style.minHeight, heightLock] = prevH;
   check('按钮都不小于 44 像素高', minH >= 44, String(minH));
   check('页面不横向溢出', document.documentElement.scrollWidth <= window.innerWidth + 1, `${document.documentElement.scrollWidth} / ${window.innerWidth}`);
   applyTheme('light');

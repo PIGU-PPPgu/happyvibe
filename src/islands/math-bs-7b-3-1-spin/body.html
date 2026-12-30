@@ -1,0 +1,28 @@
+<main class="sp" id="sp">
+  <header class="sp-bar">
+    <h1 class="sp-title">抽奖转盘</h1>
+    <p class="sp-sub">照图 3-1 画的转盘：红 1 格、黄 2 格、绿 4 格，5 格没涂色。指针固定在上方，转盘转。</p>
+  </header>
+  <section class="sp-stage">
+    <div class="sp-wheel" id="wheel" aria-hidden="true"></div>
+    <div class="sp-result">
+      <p class="sp-now" id="now" aria-live="polite">还没有转。指针会停在哪里？</p>
+      <p class="sp-get" id="get"></p>
+      <div class="sp-btns">
+        <button type="button" class="pg-button sp-lg" id="one" data-act="one">转一次</button>
+        <button type="button" class="pg-button pg-button--outline sp-lg" id="ten" data-act="ten">连转十次</button>
+        <button type="button" class="pg-button pg-button--ghost sp-mini" id="clear" data-act="clear">清空记录</button>
+      </div>
+    </div>
+  </section>
+  <section class="sp-log">
+    <table class="sp-table">
+      <thead>
+        <tr><th scope="col">指针停在</th><th scope="col">格数</th><th scope="col">转到的次数</th><th scope="col">购物券</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="sp-sum" id="sum"></p>
+    <p class="sp-note" id="note"></p>
+  </section>
+</main>

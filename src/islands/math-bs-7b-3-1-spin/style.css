@@ -1,0 +1,262 @@
+/* 抽奖转盘（七下 3.1）：照教材图 3-1 画的十二格转盘，转一次或连转十次，每次停在哪里记在表里。
+   控件样式来自 Pigou UI；场景配色是 --isl-*，深浅各一组。尺寸全用 rem，跟着屏宽放大，按钮比手指大。 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  font-size: clamp(15px, 1.3vw, 26px);
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --isl-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme='light'] {
+  --isl-paper: #fbf7ee;
+  --isl-card: #fffdf8;
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-hi: #a9770a;
+  --isl-ok: #1f7a4a;
+}
+:root:not([data-theme='light']) {
+  --isl-paper: #170f22;
+  --isl-card: #221733;
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-hi: #e9b321;
+  --isl-ok: #86dcab;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 版面 ---------- */
+.sp {
+  display: grid;
+  gap: 1rem;
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.2rem 1.4rem;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--isl-ink) 14%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.sp-bar h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sp-sub {
+  margin: 0.25rem 0 0;
+  color: var(--isl-muted);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+.sp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 1.2rem;
+}
+.sp-wheel {
+  display: flex;
+  justify-content: center;
+}
+.sp-wheel svg {
+  display: block;
+  width: min(100%, 19rem);
+  height: auto;
+  overflow: visible;
+}
+/* 转盘的线和字：类名和课文线稿一致（_shared/chance.js），这里只定颜色 */
+.sp-wheel .sw {
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.sp-wheel .sw-r {
+  fill: #e4694f;
+}
+.sp-wheel .sw-y {
+  fill: #f2c53d;
+}
+.sp-wheel .sw-g {
+  fill: #7dbb4a;
+}
+.sp-wheel .sw-n {
+  fill: color-mix(in srgb, var(--isl-ink) 12%, var(--isl-paper));
+}
+.sp-wheel .sw-t {
+  fill: #2b2330;
+  font-family: var(--isl-sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.sp-wheel .sw-rim {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2.5;
+}
+.sp-wheel .sd {
+  fill: var(--isl-ink);
+}
+.sp-wheel .sw-ptr {
+  fill: var(--isl-hi);
+  stroke: var(--isl-paper);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+/* 转的时候指针下面加一圈淡淡的光，停下就没了 */
+.sp-wheel.is-spinning #rotor {
+  will-change: transform;
+}
+
+.sp-result {
+  display: grid;
+  gap: 0.6rem;
+}
+.sp-now {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.sp-get {
+  margin: 0;
+  min-height: 1.6rem;
+  color: var(--isl-hi);
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.sp-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+:root .sp .sp-lg.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1.2rem;
+}
+:root .sp .sp-mini.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.sp .pg-button:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- 记录 ---------- */
+.sp-log {
+  display: grid;
+  gap: 0.5rem;
+}
+.sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.sp-table th,
+.sp-table td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--isl-line);
+  text-align: center;
+}
+.sp-table th {
+  color: var(--isl-muted);
+  font-weight: 600;
+}
+.sp-table th:first-child,
+.sp-table td:first-child {
+  text-align: left;
+}
+.sp-table td:last-child {
+  color: var(--isl-muted);
+}
+.sp-chip {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.4rem;
+  border: 1.5px solid var(--isl-ink);
+  border-radius: 50%;
+  vertical-align: -0.12em;
+}
+.sp-chip.sw-r {
+  background: #e4694f;
+}
+.sp-chip.sw-y {
+  background: #f2c53d;
+}
+.sp-chip.sw-g {
+  background: #7dbb4a;
+}
+.sp-chip.sw-n {
+  background: color-mix(in srgb, var(--isl-ink) 12%, var(--isl-paper));
+}
+.sp-table td.is-hot {
+  color: var(--isl-hi);
+  font-weight: 700;
+}
+.sp-sum {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.sp-note {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .sp-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .sp-wheel svg {
+    width: min(100%, 15rem);
+  }
+  .sp-now {
+    font-size: 1.2rem;
+    text-align: center;
+  }
+  .sp-get {
+    text-align: center;
+  }
+  .sp-btns {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 系统要求减少动效时转盘直接停到结果上（main.js 里按 prefers-reduced-motion 把时长设成 0） */
+}

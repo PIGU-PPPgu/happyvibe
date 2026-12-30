@@ -1,0 +1,37 @@
+<main class="dz" id="dz">
+  <header class="dz-bar">
+    <h1 class="dz-title">掷一掷</h1>
+    <p class="dz-sub">掷骰子的游戏里，已经掷出的点数和叫起点。规则：点数和不超过 10 时可以继续掷，超过 10 就得 0 分。选一个起点，再掷一次，看得分增加了还是变成了 0。</p>
+  </header>
+  <section class="dz-starts" role="group" aria-label="选起点">
+    <p class="dz-starts-t">起点：点数和已是</p>
+    <div id="starts"></div>
+  </section>
+  <section class="dz-stage">
+    <div class="dz-sum"><span class="dz-sum-k">点数和</span><b id="sum">5</b></div>
+    <div class="dz-die" id="die" aria-hidden="true"></div>
+    <div class="dz-res">
+      <p class="dz-now" id="now" aria-live="polite">再掷一次，会掷出几点？</p>
+      <p class="dz-why" id="why"></p>
+    </div>
+  </section>
+  <section class="dz-faces" id="facesbox">
+    <p class="dz-faces-t">再掷一次的六个面</p>
+    <div id="faces" aria-hidden="true"></div>
+    <p class="dz-faces-n" id="facesn">掷过一次，六个面会亮出来：让得分变成 0 的面涂红，其余涂绿。</p>
+  </section>
+  <div class="dz-btns">
+    <button type="button" class="pg-button dz-lg" id="roll">再掷一次</button>
+    <button type="button" class="pg-button pg-button--outline dz-lg" id="many">掷二十次</button>
+    <button type="button" class="pg-button pg-button--ghost dz-mini" id="clear">清空记录</button>
+  </div>
+  <section class="dz-log">
+    <table class="dz-table">
+      <thead>
+        <tr><th scope="col">起点</th><th scope="col">得分增加的次数</th><th scope="col">变成 0 的次数</th><th scope="col">可能性</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="dz-note" id="note"></p>
+  </section>
+</main>
