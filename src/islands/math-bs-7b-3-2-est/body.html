@@ -1,0 +1,30 @@
+<main class="es" id="es">
+  <header class="es-bar">
+    <h1 class="es-title">估一估</h1>
+    <p class="es-sub">折线画的是真实试验里事件发生的频率。拖「估计的概率」那条线，让它落在折线平稳的地方，再点「对一对」。</p>
+  </header>
+  <div class="es-tabs" role="group" aria-label="哪一组试验">
+    <button type="button" class="pg-button pg-button--ghost es-tab is-on" id="tab-0" data-tab="0" aria-pressed="true">抛瓶盖</button>
+    <button type="button" class="pg-button pg-button--ghost es-tab" id="tab-1" data-tab="1" aria-pressed="false">掷硬币</button>
+    <button type="button" class="pg-button pg-button--ghost es-tab" id="tab-2" data-tab="2" aria-pressed="false">射击</button>
+    <button type="button" class="pg-button pg-button--ghost es-tab" id="tab-3" data-tab="3" aria-pressed="false">乒乓球</button>
+  </div>
+  <div class="es-view" role="group" aria-label="看多少数据">
+    <span class="es-view-label">看多少</span>
+    <button type="button" class="pg-button pg-button--ghost es-n" id="n-2" data-k="2" aria-pressed="false">前 2 组</button>
+    <button type="button" class="pg-button pg-button--ghost es-n" id="n-4" data-k="4" aria-pressed="false">前 4 组</button>
+    <button type="button" class="pg-button pg-button--ghost es-n is-on" id="n-all" data-k="0" aria-pressed="true">全部</button>
+  </div>
+  <section class="es-chart">
+    <div class="es-plot" id="chart"></div>
+    <p class="es-caption" id="caption"></p>
+  </section>
+  <section class="es-ctl">
+    <label class="es-slider" for="est">
+      <span class="es-slider-label">估计的概率 <b id="estv">0.60</b></span>
+      <input type="range" id="est" min="5" max="95" step="1" value="60" aria-label="估计的概率">
+    </label>
+    <button type="button" class="pg-button es-lg" id="check">对一对</button>
+  </section>
+  <p class="es-note" id="note" aria-live="polite">先看「全部」：折线最后平稳在哪条虚线附近，就把线拖到那里。</p>
+</main>

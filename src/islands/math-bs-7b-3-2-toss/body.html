@@ -1,0 +1,37 @@
+<main class="tp" id="tp">
+  <header class="tp-bar">
+    <h1 class="tp-title">抛一抛</h1>
+    <p class="tp-sub">抛一个瓶盖，落地以后盖口向上或者盖口向下。每抛一次记一次，折线图跟着长。</p>
+  </header>
+  <section class="tp-stage">
+    <div class="tp-obj" id="obj" aria-hidden="true"></div>
+    <div class="tp-result">
+      <p class="tp-now" id="now" aria-live="polite">还没有抛。盖口向上和盖口向下的可能性一样大吗？</p>
+      <p class="tp-get" id="get"></p>
+      <div class="tp-switch" role="group" aria-label="抛什么">
+        <button type="button" class="pg-button pg-button--ghost tp-pick is-on" id="pick-cap" aria-pressed="true">瓶盖</button>
+        <button type="button" class="pg-button pg-button--ghost tp-pick" id="pick-coin" aria-pressed="false">硬币</button>
+        <button type="button" class="pg-button pg-button--ghost tp-mini" id="clear">重新开始</button>
+      </div>
+      <div class="tp-btns">
+        <button type="button" class="pg-button tp-lg" id="one">抛一次</button>
+        <button type="button" class="pg-button pg-button--outline tp-lg" id="ten">抛十次</button>
+        <button type="button" class="pg-button pg-button--outline tp-lg" id="hundred">抛一百次</button>
+      </div>
+    </div>
+  </section>
+  <section class="tp-log">
+    <table class="tp-table">
+      <thead>
+        <tr><th scope="col">试验总次数 n</th><th scope="col">向上的次数 m</th><th scope="col">向下的次数</th><th scope="col">向上的频率 m/n</th></tr>
+      </thead>
+      <tbody>
+        <tr><td id="n">0</td><td id="m">0</td><td id="d">0</td><td id="f">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="tp-chart">
+    <div class="tp-plot" id="chart"></div>
+    <p class="tp-note" id="note"></p>
+  </section>
+</main>

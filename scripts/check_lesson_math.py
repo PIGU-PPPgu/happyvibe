@@ -26,6 +26,9 @@
   }
 式子和 expr 都按课文里的写法：−、·、×、÷、^ 和上标数字，字母连写表示相乘。要装 sympy。
 
+数据表（概率初步起用）不用写期望：表头是「试验总次数 n」这种、下面有「…次数 m」和「…频率 m/n」两行的，
+每个频率按表里写的小数位数四舍五入重算一遍；表后面紧跟的折线图（fig freq）的 n=、vals= 要和表一致。
+
 角（相交线与平行线起用）：「∠2 = 180° − 38° = 142°」这样的链里，纯数字的几节照常验等（180 − 38 = 142）；
 有一边是角的名目（∠2 = 142°、∠AOC + ∠BOC = 180°）的几节是图形给的条件或由图形得出的结论，数字上验不了，另列一栏不算对错。
 度数的「°」只是单位，比较时去掉。"""
@@ -307,12 +310,49 @@ def check_quiz(qid, f, want):
     return '' if hit == goal else f'{qid}：{what}的选项是 {hit}，应该是 {goal}（answer 是 {ans}）'
 
 
+def check_tables(src):
+    """数据表：表头是「…次数 n」，下面有「…次数 m」和「…频率 m/n」两行的，逐个验 m/n，保留的小数位数按表里写的
+    （四舍五入）；表后面紧跟的折线图（fig freq）的 n= 和 vals= 要和表一致。返回不对的地方。"""
+    bad, n_checked = [], 0
+    for m in re.finditer(r'((?:^\|.*\|\s*$\n?)+)', src, re.M):
+        rows = [[c.strip().replace(' ', '') for c in r.strip().strip('|').split('|')] for r in m.group(1).strip().split('\n')]
+        if len(rows) < 4 or not re.match(r'^.{0,8}(次)?数n$', rows[0][0]):
+            continue
+        row_m = next((r for r in rows[2:] if re.match(r'^.{0,8}(次)?数m$', r[0])), None)
+        row_f = next((r for r in rows[2:] if re.match(r'^.{0,8}(频率|率)m/n$', r[0])), None)
+        if not row_m or not row_f or len(row_m) != len(row_f) or len(row_m) != len(rows[0]):
+            bad.append(f'数据表「{rows[0][0]}」的次数行和频率行的格数对不上')
+            continue
+        for n, mm, f in zip(rows[0][1:], row_m[1:], row_f[1:]):
+            try:
+                val = sp.Rational(int(mm), int(n))
+                digits = len(f.split('.')[1]) if '.' in f else 0
+                q = 10 ** digits
+                want = sp.Rational(sp.floor(val * q + sp.Rational(1, 2)), q)  # 四舍五入
+            except (ValueError, ZeroDivisionError):
+                bad.append(f'数据表「{rows[0][0]}」里有写不清的数：n={n}，m={mm}，频率={f}')
+                continue
+            n_checked += 1
+            if sp.Rational(f) != want:
+                bad.append(f'数据表「{rows[0][0]}」：{mm}/{n} 四舍五入以后应是 {float(want):.{digits}f}，表里写的是 {f}')
+        # 表后面紧跟的折线图（中间没有别的代码块）；乒乓球的抽查表那种没配图的就跳过
+        k = src.find('```fig freq', m.end())
+        if k >= 0 and src[m.end():k].count('```') == 0:
+            spec = src[k:src.index('\n', k)]
+            ns = re.search(r'\bn=([\d,]+)', spec).group(1).split(',')
+            vals = re.search(r'\bvals=([\d.,]+)', spec).group(1).split(',')
+            if ns != rows[0][1:] or [sp.Rational(v) for v in vals] != [sp.Rational(v) for v in row_f[1:]]:
+                bad.append(f'数据表「{rows[0][0]}」下面的折线图和表里的数不一致')
+    return bad
+
+
 def check_lesson(path, expect=None):
     """返回 (这一篇的问题清单, 统计)。问题清单是空的就是全对。"""
     expect = expect or {}
     src = re.sub(r'^---\n.*?\n---\n', '', open(path, encoding='utf-8').read(), count=1, flags=re.S)
     allow = set(expect.get('_allow', []))
     bad, look, unparsed, cond, total = [], [], [], [], 0
+    bad += check_tables(src)
 
     # 式子链：去掉 fig 代码块（里面是画图参数）、HTML 块、题目的四个选项行和 figA 到 figD（由选择题核对管）
     body, in_fig, carry = [], False, {}

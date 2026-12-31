@@ -19,6 +19,8 @@
  *   ```fig wheel n=12 order=黄,空,绿,空,绿,空,绿,空,绿,红,黄,空   转盘（概率初步起用）：等分的格子或不等分的区域 parts=黄:120,白:180,红:60
  *   ```fig dice faces=1,2,3,4,5,6 mark=5,6                        一排骰子面，mark 里的点数涂色
  *   ```fig bags items=0个红球|10个白球,2个红球|8个白球 caps=(1),(2)   一排口袋，口袋里写字
+ *   ```fig cap up=盖口向上 down=盖口向下                 瓶盖（图 3-2）；coin up=正面朝上 down=正面朝下 是硬币
+ *   ```fig freq n=40,80,120 vals=0.5,0.7,0.6 ref=0.6   折线统计图：横轴试验总次数、纵轴频率（第三章第 2 节起用）
  *                                               画法和写法在 src/islands/_shared/chance.js，和闯关小件里的题图是同一份
  *
  * 每张图的最后可以写 cap=图注，图注里可以有空格。
@@ -64,7 +66,7 @@ export function parseFig(text: string): Spec {
     body = body.slice(0, c.index).trim();
   }
   const [kind, ...rest] = body.split(/\s+/).filter(Boolean);
-  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect、plane、wheel、dice、bags 或 row');
+  if (!kind) throw new Error('fig 代码块要先写图的种类：solid、net、cubes、shape、rect、plane、wheel、dice、bags、cap、coin、freq 或 row');
   const p: Record<string, string> = {};
   // 参数写成「名字=值」；光写一个词的是开关，值当空串。名字里可以带数字（ticks2）
   for (const t of rest) {
@@ -562,10 +564,10 @@ function draw(kind: string, p: Record<string, string>, label?: string): string {
   else if (kind === 'plane') {
     const { svg, box } = planeSvg(parsePlane(p));
     pen.place(box, svg);
-  } else if (kind === 'wheel' || kind === 'dice' || kind === 'bags') {
+  } else if (kind === 'wheel' || kind === 'dice' || kind === 'bags' || kind === 'cap' || kind === 'coin' || kind === 'freq') {
     const { svg, box } = chanceSvg(kind, p);
     pen.place(box, svg);
-  } else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、rect、plane、wheel、dice、bags、row`);
+  } else throw new Error(`没有叫 ${kind} 的图。能写的有 solid、net、cubes、shape、rect、plane、wheel、dice、bags、cap、coin、freq、row`);
   return pen.svg(label);
 }
 

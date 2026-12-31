@@ -554,6 +554,39 @@
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
+/* 瓶盖里侧、硬币、折线统计图（第三章第 2 节起用）：折线用强调色，参考线是虚线，刻度和数值的字小一号 */
+.co-fig-svg .sw-y2 {
+  fill: #d9a514;
+}
+.co-fig-svg .sw-c {
+  fill: #dfe3e8;
+}
+.co-fig-svg .sw-thin {
+  stroke-width: 1;
+}
+.co-fig-svg .sw-line {
+  fill: none;
+  stroke: var(--pg-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.co-fig-svg .sw-ref {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+  opacity: 0.75;
+}
+.co-fig-svg .sw-lab {
+  font-size: 12px;
+}
+.co-fig-svg .sw-ax {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.co-fig-svg .sw-end {
+  text-anchor: end;
+}
 
 /* ---------- 5 正文里的提示块（标记来自 Pigou UI 的卡片与状态标签） ---------- */
 .co-block {

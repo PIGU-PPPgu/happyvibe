@@ -275,6 +275,25 @@ check('两个口袋：各写两行字，下面各有一个小字', count(bags, '
 const optWheel = fig.quizHtml(fig.parseQuiz('q9', 'q: 哪个转盘停在红色的可能性最大？\nA:\nfigA: wheel order=红,红\nB:\nfigB: wheel order=红,黄\nanswer: A\nwhy: 试一试。'));
 check('选项上能带转盘', (optWheel.match(/class="sw sw-/g) || []).length === 4 && optWheel.includes('co-opts has-figs'));
 
+// ---------- 瓶盖、硬币、折线统计图（第三章第 2 节起用） ----------
+for (const bad of ['cap', 'cap up=-', 'coin', 'coin down=-', 'freq', 'freq n=40,80 vals=0.5', 'freq n=40 vals=0.5,0.6', 'freq n=80,40 vals=0.5,0.6', 'freq n=40 vals=1.2', 'freq n=40 vals=0.5 xmax=20', 'freq n=40,80 vals=0.5,0.6 upto=3', 'freq n=40,80 vals=0.5,0.6 upto=-1', 'freq n=40,80 vals=0.5,0.6 upto=4', 'freq n=40 vals=0.5 mark=2', 'freq n=40 vals=0.5 ref=2', 'freq n=40 vals=0.5 ticks=99']) {
+  let threw = false;
+  try {
+    fig.figHtml(bad);
+  } catch {
+    threw = true;
+  }
+  check(`写错了会报错：${bad}`, threw);
+}
+const capFig = fig.figHtml('cap up=盖口向上 down=盖口向下');
+check('两个瓶盖：盖口向上有一个深色的里侧，盖口向下是顶面，名字各写一次', count(capFig, 'sq sw-y2') === 1 && count(capFig, 'sw-rim sw-thin') === 1 && count(capFig, 'sq sw-y') === 4 && capFig.includes('>盖口向上<') && capFig.includes('>盖口向下<'), [count(capFig, 'sq sw-y2'), count(capFig, 'sw-rim sw-thin'), count(capFig, 'sq sw-y')].join());
+const coinFig = fig.figHtml('coin up=正面朝上 down=正面朝下');
+check('两枚硬币：正面朝上写 1，正面朝下是七个点', coinFig.includes('>1<') && count(coinFig, 'sd') === 7 && coinFig.includes('>正面朝上<') && coinFig.includes('>正面朝下<'), count(coinFig, 'sd'));
+const fr = fig.figHtml('freq n=40,80,120 vals=0.5,0.7,0.6 ref=0.6 xlabel=试验总次数 ylabel=盖口向上的频率');
+check('折线图：三个点在各自的位置上，一条 0.6 的虚线，两根轴的名字，五道横虚线', fr.includes('points="132.67,102 225.33,66.8 318,84.4"') && fr.includes('x1="40" y1="84.4" x2="318" y2="84.4" class="sw-ref"') && fr.includes('>试验总次数<') && fr.includes('>盖口向上的频率<') && count(fr, 'sw-grid') === 5 && count(fr, 'sd') === 5, fr.slice(fr.indexOf('polyline') - 60, fr.indexOf('polyline') + 80));
+const fr2 = fig.figHtml('freq n=40,80,120 vals=0.5,0.7,0.6 upto=2 mark=1 labels=1,2 ticks=40,120 xmax=160');
+check('只画前两个点：折线只有两个坐标，第一个点涂色，两个点旁边写了数值，刻度只写 40 和 120', count(fr2, 'sm') === 1 && fr2.includes('>0.5<') && fr2.includes('>0.7<') && fr2.includes('x="248.5"') && fr2.includes('points="109.5,102 179,66.8"') && !fr2.includes('>80<'), fr2.slice(fr.indexOf('polyline') - 10, fr2.indexOf('polyline') + 70));
+
 // ---------- 上标记法与公式段（lib/sup.ts） ----------
 const same = (name, got, want) => check(name, got === want, got);
 same('题目文字里的上标', fig.inline('10^8×10^7，a^{m+n}'), '10<sup>8</sup>×10<sup>7</sup>，a<sup>m+n</sup>');
