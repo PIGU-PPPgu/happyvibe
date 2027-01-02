@@ -1539,3 +1539,163 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ---------- 期末复习页：视频卡，视频下面是分节按钮（点一下跳到那一节） ---------- */
+.co-review-list {
+  display: grid;
+  gap: var(--pg-space-5);
+}
+.co-review-sum {
+  margin: 0 0 var(--pg-space-4);
+  line-height: 1.75;
+}
+.co-video--review {
+  margin: 0 0 var(--pg-space-4);
+  scroll-margin-top: calc(var(--header-h) + var(--pg-space-4));
+}
+.co-rch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.co-rch__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+  min-height: 44px;
+  padding: var(--pg-space-1) var(--pg-space-3);
+  border: 1px solid var(--pg-line);
+  border-radius: var(--pg-radius-control);
+  background: transparent;
+  color: var(--pg-text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.co-rch__btn:hover {
+  border-color: var(--pg-brand-primary);
+  background: var(--pg-soft);
+}
+.co-rch__n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--pg-line);
+  border-radius: 50%;
+  color: var(--pg-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.co-rch__t {
+  color: var(--pg-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.co-rch__btn.is-now {
+  border-color: var(--pg-brand-primary);
+  background: var(--pg-soft);
+}
+.co-rch__btn.is-now .co-rch__n {
+  border-color: var(--pg-brand-primary);
+  background: var(--pg-brand-primary);
+  color: #fff;
+}
+.co-review-book {
+  margin: var(--pg-space-4) 0 0;
+  color: var(--pg-muted);
+  font-size: 14px;
+}
+.co-review-book a {
+  color: var(--pg-brand-primary);
+  text-decoration: none;
+}
+.co-review-book a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- 数学同步课首页：卡片底部的按钮；期末复习的卡片占满一行，里面列出四个专题 ---------- */
+.co-book-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+.co-book-review {
+  grid-column: 1 / -1;
+}
+/* 三张卡一样高的时候，按钮都贴在卡片底部、排在一条线上 */
+.co-book--math .pg-card__body {
+  flex: 1;
+}
+.co-review-links {
+  display: grid;
+  gap: var(--pg-space-1);
+  margin: 0 0 var(--pg-space-2);
+  padding: 0;
+  list-style: none;
+}
+.co-review-links li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--pg-space-3);
+  padding: var(--pg-space-1) 0;
+  border-top: 1px solid var(--pg-line);
+  font-size: 15px;
+}
+.co-review-links a {
+  color: var(--pg-brand-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+.co-review-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.co-review-links span {
+  color: var(--pg-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 宽屏的册列表页：三张卡排一行、两边占满 */
+@media (min-width: 1600px) {
+  .co-book--math {
+    max-width: none;
+    padding-inline: var(--gutter);
+  }
+  .co-book--math .co-chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .co-book--math .co-book-review {
+    grid-column: auto;
+  }
+}
+
+/* 课页左栏册目录的末尾：去期末复习 */
+.co-toc-review {
+  display: block;
+  margin-top: var(--pg-space-2);
+  padding: var(--pg-space-3) var(--pg-space-2) 0;
+  border-top: 1px solid var(--pg-line);
+  color: var(--pg-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.co-toc-review:hover {
+  background: var(--pg-soft);
+  color: var(--pg-brand-primary);
+  text-decoration: none;
+}
+
+/* 宽屏的复习页：卡片排两栏、两边占满（和一册目录页的章卡一个做法），卡里还是视频在上、分节在下 */
+@media (min-width: 1200px) {
+  .co-review-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

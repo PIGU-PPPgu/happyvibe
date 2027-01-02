@@ -1,0 +1,80 @@
+---
+/**
+ * 期末复习（数学）：四个专题复习视频，每个视频下面列出它的分节，点一下跳到那一节（lib/reviewClient.ts）。
+ * 视频在 public/videos/review/，数据和分节在 src/data/review.ts。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Card from '../../components/pigou/Card.astro';
+import '../../styles/course.css';
+import { withBase } from '../../lib/urls';
+import { REVIEW_VIDEOS, reviewClock } from '../../data/review';
+
+const minutes = Math.round(REVIEW_VIDEOS.reduce((n, v) => n + v.duration, 0) / 60);
+const names = REVIEW_VIDEOS.map((v) => v.title).join('、');
+---
+
+<BaseLayout title="期末复习 · 数学" description={`四个专题复习课：${names}。每个十分钟左右，点分节可以从那一节开始看。`}>
+  <div class="co-book co-book--wide co-review" data-review>
+    <nav class="co-crumbs" aria-label="位置">
+      <a href={withBase('/math/')}>数学</a>
+      <span aria-hidden="true">/</span>
+      <span>期末复习</span>
+    </nav>
+    <header class="co-book-head">
+      <div>
+        <h1>期末复习</h1>
+        <p class="co-book-meta">四个专题，一共 {minutes} 分钟。点视频下面的分节，从那一节开始看。</p>
+      </div>
+    </header>
+
+    <div class="co-review-list">
+      {
+        REVIEW_VIDEOS.map((v) => (
+          <Card>
+            <span slot="title">
+              <a href={`#${v.slug}`}>{v.title}</a>
+            </span>
+            <p class="co-review-sum">{v.summary}</p>
+            <figure class="co-video co-video--review" id={v.slug}>
+              <video controls playsinline preload="none" poster={withBase(`/videos/review/${v.slug}.jpg`)} data-video={v.slug} aria-label={v.title}>
+                <source src={withBase(`/videos/review/${v.slug}.mp4`)} type="video/mp4" />
+                你的浏览器放不了这个视频，可以<a href={withBase(`/videos/review/${v.slug}.mp4`)} download>下载视频</a>。
+              </video>
+              <figcaption>
+                <span>{reviewClock(v.duration)}</span>
+                <a href={withBase(`/videos/review/${v.slug}.mp4`)} download>
+                  下载视频
+                </a>
+              </figcaption>
+            </figure>
+            <ol class="co-rch" aria-label={`${v.title}的分节`}>
+              {v.chapters.map((c, i) => (
+                <li>
+                  <button type="button" class="co-rch__btn" data-chapter={v.slug} data-t={c.t} aria-label={`${reviewClock(c.t)} ${c.title}`}>
+                    <span class="co-rch__n">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="co-rch__t">{reviewClock(c.t)}</span>
+                    <span class="co-rch__tt">{c.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p class="co-review-book">
+              对应教材：{v.book}
+              {v.lessons.length > 0 && (
+                <>
+                  ；相关课文：
+                  {v.lessons.map((l) => (
+                    <a href={withBase(l.href)}>{l.label}</a>
+                  ))}
+                </>
+              )}
+            </p>
+          </Card>
+        ))
+      }
+    </div>
+  </div>
+  <script>
+    import '../../lib/reviewClient';
+  </script>
+</BaseLayout>

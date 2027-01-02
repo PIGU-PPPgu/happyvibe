@@ -1,10 +1,12 @@
 ---
-/** 数学同步课的册列表：每册一张卡片，写明章、节的数目和已经上线的节数。 */
+/** 数学同步课的册列表：每册一张卡片，写明章、节的数目和已经上线的节数，底部一个按钮进目录；期末复习另有一张卡。 */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../../components/pigou/Card.astro';
+import Button from '../../components/pigou/Button.astro';
 import '../../styles/course.css';
 import { COURSE_BOOKS } from '../../data/courses';
+import { REVIEW_VIDEOS, reviewClock } from '../../data/review';
 import { withBase } from '../../lib/urls';
 
 const books = COURSE_BOOKS.filter((b) => b.subject === 'math');
@@ -12,8 +14,8 @@ const ready = (await getCollection('courses')).filter((e) => e.data.status === '
 const online = (slug: string) => ready.filter((e) => e.data.book === slug).length;
 ---
 
-<BaseLayout title="数学同步课" description="跟着教材一节一节学：从例子进入、讲清楚、动手、练一练、过关检测。">
-  <div class="co-book">
+<BaseLayout title="数学同步课" description="跟着教材一节一节学：从例子进入、讲清楚、动手、练一练、过关检测。期末有四个专题复习课。">
+  <div class="co-book co-book--math">
     <h1>数学同步课</h1>
     <p class="co-book-meta">跟着教材一节一节学。每节五步：从例子进入、讲清楚、动手、练一练、过关检测。</p>
     <div class="co-chapters">
@@ -22,11 +24,31 @@ const online = (slug: string) => ready.filter((e) => e.data.book === slug).lengt
           <Card title={`${b.edition}${b.volume}`}>
             <p>
               {b.chapters.length} 章，{b.chapters.reduce((n, c) => n + c.lessons.length, 0)} 节，已上线 {online(b.slug)} 节。
-              <a href={withBase(`/math/${b.slug}/`)}>进入目录</a>
             </p>
+            <div slot="footer" class="co-book-actions">
+              <Button variant="primary" href={withBase(`/math/${b.slug}/`)}>
+                <span>进入目录</span>
+              </Button>
+            </div>
           </Card>
         ))
       }
+      <Card class="co-book-review" title="期末复习">
+        <p>{REVIEW_VIDEOS.length} 个专题，每个十分钟左右。</p>
+        <ul class="co-review-links">
+          {REVIEW_VIDEOS.map((v) => (
+            <li>
+              <a href={withBase(`/math/review/#${v.slug}`)}>{v.title}</a>
+              <span>{reviewClock(v.duration)}</span>
+            </li>
+          ))}
+        </ul>
+        <div slot="footer" class="co-book-actions">
+          <Button variant="primary" href={withBase('/math/review/')}>
+            <span>进入复习</span>
+          </Button>
+        </div>
+      </Card>
     </div>
   </div>
 </BaseLayout>
