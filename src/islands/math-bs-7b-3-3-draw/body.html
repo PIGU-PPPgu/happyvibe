@@ -1,0 +1,35 @@
+<main class="tp" id="tp">
+  <header class="tp-bar">
+    <h1 class="tp-title">摸一摸</h1>
+    <p class="tp-sub">袋里的球除颜色、号码外都相同。摸出一个，记下是哪一个，放回去再摸。表里记着每个球被摸到的次数和频率。</p>
+  </header>
+  <section class="tp-stage">
+    <div class="tp-obj" id="obj" aria-hidden="true"></div>
+    <div class="tp-result">
+      <p class="tp-now" id="now" aria-live="polite">还没有摸。每个球被摸到的可能性一样大吗？</p>
+      <p class="tp-get" id="get"></p>
+      <div class="tp-switch" role="group" aria-label="袋里装什么">
+        <button type="button" class="pg-button pg-button--ghost tp-pick is-on" id="pick-color" aria-pressed="true">2 红 3 白</button>
+        <button type="button" class="pg-button pg-button--ghost tp-pick" id="pick-num" aria-pressed="false">1 到 5 号</button>
+        <button type="button" class="pg-button pg-button--ghost tp-mini" id="clear">重新开始</button>
+      </div>
+      <div class="tp-btns">
+        <button type="button" class="pg-button tp-lg" id="one">摸一个</button>
+        <button type="button" class="pg-button pg-button--outline tp-lg" id="ten">摸十个</button>
+        <button type="button" class="pg-button pg-button--outline tp-lg" id="hundred">摸一百次</button>
+      </div>
+    </div>
+  </section>
+  <section class="tp-log">
+    <table class="tp-table" id="table">
+      <thead>
+        <tr><th scope="col">球</th><th scope="col">摸到的次数</th><th scope="col">频率</th><th scope="col">概率</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <section class="tp-chart">
+    <div class="tp-plot" id="chart"></div>
+    <p class="tp-note" id="note"></p>
+  </section>
+</main>

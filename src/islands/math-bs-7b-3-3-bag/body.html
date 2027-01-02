@@ -1,0 +1,26 @@
+<main class="tp" id="tp">
+  <header class="tp-bar">
+    <h1 class="tp-title">装一装</h1>
+    <p class="tp-sub">按下面的要求往袋里装球。每个球除颜色外都相同，摸到每一个球的可能性相同。</p>
+  </header>
+  <section class="tp-task">
+    <p class="tp-step" id="step">第 1 题，共 5 题</p>
+    <p class="tp-ask" id="ask"></p>
+  </section>
+  <section class="tp-stage">
+    <div class="tp-obj" id="obj"></div>
+    <div class="tp-probs" id="probs" aria-live="polite"></div>
+  </section>
+  <section class="tp-ctl" aria-label="每种颜色装几个">
+    <div class="tp-row"><span class="tp-name is-red">红球</span><button type="button" class="pg-button pg-button--outline tp-stepb" data-c="0" data-d="-1" aria-label="少放一个红球">−</button><output class="tp-count" id="c0">0</output><button type="button" class="pg-button pg-button--outline tp-stepb" data-c="0" data-d="1" aria-label="多放一个红球">+</button></div>
+    <div class="tp-row"><span class="tp-name is-white">白球</span><button type="button" class="pg-button pg-button--outline tp-stepb" data-c="1" data-d="-1" aria-label="少放一个白球">−</button><output class="tp-count" id="c1">0</output><button type="button" class="pg-button pg-button--outline tp-stepb" data-c="1" data-d="1" aria-label="多放一个白球">+</button></div>
+    <div class="tp-row"><span class="tp-name is-yellow">黄球</span><button type="button" class="pg-button pg-button--outline tp-stepb" data-c="2" data-d="-1" aria-label="少放一个黄球">−</button><output class="tp-count" id="c2">0</output><button type="button" class="pg-button pg-button--outline tp-stepb" data-c="2" data-d="1" aria-label="多放一个黄球">+</button></div>
+  </section>
+  <p class="tp-now" id="now" aria-live="polite">装好了就按「对一对」。</p>
+  <div class="tp-btns">
+    <button type="button" class="pg-button tp-lg" id="check">对一对</button>
+    <button type="button" class="pg-button pg-button--outline tp-lg" id="trick" hidden>做不到</button>
+    <button type="button" class="pg-button pg-button--outline tp-lg" id="next" hidden>下一题</button>
+    <button type="button" class="pg-button pg-button--ghost tp-mini" id="clear">倒空</button>
+  </div>
+</main>

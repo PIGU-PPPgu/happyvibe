@@ -1,0 +1,418 @@
+/* 涂一涂（七下 3.3）：六道题，给等分的转盘涂色或者调红色区域的圆心角，概率跟着算，再转一转。转盘的类名和课文线稿一致（_shared/chance.js）。
+   控件样式来自 Pigou UI；场景配色是 --isl-*，深浅各一组。尺寸全用 rem，跟着屏宽放大，按钮比手指大。 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  font-size: clamp(15px, 1.3vw, 26px);
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  --isl-paper: #fbf7ee;
+  --isl-card: #fffdf8;
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-hi: #a9770a;
+  --isl-ok: #1f7a4a;
+  --isl-bad: #b8321f;
+}
+:root:not([data-theme='light']) {
+  --isl-paper: #170f22;
+  --isl-card: #221733;
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-hi: #e9b321;
+  --isl-ok: #86dcab;
+  --isl-bad: #ff8c7a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 版面 ---------- */
+.tp {
+  display: grid;
+  gap: 1rem;
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.2rem 1.4rem;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--isl-ink) 14%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+  /* 窄屏的版式按小件自己的宽度算（嵌在课页的窄栏里、或者手机上），不看窗口 */
+  container-type: inline-size;
+}
+.tp-bar h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tp-sub {
+  margin: 0.25rem 0 0;
+  color: var(--isl-muted);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+/* ---------- 题目 ---------- */
+.tp-task {
+  padding: 0.8rem 1.1rem 0.9rem;
+  border: 2px solid var(--isl-line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--isl-ink) 5%, var(--isl-paper));
+}
+.tp-step {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 1.05rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tp-ask {
+  margin: 0.2rem 0 0;
+  font-size: 1.45rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+/* ---------- 转盘和右边 ---------- */
+.tp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem 1rem;
+}
+.tp-obj {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.tp-obj svg {
+  display: block;
+  width: min(100%, 24rem);
+  height: auto;
+  overflow: visible;
+}
+/* 转盘会转的那一层：指针在外面，不跟着转 */
+.tp-rot {
+  transition: transform 0.9s cubic-bezier(0.15, 0.75, 0.2, 1);
+}
+/* 转盘的颜色是图自己的颜色，深浅两套主题下一样；空白的格子跟着纸色走 */
+.tp-obj .sw {
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.tp-obj .sw-r {
+  fill: #e4694f;
+}
+.tp-obj .sw-w {
+  fill: #f6f3ea;
+}
+.tp-obj .sw-y {
+  fill: #f2c53d;
+}
+.tp-obj .sw-n {
+  fill: color-mix(in srgb, var(--isl-ink) 12%, var(--isl-paper));
+}
+/* 扇形能点：分界线、边框、圆心、圆心角的记号、指针都不接鼠标，让点落到扇形上 */
+.tp-obj .tp-sec {
+  cursor: pointer;
+  transition: stroke-width 0.12s;
+}
+.tp-obj .tp-sec:hover {
+  stroke: var(--isl-hi);
+  stroke-width: 3;
+}
+.tp-obj .sw-grid,
+.tp-obj .sw-rim,
+.tp-obj .sd,
+.tp-obj .sw-ptr,
+.tp-obj .sw-arc,
+.tp-obj .sw-thin,
+.tp-obj .sw-t {
+  pointer-events: none;
+}
+.tp-obj .sw-grid {
+  stroke: var(--isl-ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.55;
+}
+.tp-obj .sw-rim {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+}
+.tp-obj .sd {
+  fill: var(--isl-ink);
+}
+.tp-obj .sw-thin {
+  stroke: var(--isl-ink);
+  stroke-width: 1;
+}
+/* 圆心角的弧压在色块上，和字一样用固定的深色 */
+.tp-obj .sw-arc {
+  fill: none;
+  stroke: #2b2330;
+  stroke-width: 1.2;
+}
+.tp-obj .sw-t {
+  fill: #2b2330;
+  font-family: var(--isl-sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.tp-obj .sw-ptr {
+  fill: var(--isl-hi);
+  stroke: var(--isl-paper);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.tp-result {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+/* 概率：每种颜色一块，再加一块说明 */
+.tp-probs {
+  display: grid;
+  gap: 0.4rem;
+}
+.tp-chip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--isl-line);
+  border-left-width: 0.6rem;
+  border-radius: 0.8rem;
+  background: var(--isl-card);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.tp-chip span {
+  color: var(--isl-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tp-chip b {
+  font-size: 1.35rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tp-chip.is-红 {
+  border-left-color: #e4694f;
+}
+.tp-chip.is-白 {
+  border-left-color: #f6f3ea;
+}
+.tp-chip.is-黄 {
+  border-left-color: #f2c53d;
+}
+.tp-chip.tp-total {
+  border-left-color: var(--isl-muted);
+}
+/* 换颜色的提示：空 → 红 → 白 → 黄 → 空 */
+.tp-palette {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.8;
+}
+.tp-pal {
+  display: inline-block;
+  min-width: 1.3em;
+  padding: 0 0.45rem;
+  border: 2px solid var(--isl-ink);
+  border-radius: 0.5rem;
+  color: var(--isl-ink);
+  text-align: center;
+}
+.tp-pal.is-empty {
+  background: var(--isl-paper);
+}
+.tp-pal.is-red {
+  background: #e4694f;
+}
+.tp-pal.is-white {
+  background: #f6f3ea;
+}
+.tp-pal.is-yellow {
+  background: #f2c53d;
+}
+.tp-arrow {
+  margin: 0 0.25rem;
+}
+/* 换颜色的顺序整段不折行 */
+.tp-seq {
+  white-space: nowrap;
+}
+/* 滑杆 */
+.tp-slider {
+  display: grid;
+  gap: 0.3rem;
+}
+.tp-slider-label {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.tp-slider-label b {
+  color: var(--isl-hi);
+  font-variant-numeric: tabular-nums;
+}
+.tp-slider input[type='range'] {
+  width: 100%;
+  min-height: 2.8rem;
+  margin: 0;
+  accent-color: var(--isl-hi);
+  cursor: pointer;
+}
+.tp-slider input[type='range']:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* ---------- 话和按钮 ---------- */
+.tp-now {
+  margin: 0;
+  min-height: 2.2rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.tp-now[data-tone='ok'] {
+  color: var(--isl-ok);
+}
+.tp-now[data-tone='bad'] {
+  color: var(--isl-bad);
+}
+.tp-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+:root .tp .tp-lg.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1.2rem;
+}
+:root .tp .tp-mini.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+:root .tp .tp-btns .tp-mini {
+  margin-left: auto;
+}
+.tp .pg-button:disabled {
+  opacity: 0.45;
+}
+/* 组件的样式给了按钮和滑杆 display，hidden 属性压不过它：要藏的在这里明确藏起来 */
+:root .tp .pg-button[hidden],
+:root .tp .tp-slider[hidden],
+:root .tp .tp-palette[hidden] {
+  display: none;
+}
+
+/* ---------- 转一转 ---------- */
+.tp-spin {
+  padding: 0.8rem 1.1rem 0.9rem;
+  border: 2px solid var(--isl-line);
+  border-radius: 1rem;
+  background: var(--isl-card);
+}
+.tp-spin-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.tp-tally {
+  margin: 0.6rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.tp-tally b {
+  color: var(--isl-hi);
+}
+
+/* 推理的记号「∵」「∴」：正文的字体把它们画得很小，换数学字体、放大加粗，大屏上也看得清 */
+.rs {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+
+/* 小件自己的宽度不到 640 像素（按根字号 15 像素算） */
+@container (max-width: 640px) {
+  .tp-stage {
+    grid-template-columns: 1fr;
+  }
+  .tp-obj svg {
+    width: min(100%, 18rem);
+  }
+  .tp-ask {
+    font-size: 1.25rem;
+  }
+  .tp-chip {
+    padding: 0.25rem 0.6rem;
+    font-size: 1.1rem;
+  }
+  .tp-chip b {
+    font-size: 1.2rem;
+  }
+  .tp-palette,
+  .tp-now {
+    font-size: 1.1rem;
+    text-align: center;
+  }
+  .tp-btns {
+    justify-content: center;
+  }
+  :root .tp .tp-btns .tp-mini {
+    margin-left: 0;
+  }
+  .tp-spin {
+    padding: 0.7rem 0.9rem 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 系统要求减少动效时转盘直接停到结果上（main.js 里按 prefers-reduced-motion 把等待设成 0） */
+  .tp-rot {
+    transition: none;
+  }
+}

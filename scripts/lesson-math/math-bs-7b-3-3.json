@@ -1,0 +1,111 @@
+{
+ "_lesson": "src/content/courses/math-bs-7b/3-3.md",
+ "q3": {
+  "kind": "result",
+  "expr": "3/5"
+ },
+ "q4": {
+  "kind": "result",
+  "expr": "2/6"
+ },
+ "q5": {
+  "kind": "result",
+  "expr": "3/6"
+ },
+ "q14": {
+  "kind": "result",
+  "expr": "7/20"
+ },
+ "q15": {
+  "kind": "result",
+  "expr": "13/20"
+ },
+ "q16": {
+  "kind": "result",
+  "expr": "1/3"
+ },
+ "q17": {
+  "kind": "result",
+  "expr": "110/360"
+ },
+ "q19": {
+  "kind": "result",
+  "expr": "4/7"
+ },
+ "q21": {
+  "kind": "result",
+  "expr": "3/8"
+ },
+ "q23": {
+  "kind": "result",
+  "expr": "1/5"
+ },
+ "q24": {
+  "kind": "result",
+  "expr": "3/6"
+ },
+ "q25": {
+  "kind": "result",
+  "expr": "1/4"
+ },
+ "q26": {
+  "kind": "result",
+  "expr": "1/7"
+ },
+ "q27": {
+  "kind": "result",
+  "expr": "2/7"
+ },
+ "q28": {
+  "kind": "result",
+  "expr": "5/12"
+ },
+ "q29": {
+  "kind": "result",
+  "expr": "4/12"
+ },
+ "q30": {
+  "kind": "result",
+  "expr": "3/12"
+ },
+ "q31": {
+  "kind": "result",
+  "expr": "22/40"
+ },
+ "q36": {
+  "kind": "result",
+  "expr": "90/360"
+ },
+ "q37": {
+  "kind": "result",
+  "expr": "135/360"
+ },
+ "q38": {
+  "kind": "result",
+  "expr": "115/360"
+ },
+ "q39": {
+  "kind": "result",
+  "expr": "3/8"
+ },
+ "q40": {
+  "kind": "result",
+  "expr": "7/72"
+ },
+ "q41": {
+  "kind": "result",
+  "expr": "8/51"
+ },
+ "q42": {
+  "kind": "result",
+  "expr": "40/51"
+ },
+ "_inputs": {
+  "t1": "m/n",
+  "t2": "3/6",
+  "t3": "120/360"
+ },
+ "_allow": [
+  "P(A) = m/n"
+ ]
+}

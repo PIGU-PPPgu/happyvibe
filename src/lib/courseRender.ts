@@ -212,7 +212,7 @@ export interface VideoSpot {
   x: number;
   y: number;
   r: number;
-  /** 对的就是它；一块里只有一个 */
+  /** 对的就是它；一块里有几个对的，要全点对才算过关 */
   ok?: boolean;
   /** 点了它以后说的话 */
   say: string;
@@ -263,7 +263,7 @@ function checkChapters(name: string, sc: VideoScript): void {
     } else if (t.type === 'tap') {
       const spots = t.spots ?? [];
       if (spots.length < 2) throw new Error(`${at} 至少要两个热点`);
-      if (spots.filter((s) => s.ok).length !== 1) throw new Error(`${at} 要正好有一个热点是 ok`);
+      if (!spots.some((s) => s.ok)) throw new Error(`${at} 至少要有一个热点是 ok`);
       spots.forEach((s, i) => {
         if (!(s.x >= 0 && s.x <= 100 && s.y >= 0 && s.y <= 80)) throw new Error(`${at} 第 ${i + 1} 个热点要在画面里（y 最多到 80，下面是播放条）`);
         if (!(s.r > 0 && s.r <= 20)) throw new Error(`${at} 第 ${i + 1} 个热点的半径不对`);

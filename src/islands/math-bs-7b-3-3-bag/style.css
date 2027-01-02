@@ -1,0 +1,330 @@
+/* 装一装（七下 3.3）：五道题，按要求往袋里装红球、白球、黄球，概率跟着算。球的类名和课文线稿一致（_shared/chance.js）。
+   控件样式来自 Pigou UI；场景配色是 --isl-*，深浅各一组。尺寸全用 rem，跟着屏宽放大，按钮比手指大。 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  font-size: clamp(15px, 1.3vw, 26px);
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  --isl-paper: #fbf7ee;
+  --isl-card: #fffdf8;
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #e0d9df;
+  --isl-hi: #a9770a;
+  --isl-ok: #1f7a4a;
+  --isl-bad: #b8321f;
+}
+:root:not([data-theme='light']) {
+  --isl-paper: #170f22;
+  --isl-card: #221733;
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-hi: #e9b321;
+  --isl-ok: #86dcab;
+  --isl-bad: #ff8c7a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 版面 ---------- */
+.tp {
+  display: grid;
+  gap: 1rem;
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.2rem 1.4rem;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--isl-ink) 14%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+  /* 窄屏的版式按小件自己的宽度算（嵌在课页的窄栏里、或者手机上），不看窗口 */
+  container-type: inline-size;
+}
+.tp-bar h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tp-sub {
+  margin: 0.25rem 0 0;
+  color: var(--isl-muted);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+/* ---------- 题目 ---------- */
+.tp-task {
+  padding: 0.8rem 1.1rem 0.9rem;
+  border: 2px solid var(--isl-line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--isl-ink) 5%, var(--isl-paper));
+}
+.tp-step {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 1.05rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tp-ask {
+  margin: 0.2rem 0 0;
+  font-size: 1.45rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+/* ---------- 袋里的球和概率 ---------- */
+.tp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem 1rem;
+}
+.tp-obj {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 5rem;
+}
+.tp-obj svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.tp-empty {
+  margin: 0;
+  color: var(--isl-muted);
+  font-size: 1.2rem;
+  text-align: center;
+}
+/* 球：类名和课文线稿一致，这里只定颜色 */
+.tp-obj .sw-r {
+  fill: #e4694f;
+}
+.tp-obj .sw-w {
+  fill: #f6f3ea;
+}
+.tp-obj .sw-y {
+  fill: #f2c53d;
+}
+.tp-obj .sw-rim {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+}
+/* 概率：三个颜色一块一个，再加一共几个球 */
+.tp-probs {
+  display: grid;
+  gap: 0.4rem;
+}
+.tp-chip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--isl-line);
+  border-left-width: 0.6rem;
+  border-radius: 0.8rem;
+  background: var(--isl-card);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.tp-chip span {
+  color: var(--isl-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tp-chip b {
+  font-size: 1.35rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tp-chip.is-0 {
+  border-left-color: #e4694f;
+}
+.tp-chip.is-1 {
+  border-left-color: #f6f3ea;
+}
+.tp-chip.is-2 {
+  border-left-color: #f2c53d;
+}
+.tp-chip.tp-total {
+  border-left-color: var(--isl-muted);
+}
+
+/* ---------- 三排步进 ---------- */
+.tp-ctl {
+  display: grid;
+  gap: 0.5rem;
+}
+.tp-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.3rem 0.6rem 0.3rem 1rem;
+  border: 2px solid var(--isl-line);
+  border-radius: 1rem;
+  background: var(--isl-card);
+}
+.tp-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+.tp-name::before {
+  content: '';
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--isl-ink);
+  border-radius: 50%;
+  background: var(--isl-card);
+}
+.tp-name.is-red::before {
+  background: #e4694f;
+}
+.tp-name.is-white::before {
+  background: #f6f3ea;
+}
+.tp-name.is-yellow::before {
+  background: #f2c53d;
+}
+:root .tp .tp-stepb.pg-button {
+  width: 3.6rem;
+  min-height: 3.6rem;
+  padding: 0;
+  border-radius: var(--pg-radius-control);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.tp-count {
+  min-width: 3.2rem;
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- 话和按钮 ---------- */
+.tp-now {
+  margin: 0;
+  min-height: 2.2rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.tp-now[data-tone='ok'] {
+  color: var(--isl-ok);
+}
+.tp-now[data-tone='bad'] {
+  color: var(--isl-bad);
+}
+.tp-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+:root .tp .tp-lg.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1.2rem;
+}
+:root .tp .tp-mini.pg-button {
+  min-height: 3.6rem;
+  padding: 0 1rem;
+  border-radius: var(--pg-radius-control);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+:root .tp .tp-btns .tp-mini {
+  margin-left: auto;
+}
+.tp .pg-button:disabled {
+  opacity: 0.45;
+}
+/* 组件的样式给了按钮 display，hidden 属性压不过它：要藏的按钮在这里明确藏起来 */
+:root .tp .pg-button[hidden] {
+  display: none;
+}
+/* 推理的记号「∵」「∴」：正文的字体把它们画得很小，换数学字体、放大加粗，大屏上也看得清 */
+.rs {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+
+/* 小件自己的宽度不到 640 像素（按根字号 15 像素算） */
+@container (max-width: 640px) {
+  .tp-stage {
+    grid-template-columns: 1fr;
+  }
+  .tp-ask {
+    font-size: 1.25rem;
+  }
+  .tp-chip {
+    padding: 0.25rem 0.6rem;
+    font-size: 1.1rem;
+  }
+  .tp-chip b {
+    font-size: 1.2rem;
+  }
+  .tp-row {
+    grid-template-columns: 1fr auto auto auto;
+    gap: 0.5rem;
+    padding-left: 0.8rem;
+  }
+  .tp-name {
+    font-size: 1.2rem;
+  }
+  :root .tp .tp-stepb.pg-button {
+    width: 3.2rem;
+    min-height: 3.2rem;
+    font-size: 1.5rem;
+  }
+  .tp-count {
+    min-width: 2.4rem;
+    font-size: 1.8rem;
+  }
+  .tp-now {
+    font-size: 1.15rem;
+    text-align: center;
+  }
+  .tp-btns {
+    justify-content: center;
+  }
+  :root .tp .tp-btns .tp-mini {
+    margin-left: 0;
+  }
+}

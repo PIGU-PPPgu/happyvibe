@@ -294,6 +294,36 @@ check('折线图：三个点在各自的位置上，一条 0.6 的虚线，两�
 const fr2 = fig.figHtml('freq n=40,80,120 vals=0.5,0.7,0.6 upto=2 mark=1 labels=1,2 ticks=40,120 xmax=160');
 check('只画前两个点：折线只有两个坐标，第一个点涂色，两个点旁边写了数值，刻度只写 40 和 120', count(fr2, 'sm') === 1 && fr2.includes('>0.5<') && fr2.includes('>0.7<') && fr2.includes('x="248.5"') && fr2.includes('points="109.5,102 179,66.8"') && !fr2.includes('>80<'), fr2.slice(fr.indexOf('polyline') - 10, fr2.indexOf('polyline') + 70));
 
+// ---------- 一排球、圆心角、扫雷棋盘（第三章第 3 节起用） ----------
+for (const bad of ['balls', 'balls items=1,2,3', 'balls items=1:红,2:白 mark=3', 'balls items=1:红,2:白 caps=甲', 'mines n=2', 'mines n=9 at=10,1', 'wheel parts=红:120,白:240 deg=3', 'wheel parts=红:120,白:240 deg=0', 'wheel parts=红:120,白:240 div=400']) {
+  let threw = false;
+  try {
+    fig.figHtml(bad);
+  } catch {
+    threw = true;
+  }
+  check(`写错了会报错：${bad}`, threw);
+}
+const bl = fig.figHtml('balls items=1:红,2:红,3:白,4:白,5:白 mark=1,2 caps=1号球,2号球,3号球,4号球,5号球');
+check('一排球：五个球各写号码和名字，两个红的三个白的涂色，前两个套一圈', count(bl, 'sw-r') === 2 && count(bl, 'sw-w') === 3 && count(bl, 'sw-rim') === 5 && count(bl, 'sw-t') === 5 && count(bl, 'sw-mark') === 2 && bl.includes('>1号球<') && bl.includes('>5<'), [count(bl, 'sw-r'), count(bl, 'sw-w'), count(bl, 'sw-rim'), count(bl, 'sw-t'), count(bl, 'sw-mark')].join());
+const bl0 = fig.figHtml('balls items=1:-,2:-,3:-,4:-,5:- mark=1,2,3');
+check('不涂色的五个球：号码跟着主题的墨色走，前三个套一圈，没有涂色的球', count(bl0, 'sw-bt') === 5 && count(bl0, 'sw-t') === 0 && count(bl0, 'sw-mark') === 3 && count(bl0, 'sw-r') === 0 && count(bl0, 'sw-w') === 0, [count(bl0, 'sw-bt'), count(bl0, 'sw-t'), count(bl0, 'sw-mark')].join());
+const bl2 = fig.figHtml('balls items=-:红,-:红,-:白,-:白,-:白');
+check('不编号的球：不写数字，红 2 白 3', !bl2.includes('>-<') && count(bl2, 'sw-r') === 2 && count(bl2, 'sw-w') === 3 && count(bl2, 'sw-t') === 0 && count(bl2, 'sw-bt') === 0, bl2);
+const bl3 = fig.figHtml('balls items=1:红,2:红,3:白,4:白,5:白 mark=1,2 caps=1号球,2号球,3号球,4号球,5号球');
+check('编了号的红球白球：号码用固定的深色，前两个套一圈', count(bl3, 'sw-t') === 5 && count(bl3, 'sw-r') === 2 && count(bl3, 'sw-w') === 3 && count(bl3, 'sw-mark') === 2 && bl3.includes('>1号球<'), [count(bl3, 'sw-t'), count(bl3, 'sw-r'), count(bl3, 'sw-w'), count(bl3, 'sw-mark')].join());
+const deg = fig.figHtml('wheel parts=红:120,白:240 deg=1 ptr=1');
+check('转盘的圆心角：红区域画一段弧、两条半径，写 120°，指针照画', count(deg, 'sw-arc') === 1 && count(deg, 'sw sw-thin') === 2 && deg.includes('>120°<') && deg.includes('sw-ptr') && count(deg, 'sw-t') === 2 && count(deg, 'sw-t sw-lab') === 1, [count(deg, 'sw-arc'), count(deg, 'sw sw-thin'), count(deg, 'sw-t')].join());
+const shop = fig.figHtml('wheel order=蓝-,黄,蓝-,红 n=4');
+check('转盘里写 蓝- 的格子涂色不写字：蓝 2 块没有字，黄、红各写一次', count(shop, 'sw sw-b') === 2 && count(shop, 'sw sw-y') === 1 && count(shop, 'sw sw-r') === 1 && count(shop, 'sw-t') === 2 && !shop.includes('>蓝<'), [count(shop, 'sw sw-b'), count(shop, 'sw-t')].join());
+const mn = fig.figHtml('mines n=9 at=5,5 num=3');
+  // div=240：一道深色的虚线半径，白色区域的名字挪开，不压在虚线上
+  const dv = fig.figHtml('wheel parts=红:120,白:240 div=240 deg=1 ptr=1 cap=图 3-8');
+  const dvWhite = dv.match(/<text x="([\d.-]+)" y="([\d.-]+)" class="sw-t">白<\/text>/);
+  check('3-3 图 3-8：白色 240° 的区域中间一道深色虚线半径（从圆心到 240° 方向的边），名字挪开 20° 不压在虚线上', count(dv, 'sw-div') === 1 && dv.includes('<line x1="0" y1="0" x2="-60.62" y2="35" class="sw-div"/>') && !!dvWhite && Math.abs((((Math.atan2(Number(dvWhite[1]), -(Number(dvWhite[2]) - 4.5)) * 180 / Math.PI) % 360) + 360) % 360 - 260) < 1, `${count(dv, 'sw-div')} ${dvWhite && dvWhite[0]}`);
+
+check('扫雷棋盘：81 个格子，中间一格写 3，周围 8 格涂色', count(mn, 'sw-cell') === 72 && count(mn, 'sw-hl') === 8 && count(mn, 'sm') === 1 && mn.includes('>3<'), [count(mn, 'sw-cell'), count(mn, 'sw-hl'), count(mn, 'sm')].join());
+
 // ---------- 上标记法与公式段（lib/sup.ts） ----------
 const same = (name, got, want) => check(name, got === want, got);
 same('题目文字里的上标', fig.inline('10^8×10^7，a^{m+n}'), '10<sup>8</sup>×10<sup>7</sup>，a<sup>m+n</sup>');

@@ -612,12 +612,20 @@ function initChaptersVideo(page: ParentNode) {
       fb.hidden = false;
       if (s.ok) {
         b.classList.add('is-right');
-        spots.querySelectorAll<HTMLButtonElement>('.co-vspot').forEach((x) => (x.disabled = true));
-        quiz.classList.add('is-answered', 'is-right');
+        b.disabled = true;
         fb.classList.add('is-right');
         fb.classList.remove('is-wrong');
         fb.querySelector('.co-verdict')!.textContent = '点对了';
-        fb.querySelector('.co-quiz-why')!.innerHTML = `<p>${rsText(s.say)}</p>`;
+        // 一块里有几个对的 hotspot（把这几个球都点出来）：全点对才算过关，中间先说还剩几个
+        const total = d.spots.filter((x) => x.ok).length;
+        const left = total - spots.querySelectorAll('.co-vspot.is-right').length;
+        if (left > 0) {
+          fb.querySelector('.co-quiz-why')!.innerHTML = `<p>${rsText(s.say)}还有 ${left} 个，接着点。</p>`;
+          return;
+        }
+        spots.querySelectorAll<HTMLButtonElement>('.co-vspot').forEach((x) => (x.disabled = true));
+        quiz.classList.add('is-answered', 'is-right');
+        fb.querySelector('.co-quiz-why')!.innerHTML = `<p>${rsText(s.say)}</p>${total > 1 ? d.why : ''}`;
         quiz.dispatchEvent(new CustomEvent('co:taskanswer', { bubbles: true, detail: { right: true } }));
       } else {
         b.classList.add('is-wrong');

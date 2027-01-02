@@ -1,0 +1,36 @@
+<main class="tp" id="tp">
+  <header class="tp-bar">
+    <h1 class="tp-title">涂一涂</h1>
+    <p class="tp-sub">六道题，按要求给转盘涂色，或者调红色区域的圆心角。指针落在某个区域的概率，等于这个区域占整个转盘的几分之几。</p>
+  </header>
+  <section class="tp-task">
+    <p class="tp-step" id="step">第 1 题，共 6 题</p>
+    <p class="tp-ask" id="ask"></p>
+  </section>
+  <section class="tp-stage">
+    <div class="tp-obj" id="obj"></div>
+    <div class="tp-result">
+      <div class="tp-probs" id="probs" aria-live="polite"></div>
+      <p class="tp-palette" id="palette">点一下扇形换颜色<br><span class="tp-seq"><span class="tp-pal is-empty">空</span><span class="tp-arrow">→</span><span class="tp-pal is-red">红</span><span class="tp-arrow">→</span><span class="tp-pal is-white">白</span><span class="tp-arrow">→</span><span class="tp-pal is-yellow">黄</span><span class="tp-arrow">→</span><span class="tp-pal is-empty">空</span></span></p>
+      <label class="tp-slider" id="sliderWrap" for="deg" hidden>
+        <span class="tp-slider-label">红色区域的圆心角 <b id="degv">0°</b></span>
+        <input type="range" id="deg" min="0" max="360" step="5" value="0" aria-label="红色区域的圆心角">
+      </label>
+      <p class="tp-now" id="now" aria-live="polite"></p>
+      <div class="tp-btns">
+        <button type="button" class="pg-button tp-lg" id="check">对一对</button>
+        <button type="button" class="pg-button pg-button--outline tp-lg" id="next" hidden>下一题</button>
+        <button type="button" class="pg-button pg-button--ghost tp-mini" id="reset">重涂</button>
+      </div>
+    </div>
+  </section>
+  <section class="tp-spin">
+    <p class="tp-spin-title">转一转</p>
+    <div class="tp-btns">
+      <button type="button" class="pg-button tp-lg" id="one">转一次</button>
+      <button type="button" class="pg-button pg-button--outline tp-lg" id="hundred">转一百次</button>
+      <button type="button" class="pg-button pg-button--ghost tp-mini" id="clear">重新开始</button>
+    </div>
+    <p class="tp-tally" id="tally">还没有转。</p>
+  </section>
+</main>

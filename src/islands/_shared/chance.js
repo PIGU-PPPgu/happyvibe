@@ -3,13 +3,16 @@
  * 课文里写 fig，构建时由 lib/figs.ts 画出来；闯关小件里的题图也是这一份画法。
  *
  *   wheel n=12 order=黄,空,绿,空,绿,空,绿,空,绿,红,黄,空   等分的转盘：从 12 点方向顺时针写每一格的颜色，每格里写自己的名字（写 - 的不写字）；
- *                                                            n 要和格数对得上。grid=12 再画出等分的虚线，ptr=1 画一根指向上方的指针
+ *                                                            n 要和格数对得上，写 - 的不涂色不写字，写 蓝- 的涂色不写字；grid=12 再画出等分的虚线，ptr=1 画一根指向上方的指针，deg=1,3 在这几个区域画出圆心角和度数；
+ *                                                            div=240 在圆心角是 240° 的方向画一道深色的虚线半径（把一个区域再等分时用）
  *   wheel parts=黄:120,白:180,红:60                        不等分的转盘：每个区域的名字和圆心角（度），从 12 点方向顺时针，加起来要等于 360°
  *   dice faces=1,2,3,4,5,6 mark=5,6                        一排骰子面；mark 里的点数涂色
  *   bags items=0个红球|10个白球,2个红球|8个白球 caps=(1),(2)  一排口袋，口袋里写字（一个口袋里的两行用 | 隔开），caps 是口袋下面的小字
  *   cap up=盖口向上 down=盖口向下                        瓶盖（图 3-2）：盖口向上画开口的里侧，盖口向下画顶面
  *   coin up=正面朝上 down=正面朝下                      硬币（图 3-4）：正面朝上写 1，正面朝下是花纹
  *   freq n=40,80,120 vals=0.5,0.7,0.6                   折线统计图：横轴试验总次数、纵轴频率；ref= 虚线，upto= 只画前几个点，mark= 涂色第几个点，labels= 写数值的几个点
+ *   balls items=1:红,2:红,3:白,4:白 mark=1,2 caps=1号球,2号球  一排球（第三章第 3 节起用）：号码:颜色，号码写 - 是不编号的球，颜色写 - 是不涂色；mark 圈出第几个球，caps 是球下面的小字
+ *   mines n=9 at=5,5 num=3                           扫雷的棋盘（习题 3.3 第 8 题）：n×n 的格子，第 at 行第 at 列的格子写 num，它周围的格子涂色
  *
  * 颜色的名字：红、黄、绿、白、蓝、空，各是样式里的 sw-r、sw-y、sw-g、sw-w、sw-b、sw-n；别的名字按「空」画。
  * 样式在 src/styles/course.css（课文）和各小件的 style.css 里。
@@ -59,12 +62,27 @@ function wheel(p) {
   for (const r of regions) {
     const steps = Math.max(2, Math.ceil((r.a1 - r.a0) / 5));
     const pts = [[0, 0], ...Array.from({ length: steps + 1 }, (_, k) => on(r.a0 + ((r.a1 - r.a0) * k) / steps, R))];
-    out.push(`<polygon points="${pts.map((q) => q.map(num).join(',')).join(' ')}" class="sw sw-${COLOR[r.label] || 'n'}"/>`);
+    out.push(`<polygon points="${pts.map((q) => q.map(num).join(',')).join(' ')}" class="sw sw-${COLOR[r.label.replace(/-$/, '')] || 'n'}"/>`);
   }
-  // 名字写在区域的正中
+  // 名字写在区域的正中；写 - 的不写字，颜色后面带 - 的（蓝-）涂色但不写字。
+  // 名字离圆心多远：平时在 0.6R；扇形多的时候相邻两个字会叠，按「相邻两个名字隔 15 像素」往外推；
+  // 标了圆心角（deg=）的转盘，度数写在靠圆心的地方（半径 31 附近），名字挪到靠边框的地方，两个不打架
+  const nReg = regions.length;
+  const rLab = p.deg != null ? R * 0.8 : Math.min(R - 8, Math.max(R * 0.6, 15 / (2 * Math.sin(Math.PI / nReg)))); // 标了圆心角的转盘名字统一靠边
+  // div=角度,角度：在圆心角量出来的这些方向上画一道虚线半径（把一个区域再等分时用，颜色固定，压在白色上也看得见）
+  const divs = p.div != null ? p.div.split(',').map(Number) : [];
+  if (divs.some((a) => !(a >= 0 && a < 360))) throw new Error('wheel 的 div 要写 0 到 360 之间的角度');
+  const near = (a, b) => { const d = Math.abs(((a - b) % 360) + 360) % 360; return Math.min(d, 360 - d) < 1; };
   for (const r of regions) {
-    if (r.label === '-') continue;
-    const [x, y] = on((r.a0 + r.a1) / 2, R * 0.6);
+    if (r.label === '-' || r.label.endsWith('-')) continue;
+    let mid = (r.a0 + r.a1) / 2;
+    // 名字正好压在一条分界线上（比如白色 240° 的区域中间被虚线分开）：往旁边挪开
+    if (p.grid != null) {
+      const step = 360 / Number(p.grid), off = ((mid % step) + step) % step;
+      if (Math.min(off, step - off) < 1) mid += step / 2;
+    }
+    if (divs.some((a) => near(a, mid))) mid += 20;
+    const [x, y] = on(mid, rLab);
     out.push(`<text x="${num(x)}" y="${num(y + 4.5)}" class="sw-t">${esc(r.label)}</text>`);
   }
   if (p.grid != null) {
@@ -75,8 +93,25 @@ function wheel(p) {
       out.push(`<line x1="0" y1="0" x2="${num(x)}" y2="${num(y)}" class="sw-grid"/>`);
     }
   }
+  for (const a of divs) {
+    const [x, y] = on(a, R);
+    out.push(`<line x1="0" y1="0" x2="${num(x)}" y2="${num(y)}" class="sw-div"/>`);
+  }
   out.push(`<circle cx="0" cy="0" r="${R}" class="sw-rim"/>`);
   out.push(`<circle cx="0" cy="0" r="4" class="sd"/>`);
+  // 圆心角：从圆心画两条半径，中间一段弧，度数写在角的当中
+  if (p.deg != null) {
+    const idx = p.deg.split(',').map(Number);
+    if (idx.some((i) => !(Number.isInteger(i) && i >= 1 && i <= regions.length))) throw new Error(`wheel 的 deg 要是 1 到区域数（现在是 ${regions.length} 个区域）`);
+    for (const i of idx) {
+      const r = regions[i - 1], rad = 18;
+      const [x0, y0] = on(r.a0, rad), [x1, y1] = on(r.a1, rad);
+      out.push(`<line x1="0" y1="0" x2="${num(x0)}" y2="${num(y0)}" class="sw sw-thin"/><line x1="0" y1="0" x2="${num(x1)}" y2="${num(y1)}" class="sw sw-thin"/>`);
+      out.push(`<path d="M${num(x0)} ${num(y0)} A${rad} ${rad} 0 ${r.a1 - r.a0 > 180 ? 1 : 0} 1 ${num(x1)} ${num(y1)}" class="sw-arc"/>`);
+      const [tx, ty] = on((r.a0 + r.a1) / 2, rad + 13);
+      out.push(`<text x="${num(tx)}" y="${num(ty + 4)}" class="sw-t sw-lab" style="font-size:11px;font-weight:700">${r.a1 - r.a0}°</text>`);
+    }
+  }
   if (p.ptr === '1') out.push(`<polygon points="-4,5 4,5 0,${num(-R * 0.82)}" class="sw-ptr"/>`);
   return { svg: out.join(''), box: [-R - 5, -R - 5, R + 5, R + 5] };
 }
@@ -126,6 +161,8 @@ export function chanceSvg(kind, p) {
   if (kind === 'cap') return cap(p);
   if (kind === 'coin') return coin(p);
   if (kind === 'freq') return freq(p);
+  if (kind === 'balls') return balls(p);
+  if (kind === 'mines') return mines(p);
   throw new Error(`没有叫 ${kind} 的转盘、骰子、口袋画法`);
 }
 
@@ -176,6 +213,51 @@ function coin(p) {
     if (label && label !== '-') out.push(`<text x="${cx}" y="${2 * R + 20}" class="st">${esc(label)}</text>`);
   });
   return { svg: out.join(''), box: [0, 0, items.length * 2 * R + (items.length - 1) * gap, 2 * R + 24] };
+}
+
+/** 一排球：items=号码:颜色；号码写 - 是不编号的球；mark 涂色第几个球（从 1 数）；caps 是球下面的小字 */
+function balls(p) {
+  if (!p.items) throw new Error('balls 要写 items=号码:颜色');
+  const items = p.items.split(',').map((t) => {
+    const [n, c] = t.split(':');
+    if (!c) throw new Error(`balls 的每个球写成「号码:颜色」，现在是「${t}」`);
+    return { n, c };
+  });
+  const mark = p.mark ? p.mark.split(',').map(Number) : [];
+  if (mark.some((i) => !(Number.isInteger(i) && i >= 1 && i <= items.length))) throw new Error(`balls 的 mark 要是 1 到球的个数（现在是 ${items.length} 个）`);
+  const caps = p.caps ? p.caps.split(',') : [];
+  if (caps.length && caps.length !== items.length) throw new Error(`balls 写了 ${caps.length} 个 caps，球却有 ${items.length} 个`);
+  const R = 13, gap = 8;
+  const out = [];
+  items.forEach((b, i) => {
+    const cx = i * (2 * R + gap) + R, cy = R + (mark.length ? 3 : 0);
+    if (COLOR[b.c]) out.push(`<circle cx="${cx}" cy="${cy}" r="${R}" class="sw-${COLOR[b.c]}"/>`);
+    out.push(`<circle cx="${cx}" cy="${cy}" r="${R}" class="sw-rim"/>`);
+    // 不涂色的球上号码跟着主题的墨色走（sw-bt），涂了色的用固定的深色（sw-t）
+    if (b.n !== '-') out.push(`<text x="${cx}" y="${num(cy + 5)}" class="${COLOR[b.c] ? 'sw-t' : 'sw-bt'}" style="font-size:13px;font-weight:700">${esc(b.n)}</text>`);
+    if (mark.includes(i + 1)) out.push(`<circle cx="${cx}" cy="${cy}" r="${R + 3.5}" class="sw-mark"/>`);
+    if (caps[i]) out.push(`<text x="${cx}" y="${cy + R + 18}" class="st sw-lab">${esc(caps[i])}</text>`);
+  });
+  return { svg: out.join(''), box: [-4, mark.length ? -4 : -2, items.length * 2 * R + (items.length - 1) * gap + 4, 2 * R + (caps.length ? 24 : 6) + (mark.length ? 3 : 0)] };
+}
+
+/** 扫雷的棋盘：n×n 个格子，第 at 行第 at 列（从 1 数）写 num，它周围的格子涂色 */
+function mines(p) {
+  const n = Number(p.n ?? 9);
+  if (!(Number.isInteger(n) && n >= 3 && n <= 12)) throw new Error('mines 的 n 要是 3 到 12 的整数');
+  const [row, col] = (p.at ?? `${Math.ceil(n / 2)},${Math.ceil(n / 2)}`).split(',').map(Number);
+  if (!(row >= 1 && row <= n && col >= 1 && col <= n)) throw new Error('mines 的 at 要写在棋盘里');
+  const S = 15, g = 1.5;
+  const out = [];
+  for (let r = 1; r <= n; r++)
+    for (let c = 1; c <= n; c++) {
+      const x = (c - 1) * (S + g), y = (r - 1) * (S + g);
+      const near = Math.abs(r - row) <= 1 && Math.abs(c - col) <= 1;
+      const mid = r === row && c === col;
+      out.push(`<rect x="${num(x)}" y="${num(y)}" width="${S}" height="${S}" class="${mid ? 'sm' : near ? 'sw-hl' : 'sw-cell'}"/>`);
+      if (mid) out.push(`<text x="${num(x + S / 2)}" y="${num(y + S / 2 + 4.5)}" class="sw-t" style="font-size:11px;font-weight:700">${esc(p.num ?? '3')}</text>`);
+    }
+  return { svg: out.join(''), box: [0, 0, n * S + (n - 1) * g, n * S + (n - 1) * g] };
 }
 
 /**
