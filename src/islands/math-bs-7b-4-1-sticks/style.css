@@ -1,0 +1,233 @@
+/* 摆一摆（七下 4.1）：三根木棒，最长的躺着，另外两根从两头转过来。控件样式来自 Pigou UI；配色是 --isl-*，深浅各一组。
+   尺寸全用 rem，按钮比手指大。 */
+@import "../../components/pigou/tokens/themes.css";
+@import "../../styles/pigou.css";
+@import "../../components/pigou/button/button.css";
+
+:root {
+  font-size: clamp(15px, 1.3vw, 26px);
+  --isl-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  --isl-paper: #fbf7ee;
+  --isl-ink: #2b2330;
+  --isl-muted: #6e6470;
+  --isl-line: #cfc6ce;
+  --isl-a: #d99a0b;
+  --isl-b: #1b8a80;
+  --isl-c: #d55a38;
+}
+:root:not([data-theme='light']) {
+  --isl-paper: #170f22;
+  --isl-ink: #f6eefb;
+  --isl-muted: #bcabc6;
+  --isl-line: #594060;
+  --isl-a: #e9b321;
+  --isl-b: #3fb8ad;
+  --isl-c: #f08a6a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--isl-paper);
+  color: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overscroll-behavior: none;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 版面 ---------- */
+.tp {
+  display: grid;
+  gap: 1rem;
+  width: min(52rem, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.2rem 1.4rem;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--isl-ink) 12%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.tp-bar h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.tp-sub {
+  margin: 0.3rem 0 0;
+  color: var(--isl-muted);
+  font-size: 0.95rem;
+}
+.tp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.tp-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tp-now {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.tp-why {
+  margin: 0.6rem 0 0;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.tp-why:empty,
+.tp-range:empty {
+  display: none;
+}
+.tp-range {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--isl-a);
+  background: color-mix(in srgb, var(--isl-a) 12%, transparent);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.tp-sticks {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+.ts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+.ts-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+}
+.ts-sw {
+  display: inline-block;
+  width: 1.1rem;
+  height: 0.6rem;
+  border-radius: 3px;
+}
+.ts-sw.ts-a {
+  background: var(--isl-a);
+}
+.ts-sw.ts-b {
+  background: var(--isl-b);
+}
+.ts-sw.ts-c {
+  background: var(--isl-c);
+}
+.ts-stick.ts-a {
+  fill: var(--isl-a);
+}
+.ts-stick.ts-b {
+  fill: var(--isl-b);
+}
+.ts-stick.ts-c {
+  fill: var(--isl-c);
+}
+.ts-val {
+  min-width: 3.2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.ts-step {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.2rem;
+}
+.tp-btns {
+  margin-top: 0.9rem;
+}
+.tp-go {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1.1rem;
+}
+.tp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.tp-pre.is-on {
+  border-color: var(--isl-a);
+  color: var(--isl-a);
+}
+@media (max-width: 640px) {
+  .tp-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 图 ---------- */
+.ts-base {
+  stroke: var(--isl-line);
+  stroke-width: 2;
+  stroke-dasharray: 6 8;
+}
+.ts-stick {
+  stroke: var(--isl-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.ts-stick.is-long {
+  stroke-width: 2.4;
+}
+.ts-tick {
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 1.5;
+}
+.ts-len {
+  fill: #fff;
+  font-family: var(--isl-sans);
+  font-size: 20px;
+  font-weight: 700;
+}
+.ts-dot {
+  fill: var(--isl-ink);
+  stroke: var(--isl-paper);
+  stroke-width: 2;
+}
+.ts-gap {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+}
+.ts-note {
+  fill: var(--isl-ink);
+  font-family: var(--isl-sans);
+  font-size: 18px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--isl-paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+/* 推理的记号「∵」「∴」：正文的字体把它们画得很小，换数学字体、放大加粗 */
+.rs {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.1em;
+}

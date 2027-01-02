@@ -1,0 +1,24 @@
+<main class="tp" id="tp">
+  <header class="tp-bar">
+    <h1 class="tp-title">摆一摆</h1>
+    <p class="tp-sub">最长的一根木棒躺着不动，另外两根绕着它的两头转过来。转过来以后头能挨上头，就围成了三角形。</p>
+  </header>
+  <section class="tp-stage">
+    <div class="tp-fig" id="fig"></div>
+    <div class="tp-side">
+      <p class="tp-now" id="now" aria-live="polite">点「摆一摆」，看这三根木棒能不能围成三角形。</p>
+      <p class="tp-why" id="why"></p>
+      <p class="tp-range" id="range"></p>
+      <div class="tp-sticks" id="sticks" role="group" aria-label="三根木棒的长度"></div>
+      <div class="tp-btns">
+        <button type="button" class="pg-button tp-go" id="go">摆一摆</button>
+      </div>
+      <div class="tp-presets" role="group" aria-label="换一组木棒">
+        <button type="button" class="pg-button pg-button--ghost tp-pre" data-l="3,4,5">3，4，5</button>
+        <button type="button" class="pg-button pg-button--ghost tp-pre" data-l="2,5,8">2，5，8</button>
+        <button type="button" class="pg-button pg-button--ghost tp-pre" data-l="5,8,13">5，8，13</button>
+        <button type="button" class="pg-button pg-button--ghost tp-pre" data-l="9,4,4">9，4，4</button>
+      </div>
+    </div>
+  </section>
+</main>

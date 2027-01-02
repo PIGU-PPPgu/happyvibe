@@ -1,0 +1,12 @@
+{
+  "_lesson": "src/content/courses/math-bs-7b/4-1.md",
+  "q5": {"kind": "deg", "expr": "70"},
+  "q7": {"kind": "deg", "expr": "55"},
+  "q14": {"kind": "deg", "expr": "29"},
+  "q15": {"kind": "deg", "expr": "105"},
+  "q16": {"kind": "pair", "expr": "60°，30°"},
+  "q18": {"kind": "deg", "expr": "40"},
+  "g1": {"kind": "deg", "expr": "70"},
+  "g3": {"kind": "deg", "expr": "30"},
+  "_inputs": {"g5": "10"}
+}

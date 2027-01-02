@@ -1,0 +1,19 @@
+<main class="tp" id="tp">
+  <header class="tp-bar">
+    <h1 class="tp-title">拼一拼</h1>
+    <p class="tp-sub">撕下三角形的三个角，顶点对着顶点拼在一条直线上。拖动顶点换一个三角形，再拼一次。</p>
+  </header>
+  <section class="tp-stage">
+    <div class="tp-fig" id="fig"></div>
+    <div class="tp-side">
+      <p class="tp-now" id="now" aria-live="polite">把三张角纸片拖到下面的直线上，让它们的顶点都落在那个点上。</p>
+      <p class="tp-why" id="why"></p>
+      <div class="tp-btns" role="group" aria-label="换一个三角形">
+        <button type="button" class="pg-button pg-button--ghost tp-pick is-on" id="p-acute" aria-pressed="true">锐角三角形</button>
+        <button type="button" class="pg-button pg-button--ghost tp-pick" id="p-right" aria-pressed="false">直角三角形</button>
+        <button type="button" class="pg-button pg-button--ghost tp-pick" id="p-obtuse" aria-pressed="false">钝角三角形</button>
+        <button type="button" class="pg-button pg-button--outline tp-reset" id="reset">重新拼</button>
+      </div>
+    </div>
+  </section>
+</main>

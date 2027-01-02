@@ -1,0 +1,21 @@
+<main class="tp" id="tp">
+  <header class="tp-bar">
+    <h1 class="tp-title">画一画</h1>
+    <p class="tp-sub">从三个顶点各画一条同样的线。拖动顶点，三角形变了，三条线还是交于一点。</p>
+  </header>
+  <section class="tp-stage">
+    <div class="tp-fig" id="fig"></div>
+    <div class="tp-side">
+      <div class="tp-kinds" role="group" aria-label="画哪一种线">
+        <button type="button" class="pg-button pg-button--ghost tp-kind is-on" id="k-height" aria-pressed="true">高</button>
+        <button type="button" class="pg-button pg-button--ghost tp-kind" id="k-median" aria-pressed="false">中线</button>
+        <button type="button" class="pg-button pg-button--ghost tp-kind" id="k-bisect" aria-pressed="false">角平分线</button>
+      </div>
+      <p class="tp-now" id="now" aria-live="polite"></p>
+      <p class="tp-why" id="why"></p>
+      <div class="tp-btns">
+        <button type="button" class="pg-button pg-button--outline" id="reset">回到锐角三角形</button>
+      </div>
+    </div>
+  </section>
+</main>
